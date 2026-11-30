@@ -1,6 +1,6 @@
 export const raceMetrics={
-  "reviewedAt": "2026-11-28",
-  "throughRound": 13,
+  "reviewedAt": "2026-11-30",
+  "throughRound": 14,
   "method": "Start, pit ve en iyi tur oyun ekranından veya oturum telemetrisinden. Sonuç ve puanlar resmî klasmandan. Net sıra kazancı start ile resmî finiş arasındaki farktır. R12 ana yarışın oyun final paketi bulunmadığı için geçici oyun sırası boş bırakıldı.",
   "sessions": [
     {
@@ -1903,6 +1903,120 @@ export const raceMetrics={
       "gridP1": null,
       "fastestLapName": null,
       "rows": []
+    },
+    {
+      "round": 14,
+      "session": "Yarış",
+      "sourceChannel": "https://discord.com/channels/1557757019434385538/1562538279608520877/1576318091950821516",
+      "sourceAttachmentId": "1576318091950821516",
+      "sourceDate": "28.11.2026",
+      "sourceImage": null,
+      "gridP1": "Kerem D.",
+      "fastestLapName": "Ayaz Bulut",
+      "fastestLapSource": "Oyun sonuç ekranı · 1:25.776",
+      "qualifyingPole": null,
+      "qualifyingSource": "Oyun sonuç ekranındaki start gridi",
+      "rows": [
+        {
+          "name": "Ayaz Bulut",
+          "unmatchedNick": null,
+          "rawPosition": 1,
+          "rawStatus": "FIN",
+          "grid": 7,
+          "pitStops": 2,
+          "bestLapMs": 85776
+        },
+        {
+          "name": "Talha",
+          "unmatchedNick": null,
+          "rawPosition": 2,
+          "rawStatus": "FIN",
+          "grid": 6,
+          "pitStops": 2,
+          "bestLapMs": 86925
+        },
+        {
+          "name": "Kaan Kayra",
+          "unmatchedNick": null,
+          "rawPosition": 3,
+          "rawStatus": "FIN",
+          "grid": 2,
+          "pitStops": 2,
+          "bestLapMs": 86045
+        },
+        {
+          "name": "Ahmet",
+          "unmatchedNick": null,
+          "rawPosition": 4,
+          "rawStatus": "FIN",
+          "grid": 5,
+          "pitStops": 2,
+          "bestLapMs": 87078
+        },
+        {
+          "name": "Kerem D.",
+          "unmatchedNick": null,
+          "rawPosition": 5,
+          "rawStatus": "FIN",
+          "grid": 1,
+          "pitStops": 1,
+          "bestLapMs": 86981
+        },
+        {
+          "name": "Fatih A.",
+          "unmatchedNick": null,
+          "rawPosition": 6,
+          "rawStatus": "FIN",
+          "grid": 3,
+          "pitStops": 2,
+          "bestLapMs": 87970
+        },
+        {
+          "name": "Yusuf",
+          "unmatchedNick": null,
+          "rawPosition": 7,
+          "rawStatus": "FIN",
+          "grid": 4,
+          "pitStops": 2,
+          "bestLapMs": 87591
+        },
+        {
+          "name": "Deniz A.",
+          "unmatchedNick": null,
+          "rawPosition": 8,
+          "rawStatus": "FIN",
+          "grid": 11,
+          "pitStops": 2,
+          "bestLapMs": 89182
+        },
+        {
+          "name": "Ege T.",
+          "unmatchedNick": null,
+          "rawPosition": 9,
+          "rawStatus": "FIN",
+          "grid": 8,
+          "pitStops": 3,
+          "bestLapMs": 87292
+        },
+        {
+          "name": "Mete T.",
+          "unmatchedNick": null,
+          "rawPosition": 10,
+          "rawStatus": "FIN",
+          "grid": 9,
+          "pitStops": 3,
+          "bestLapMs": 87711
+        },
+        {
+          "name": "Yusuf H.",
+          "unmatchedNick": null,
+          "rawPosition": 11,
+          "rawStatus": "DNF",
+          "grid": 10,
+          "pitStops": 1,
+          "bestLapMs": 89536
+        }
+      ]
     }
   ]
 };

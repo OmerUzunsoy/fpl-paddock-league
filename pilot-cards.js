@@ -7,6 +7,8 @@ const searchKey = text => text.toLocaleLowerCase('tr').normalize('NFD').replace(
 function playerCard(context, {pilot,rating}) {
  const {h,team} = context;
  const identity = team(pilot.team);
+ const name = pilot.displayName || pilot.name;
+ const number = Number.isInteger(pilot.raceNumber) ? '#' + pilot.raceNumber : '';
  const change = rating.delta;
  const changeClass = change > 0 ? 'green' : change < 0 ? 'red' : '';
  const changeLabel = change > 0 ? '+' + change : change < 0 ? '−' + Math.abs(change) : '0';
@@ -19,14 +21,14 @@ function playerCard(context, {pilot,rating}) {
 
  return `<button type="button" class="overall-player-card" data-rating-pilot="${h(pilot.id)}"
    style="--card-team:${identity.color}" aria-haspopup="dialog"
-   aria-label="${h(pilot.name)}, ${rating.current} OVR, ${movement}. Kartı aç">
+   aria-label="${h(name)}${number?' · '+number:''}, ${rating.current} OVR, ${movement}. Kartı aç">
   <span class="overall-player-art">
    ${portrait}
    <span class="overall-number"><strong>${rating.current}</strong><span>OVR</span></span>
    <span class="overall-delta ${changeClass}">${lastRace ? changeLabel : 'Yeni'}</span>
   </span>
   <span class="overall-player-copy">
-   <span class="overall-player-name">${h(pilot.name)}</span>
+   <span class="overall-player-name">${h(name)}${number?' · '+number:''}</span>
    <span class="overall-player-team"><img src="${h(identity.logo)}" alt="" loading="lazy">${h(pilot.team)}</span>
    <span class="overall-card-facts"><span>${lastRace ? h(lastRace.gp) + ' GP' : 'Yarış notu'}</span><b>${form}</b></span>
   </span>
@@ -37,8 +39,8 @@ export function cardResults(context, filters) {
  const {roster,latestReview} = context;
  const query = searchKey(filters.search.trim());
  const matching = roster.filter(({pilot}) => (!filters.team || pilot.team === filters.team) &&
-  (!query || searchKey(pilot.name + ' ' + (pilot.gameName || '')).includes(query)));
- const byName = (a,b) => a.pilot.name.localeCompare(b.pilot.name,'tr');
+  (!query || searchKey([pilot.name,pilot.displayName,pilot.gameName,Number.isInteger(pilot.raceNumber)?'#'+pilot.raceNumber:''].filter(Boolean).join(' ')).includes(query)));
+ const byName = (a,b) => (a.pilot.displayName||a.pilot.name).localeCompare(b.pilot.displayName||b.pilot.name,'tr');
  const byOverall = (a,b) => b.rating.current-a.rating.current ||
   Number(b.rating.reviewCount>0)-Number(a.rating.reviewCount>0) || byName(a,b);
  const raceForm = ({rating}) => rating.lastRound === latestReview?.round ? rating.lastScore ?? -1 : -1;
@@ -69,7 +71,7 @@ export function cardsView(context, filters) {
   </section>
   <section aria-label="Aktif pilotlar">
    <div class="cards-filters">
-    <label class="search-field"><span>Pilot ara</span><input id="card-search" type="search" placeholder="Pilot adı veya oyun nicki" autocomplete="off" value="${h(filters.search)}"></label>
+    <label class="search-field"><span>Pilot ara</span><input id="card-search" type="search" placeholder="Pilot adı, numara veya oyun nicki" autocomplete="off" value="${h(filters.search)}"></label>
     ${select('card-team','Takım',[['','Tüm takımlar'],...teams.map(name=>[name,name])],filters.team)}
     ${select('card-order','Sırala',[['ovr','Genel reyting'],['race','Son GP notu'],['name','İsim (A–Z)']],filters.order)}
    </div>

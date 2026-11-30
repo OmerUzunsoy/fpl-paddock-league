@@ -1,7 +1,7 @@
 export const league={
   "season": 2026,
-  "currentRound": 13,
-  "asOf": "Barcelona GP sonrası",
+  "currentRound": 14,
+  "asOf": "Katar GP sonrası",
   "pilots": [
     {
       "id": "p1",
@@ -21,7 +21,8 @@ export const league={
       "portrait": "assets/sergio-perez-2026.webp",
       "representative": "Sergio Perez",
       "active": true,
-      "seat": 1
+      "seat": 1,
+      "displayName": "Talha Söyü"
     },
     {
       "id": "p3",
@@ -31,7 +32,8 @@ export const league={
       "portrait": "assets/oliver-bearman-2026.webp",
       "representative": "Oliver Bearman",
       "active": true,
-      "seat": 2
+      "seat": 2,
+      "displayName": "Arda Kılıç"
     },
     {
       "id": "p4",
@@ -41,7 +43,9 @@ export const league={
       "portrait": "assets/lewis-hamilton-2026.webp",
       "representative": "Lewis Hamilton",
       "active": true,
-      "seat": 2
+      "seat": 2,
+      "raceNumber": 25,
+      "raceNumberSourceUrl": "https://discord.com/channels/1557757019434385538/1575804440600903790/1576564285960626218"
     },
     {
       "id": "p5",
@@ -55,7 +59,9 @@ export const league={
       "gameAliases": [
         "kaankayraturgut06",
         "kaan"
-      ]
+      ],
+      "raceNumber": 99,
+      "raceNumberSourceUrl": "https://discord.com/channels/1557757019434385538/1575804440600903790/1575884685924634705"
     },
     {
       "id": "p6",
@@ -68,7 +74,10 @@ export const league={
       "seat": 1,
       "pointsStartRound": 8,
       "pointsResetReason": "Lig yönetiminin dönüşte sıfır puanla başlama kararı.",
-      "returnRound": 8
+      "returnRound": 8,
+      "displayName": "Utku Bora",
+      "raceNumber": 8,
+      "raceNumberSourceUrl": "https://discord.com/channels/1557757019434385538/1575804440600903790/1575884524125028434"
     },
     {
       "id": "p7",
@@ -78,7 +87,10 @@ export const league={
       "portrait": "assets/max-verstappen-2026.webp",
       "representative": "Max Verstappen",
       "active": true,
-      "seat": 1
+      "seat": 1,
+      "displayName": "Yusuf Aksu",
+      "raceNumber": 15,
+      "raceNumberSourceUrl": "https://discord.com/channels/1557757019434385538/1575804440600903790/1576256894153003152"
     },
     {
       "id": "p8",
@@ -101,7 +113,9 @@ export const league={
       "portrait": "assets/isack-hadjar-2026.webp",
       "representative": "Isack Hadjar",
       "active": true,
-      "seat": 2
+      "seat": 2,
+      "raceNumber": 95,
+      "raceNumberSourceUrl": "https://discord.com/channels/1557757019434385538/1575804440600903790/1576263892496163030"
     },
     {
       "id": "p10",
@@ -111,7 +125,10 @@ export const league={
       "portrait": "assets/liam-lawson-2026.webp",
       "representative": "Liam Lawson",
       "active": true,
-      "seat": 1
+      "seat": 1,
+      "displayName": "Kerem Dakın",
+      "raceNumber": 80,
+      "raceNumberSourceUrl": "https://discord.com/channels/1557757019434385538/1575804440600903790/1576566229726920805"
     },
     {
       "id": "p11",
@@ -125,7 +142,8 @@ export const league={
       "gameAliases": [
         "norris44",
         "MeteT"
-      ]
+      ],
+      "displayName": "Mete Toprak"
     },
     {
       "id": "p12",
@@ -249,7 +267,9 @@ export const league={
       "gameAliases": [
         "Archyis",
         "Achyls"
-      ]
+      ],
+      "raceNumber": 13,
+      "raceNumberSourceUrl": "https://discord.com/channels/1557757019434385538/1575804440600903790/1576299648765927628"
     },
     {
       "id": "p22",
@@ -267,12 +287,15 @@ export const league={
     {
       "id": "p23",
       "name": "Umut A.",
-      "team": "Aston Martin",
-      "seat": 2,
+      "team": null,
+      "seat": null,
       "gameName": "umutarasn",
       "representative": "Lance Stroll",
       "portrait": "assets/lance-stroll-2026.webp",
-      "active": true
+      "active": false,
+      "rosterStatus": "unassigned",
+      "previousTeam": "Aston Martin",
+      "rosterNote": "30 Kasım tarihli kadroda yarış koltuğu görünmüyor."
     },
     {
       "id": "p24",
@@ -283,7 +306,8 @@ export const league={
       "representative": "George Russell",
       "portrait": "assets/george-russell-2026.webp",
       "active": true,
-      "rosterNote": "26 Kasım tarihli Mercedes kadrosunda birinci pilot."
+      "rosterNote": "26 Kasım tarihli Mercedes kadrosunda birinci pilot.",
+      "displayName": "Kerem Çavdur"
     },
     {
       "id": "p25",
@@ -306,7 +330,8 @@ export const league={
       "gameName": "Yaman Hukumran",
       "portrait": "assets/pierre-gasly-2026.webp",
       "representative": "Pierre Gasly",
-      "rosterSource": "Yönetim: Yaman Hukumran = Ali Yaman H., Alpine pilotu. Mevcut boş birinci koltuk kullanıldı."
+      "rosterSource": "Yönetim: Yaman Hukumran = Ali Yaman H., Alpine pilotu. Mevcut boş birinci koltuk kullanıldı.",
+      "displayName": "Ali Hükümran"
     },
     {
       "id": "p27",
@@ -314,9 +339,12 @@ export const league={
       "team": "Audi",
       "seat": 1,
       "active": true,
-      "gameName": null,
+      "gameName": "fatihkerimcihan",
       "representative": "Nico Hülkenberg",
-      "portrait": "assets/nico-hulkenberg-2026.webp"
+      "portrait": "assets/nico-hulkenberg-2026.webp",
+      "displayName": "Fatih Arslantaş",
+      "raceNumber": 46,
+      "raceNumberSourceUrl": "https://discord.com/channels/1557757019434385538/1575804440600903790/1575886937036685363"
     },
     {
       "id": "p28",
@@ -331,12 +359,15 @@ export const league={
     {
       "id": "p29",
       "name": "Batuhan Boz",
-      "team": "Williams",
-      "seat": 2,
-      "active": true,
+      "team": null,
+      "seat": null,
+      "active": false,
       "gameName": "Batuhan__Boz",
       "representative": "Carlos Sainz",
-      "portrait": "assets/carlos-sainz-2026.webp"
+      "portrait": "assets/carlos-sainz-2026.webp",
+      "rosterStatus": "unassigned",
+      "previousTeam": "Williams",
+      "rosterNote": "30 Kasım tarihli kadroda yarış koltuğu görünmüyor."
     },
     {
       "id": "p30",
@@ -356,7 +387,21 @@ export const league={
       "active": true,
       "gameName": "justprayforgod",
       "representative": "Oscar Piastri",
-      "portrait": "assets/oscar-piastri-2026.webp"
+      "portrait": "assets/oscar-piastri-2026.webp",
+      "displayName": "Yusuf Yıldırım",
+      "raceNumber": 35,
+      "raceNumberSourceUrl": "https://discord.com/channels/1557757019434385538/1575804440600903790/1576198775725363293"
+    },
+    {
+      "id": "p32",
+      "name": "Ömer Asarkaya",
+      "team": "Mercedes",
+      "seat": 2,
+      "active": true,
+      "gameName": null,
+      "portrait": "assets/kimi-antonelli-2026.webp",
+      "representative": "Kimi Antonelli",
+      "rosterNote": "30 Kasım tarihli Mercedes kadrosunda ikinci pilot."
     }
   ],
   "results": [
@@ -5002,6 +5047,348 @@ export const league={
       "session": "Yarış",
       "classificationStatus": "final",
       "source": "28 Kasım 2026 · FIA resmî Barcelona sonuç afişi"
+    },
+    {
+      "position": 1,
+      "name": "Talha",
+      "team": "Cadillac",
+      "grid": 6,
+      "pitStops": 2,
+      "bestLapMs": 86925,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "FIN",
+      "points": 25,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
+    },
+    {
+      "position": 2,
+      "name": "Kaan Kayra",
+      "team": "Ferrari",
+      "grid": 2,
+      "pitStops": 2,
+      "bestLapMs": 86045,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "FIN",
+      "points": 18,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
+    },
+    {
+      "position": 3,
+      "name": "Ahmet",
+      "team": "Red Bull",
+      "grid": 5,
+      "pitStops": 2,
+      "bestLapMs": 87078,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "FIN",
+      "points": 15,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
+    },
+    {
+      "position": 4,
+      "name": "Kerem D.",
+      "team": "Racing Bulls",
+      "grid": 1,
+      "pitStops": 1,
+      "bestLapMs": 86981,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "FIN",
+      "points": 12,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
+    },
+    {
+      "position": 5,
+      "name": "Fatih A.",
+      "team": "Audi",
+      "grid": 3,
+      "pitStops": 2,
+      "bestLapMs": 87970,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "FIN",
+      "points": 10,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
+    },
+    {
+      "position": 6,
+      "name": "Ayaz Bulut",
+      "team": "Audi",
+      "grid": 7,
+      "pitStops": 2,
+      "bestLapMs": 85776,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "FIN",
+      "points": 8,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 30,
+      "timeAdjustmentStatus": "applied"
+    },
+    {
+      "position": 7,
+      "name": "Yusuf",
+      "team": "Red Bull",
+      "grid": 4,
+      "pitStops": 2,
+      "bestLapMs": 87591,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "FIN",
+      "points": 6,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
+    },
+    {
+      "position": 8,
+      "name": "Mete T.",
+      "team": "Cadillac",
+      "grid": 9,
+      "pitStops": 3,
+      "bestLapMs": 87711,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "FIN",
+      "points": 4,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
+    },
+    {
+      "position": 9,
+      "name": "Ege T.",
+      "team": "Ferrari",
+      "grid": 8,
+      "pitStops": 3,
+      "bestLapMs": 87292,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "FIN",
+      "points": 2,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 25,
+      "timeAdjustmentStatus": "applied"
+    },
+    {
+      "position": 10,
+      "name": "Deniz A.",
+      "team": "Racing Bulls",
+      "grid": 11,
+      "pitStops": 2,
+      "bestLapMs": 89182,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "FIN",
+      "points": 1,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 60,
+      "timeAdjustmentStatus": "applied"
+    },
+    {
+      "position": 11,
+      "name": "Yusuf H.",
+      "team": "McLaren",
+      "grid": 10,
+      "pitStops": 1,
+      "bestLapMs": 89536,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "DNF",
+      "points": 0,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
+    },
+    {
+      "position": 12,
+      "name": "Mehmet A. Kılıç",
+      "team": "Haas",
+      "grid": null,
+      "pitStops": null,
+      "bestLapMs": null,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "DNS",
+      "points": 0,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
+    },
+    {
+      "position": 13,
+      "name": "Ömer Uzunsoy",
+      "team": "Haas",
+      "grid": null,
+      "pitStops": null,
+      "bestLapMs": null,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "DNS",
+      "points": 0,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
+    },
+    {
+      "position": 14,
+      "name": "Utku",
+      "team": "McLaren",
+      "grid": null,
+      "pitStops": null,
+      "bestLapMs": null,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "DNS",
+      "points": 0,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
+    },
+    {
+      "position": 15,
+      "name": "Kerem Ç.",
+      "team": "Mercedes",
+      "grid": null,
+      "pitStops": null,
+      "bestLapMs": null,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "DNS",
+      "points": 0,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
+    },
+    {
+      "position": 16,
+      "name": "Batı Koçak",
+      "team": "Aston Martin",
+      "grid": null,
+      "pitStops": null,
+      "bestLapMs": null,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "DNS",
+      "points": 0,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
+    },
+    {
+      "position": 17,
+      "name": "Ali Yaman H.",
+      "team": "Alpine",
+      "grid": null,
+      "pitStops": null,
+      "bestLapMs": null,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "DNS",
+      "points": 0,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
+    },
+    {
+      "position": 18,
+      "name": "Batuhan Boz",
+      "team": "Williams",
+      "grid": null,
+      "pitStops": null,
+      "bestLapMs": null,
+      "gapMs": null,
+      "lapsBehind": null,
+      "status": "DNS",
+      "points": 0,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "classificationStatus": "final",
+      "source": "30 Kasım tarihli resmî FPL Katar klasmanı ve 28 Kasım tarihli oyun sonuç ekranı.",
+      "timeAdjustmentSeconds": 0,
+      "timeAdjustmentStatus": "not_needed"
     }
   ],
   "races": [
@@ -5198,17 +5585,22 @@ export const league={
       "round": 14,
       "name": "Katar",
       "circuit": "Lusail",
-      "completed": false,
+      "completed": true,
       "flag": "assets/flag-qa.png",
       "photo": "assets/gp-14.webp",
-      "note": "28 Kasım Cumartesi 21.00 Türkiye saati. Sıralama ve Grand Prix.",
+      "note": "30 Kasım tarihli resmî FPL klasmanı. Afişte toplam süre ve süre farkları paylaşılmadı.",
       "hasSprint": false,
       "sprintStatus": "no_sprint",
       "startsAt": "2026-11-28T21:00:00+03:00",
       "dateLabel": "28 Kasım 2026 Cumartesi · 21.00 · Türkiye saati",
-      "statusLabel": "Program onaylandı · Sprint yok",
+      "statusLabel": "Resmî yarış sonucu yayımlandı",
       "scheduleConfirmed": true,
-      "scheduleSource": "https://discord.com/channels/1557757019434385538/1562537870554562570/1576110141919727636"
+      "scheduleSource": "https://discord.com/channels/1557757019434385538/1562537870554562570/1576110141919727636",
+      "racedAt": "2026-11-28T21:00:00+03:00",
+      "classificationStatus": "final",
+      "classificationNote": "30 Kasım tarihli resmî FPL klasmanı. Afişte toplam süre ve süre farkları paylaşılmadı.",
+      "classificationSourceUrl": "https://discord.com/channels/1557757019434385538/1562538572500828350/1577037059535806716",
+      "performanceNote": "Grid, pit sayısı ve en iyi tur 28 Kasım tarihli oyun sonuç ekranından."
     },
     {
       "round": 15,
@@ -5217,13 +5609,14 @@ export const league={
       "completed": false,
       "flag": "assets/flag-be.png",
       "photo": "assets/gp-15.webp",
-      "note": "Sprint olan haftalarda oturum saatleri haftalık Discord duyurusuyla netleşir. Gelecek yarışların sprint listesi henüz doğrulanmadı.",
-      "hasSprint": null,
-      "sprintStatus": "unconfirmed",
+      "note": "1 Aralık Salı 21.00 Türkiye saati. Sıralama ve Grand Prix.",
+      "hasSprint": false,
+      "sprintStatus": "no_sprint",
       "startsAt": "2026-12-01T21:00:00+03:00",
       "dateLabel": "1 Aralık 2026 Salı · 21.00 · Türkiye saati",
-      "statusLabel": "Standart programa göre planlanan · Oturum teyidi bekleniyor",
-      "scheduleConfirmed": false
+      "statusLabel": "Program onaylandı · Sprint yok",
+      "scheduleConfirmed": true,
+      "scheduleSource": "https://discord.com/channels/1557757019434385538/1562537870554562570/1577045662250307774"
     },
     {
       "round": 16,
@@ -6487,14 +6880,14 @@ export const league={
       "dpStatus": "not_specified",
       "decisionStatus": "confirmed",
       "applicationStatus": "scheduled",
-      "applies": 14,
+      "applies": 15,
       "reason": "26 Kasım tarihli FIA duyurusunda Barcelona için sondan başlama cezası kesinleşti.",
       "rules": [],
       "source": "FPL lig yönetimi · 25 Kasım 2026",
       "gridGroup": "back",
       "gridPolicy": "FPL-R09-BACK",
       "nextParticipatingGP": true,
-      "applicationNote": "Barcelona’da DNS. FIA duyurusuna göre sondan başlama cezası Katar GP’ye taşındı.",
+      "applicationNote": "Kerem Çavdur Katar’da DNS. FIA duyurusundaki devretme kuralına göre sondan başlama cezası Belçika GP’ye taşındı.",
       "gridServiceSourceUrl": "https://discord.com/channels/1557757019434385538/1562540879611428934/1575271428641792124",
       "sourceUrl": "https://discord.com/channels/1557757019434385538/1562540879611428934/1575271428641792124"
     },
@@ -6541,6 +6934,126 @@ export const league={
       "reason": "Pilot resmî Barcelona klasmanında DSQ olarak listelendi. Afişte diskalifiye gerekçesi ve ek disiplin puanı belirtilmedi.",
       "source": "FPL resmî Barcelona klasmanı · 28 Kasım 2026",
       "sourceUrl": "https://discord.com/channels/1557757019434385538/1562538572500828350/1576109311136895087"
+    },
+    {
+      "id": "FPL-2026-R14-001",
+      "decisionNumber": 1,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "name": "Ege T.",
+      "team": "Ferrari",
+      "lap": 24,
+      "relatedPilots": [
+        "Mete T."
+      ],
+      "type": "Saniye",
+      "amount": 25,
+      "points": 2,
+      "rules": [
+        "5.2",
+        "4.3"
+      ],
+      "reason": "Start düzlüğünde Mete Toprak’ın Cadillac aracının arka tekerine temas etti. Temas ağır hasara yol açtı. Kararda birden fazla yön değiştirme de yer aldı.",
+      "decisionStatus": "confirmed",
+      "applicationStatus": "applied",
+      "applies": 14,
+      "applicationNote": "Zaman cezası Katar’ın resmî yarış klasmanına işlendi.",
+      "resultStatus": "FIN",
+      "expires": 24,
+      "expiresGP": null,
+      "source": "30 Kasım Katar karar bülteni · Lig yönetimi onayladı.",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562540879611428934/1576968494493204671"
+    },
+    {
+      "id": "FPL-2026-R14-002",
+      "decisionNumber": 2,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "name": "Deniz A.",
+      "team": "Racing Bulls",
+      "lap": 15,
+      "relatedPilots": [
+        "Yusuf H."
+      ],
+      "type": "Saniye",
+      "amount": 40,
+      "points": 3,
+      "rules": [
+        "5.2",
+        "4.3"
+      ],
+      "reason": "Frenlemeden Yusuf Yıldırım’la teması sürdürdü. Arka tekere temas ederek rakibinin yarış dışı kalmasına neden oldu.",
+      "decisionStatus": "confirmed",
+      "applicationStatus": "applied",
+      "applies": 14,
+      "applicationNote": "Zaman cezası Katar’ın resmî yarış klasmanına işlendi. Karar, Belçika GP için sondan başlama da içeriyor.",
+      "resultStatus": "FIN",
+      "expires": 24,
+      "expiresGP": null,
+      "source": "30 Kasım Katar karar bülteni · Lig yönetimi onayladı.",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562540879611428934/1576968494493204671",
+      "additionalGrid": true
+    },
+    {
+      "id": "FPL-2026-R14-003",
+      "decisionNumber": 3,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "name": "Deniz A.",
+      "team": "Racing Bulls",
+      "lap": 7,
+      "relatedPilots": [
+        "Yusuf H."
+      ],
+      "type": "Saniye",
+      "amount": 20,
+      "points": 2,
+      "rules": [
+        "4.3"
+      ],
+      "reason": "Fren noktasında yavaşlamayıp Yusuf Yıldırım’a çarptı ve spin atmasına neden oldu. Kurul olayı kasıtlı blokaj olarak değerlendirdi.",
+      "decisionStatus": "confirmed",
+      "applicationStatus": "applied",
+      "applies": 14,
+      "applicationNote": "Zaman cezası Katar’ın resmî yarış klasmanına işlendi.",
+      "resultStatus": "FIN",
+      "expires": 24,
+      "expiresGP": null,
+      "source": "30 Kasım Katar karar bülteni · Lig yönetimi onayladı.",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562540879611428934/1576968494493204671"
+    },
+    {
+      "id": "FPL-2026-R14-004",
+      "decisionNumber": 4,
+      "round": 14,
+      "gp": "Katar",
+      "session": "Yarış",
+      "name": "Ayaz Bulut",
+      "team": "Audi",
+      "lap": 2,
+      "relatedPilots": [
+        "Ege T."
+      ],
+      "type": "Saniye",
+      "amount": 30,
+      "points": 2,
+      "rules": [
+        "5.2",
+        "4.3"
+      ],
+      "reason": "Fren noktasında ani yön değiştirerek Ferrari’ye temas etti. Araç duvara çarptı ve ağır kanat hasarı aldı.",
+      "decisionStatus": "confirmed",
+      "applicationStatus": "applied",
+      "applies": 14,
+      "applicationNote": "Zaman cezası Katar’ın resmî yarış klasmanına işlendi.",
+      "resultStatus": "FIN",
+      "expires": 24,
+      "expiresGP": null,
+      "source": "30 Kasım Katar karar bülteni · Lig yönetimi onayladı.",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562540879611428934/1576968494493204671"
     }
   ],
   "teams": [
@@ -6863,6 +7376,33 @@ export const league={
       "round": 14,
       "note": "26 Kasım · Ferrari yedek pilotluğu.",
       "sourceUrl": "https://discord.com/channels/1557757019434385538/1562898155018653807/1566398663838666895"
+    },
+    {
+      "id": "r15-omer-asarkaya-mercedes",
+      "name": "Ömer Asarkaya",
+      "from": null,
+      "to": "Mercedes",
+      "round": 15,
+      "note": "30 Kasım · Mercedes ikinci koltuk.",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562904033684103248/1567636474923327580"
+    },
+    {
+      "id": "r15-batuhan-boz-williams",
+      "name": "Batuhan Boz",
+      "from": "Williams",
+      "to": null,
+      "round": 15,
+      "note": "30 Kasım · Williams yarış kadrosunda yer almıyor.",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562908807787454474/1571180378675482665"
+    },
+    {
+      "id": "r15-umut-a-aston-martin",
+      "name": "Umut A.",
+      "from": "Aston Martin",
+      "to": null,
+      "round": 15,
+      "note": "30 Kasım · Aston Martin’in ikinci koltuğu boş.",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562904737282658324/1566398454555476029"
     }
   ],
   "notes": [
@@ -6875,12 +7415,12 @@ export const league={
     "Utku dönüşü: R08’den itibaren sıfırdan puan toplar. Önceki 45 pilot puanı aktif toplamına eklenmez; tarihî klasmanlar ve takım puanları korunur."
   ],
   "nextWeekend": {
-    "round": 14,
-    "startsAt": "2026-11-28T21:00:00+03:00",
+    "round": 15,
+    "startsAt": "2026-12-01T21:00:00+03:00",
     "timezone": "Europe/Istanbul",
     "firstSession": "Sıralama",
     "confirmed": true,
-    "label": "28 Kasım 2026 Cumartesi · 21.00 · Türkiye saati",
+    "label": "1 Aralık 2026 Salı · 21.00 · Türkiye saati",
     "statusLabel": "Program onaylandı · Sprint yok"
   },
   "discipline": {
@@ -6890,7 +7430,7 @@ export const league={
     "warning": 9,
     "ban": 12,
     "resetNotice": "Lig yönetimi kararıyla Miami öncesi ceza ve disiplin puanı kayıtları sıfırlandı. Önceki kesin yarış sonuçları ve şampiyona puanları korunur.",
-    "updateNotice": "Barcelona’nın resmî klasmanında Umut A. ve Mete T. diskalifiye. Kerem Ç.’nin sondan başlama cezası Katar’a taşındı. Ahmet ve Kerem D. Barcelona’ya katıldı. Grid cezalarının çekilme durumu teyit bekliyor."
+    "updateNotice": "Katar GP’de dört hakem kararı kesinleşti. Deniz A. ve Kerem Çavdur Belçika GP’ye sondan başlayacak. Ahmet ve Kerem Dakın’ın Barcelona grid cezalarının çekilme durumu teyit bekliyor."
   },
   "pendingSanctions": [
     {
@@ -7179,7 +7719,7 @@ export const league={
     {
       "id": "R13-KEREMC-GRID-UYGULAMA",
       "originRound": 13,
-      "targetRound": 14,
+      "targetRound": 15,
       "targetSession": "Grand Prix",
       "name": "Kerem Ç.",
       "team": "Mercedes",
@@ -7190,15 +7730,61 @@ export const league={
       "amount": null,
       "points": null,
       "status": "scheduled",
-      "reason": "Barcelona’da DNS. FIA duyurusuna göre sondan başlama cezası Katar GP’ye taşındı.",
+      "reason": "Kerem Çavdur Katar’da DNS. FIA duyurusundaki devretme kuralına göre sondan başlama cezası Belçika GP’ye taşındı.",
       "gridGroup": "back",
       "gridPolicy": "FPL-R09-BACK",
       "nextParticipatingGP": true,
-      "lastCheckedRound": 13,
+      "lastCheckedRound": 14,
       "sourceUrl": "https://discord.com/channels/1557757019434385538/1562540879611428934/1575271428641792124"
+    },
+    {
+      "id": "R14-DENIZ-GRID-UYGULAMA",
+      "originRound": 14,
+      "targetRound": 15,
+      "targetSession": "Grand Prix",
+      "name": "Deniz A.",
+      "team": "Racing Bulls",
+      "decisionIds": [
+        "FPL-2026-R14-002"
+      ],
+      "type": "Grid",
+      "amount": null,
+      "points": 3,
+      "status": "scheduled",
+      "reason": "Katar GP Karar 02 kapsamında Belçika GP’ye sondan başlama.",
+      "gridGroup": "back",
+      "gridPolicy": "FPL-R09-BACK",
+      "nextParticipatingGP": true,
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562540879611428934/1576968494493204671"
     }
   ],
   "news": [
+    {
+      "id": "katar-resmi-klasman",
+      "round": 14,
+      "publishedAt": "2026-11-30",
+      "category": "YARIŞ SONUCU",
+      "team": "Cadillac",
+      "title": "Talha Söyü Katar Grand Prix’sini kazandı",
+      "summary": "Kaan Kayra ikinci, Ahmet üçüncü.",
+      "body": "Talha, Lusail’de 25 puan aldı. Oyun ekranındaki en hızlı tur Ayaz Bulut’un 1:25.776’lık derecesi. Resmî klasman ve Katar’ın dört hakem kararı yayında.",
+      "route": "race",
+      "value": "14",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562538572500828350/1577037059535806716"
+    },
+    {
+      "id": "omer-asarkaya-mercedes",
+      "round": 15,
+      "publishedAt": "2026-11-30",
+      "category": "KADRO HABERİ",
+      "team": "Mercedes",
+      "title": "Ömer Asarkaya Mercedes’e katıldı",
+      "summary": "Kerem Çavdur birinci, Ömer Asarkaya ikinci koltukta.",
+      "body": "30 Kasım tarihli kadro güncellemesiyle Mercedes’in ikinci koltuğu Ömer Asarkaya’ya verildi. Aston Martin’in ikinci koltuğu ve Williams’ın iki yarış koltuğu boş.",
+      "route": "team",
+      "value": "Mercedes",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562904033684103248/1567636474923327580"
+    },
     {
       "id": "barcelona-resmi-klasman",
       "round": 13,
@@ -7557,12 +8143,12 @@ export const league={
     "daysLabel": "Salı · Perşembe · Cumartesi",
     "time": "21:00",
     "timezone": "Europe/Istanbul",
-    "sprintNote": "Salı, perşembe ve cumartesi 21.00 Türkiye saati. Katar’da sıralama ve Grand Prix yapılacak.",
-    "dateStatus": "Katar programı onaylandı · Sprint yok"
+    "sprintNote": "Salı, perşembe ve cumartesi 21.00 Türkiye saati. Belçika’da sıralama ve Grand Prix yapılacak.",
+    "dateStatus": "Belçika programı onaylandı · Sprint yok"
   },
   "rosterReview": {
-    "reviewedAt": "2026-11-28",
-    "source": "28 Kasım’da 11 Discord kadro kanalı kontrol edildi. Miras Old Ferrari yedek pilotu, Kerem Ç. Mercedes #1.",
+    "reviewedAt": "2026-11-30",
+    "source": "30 Kasım’da 11 Discord kadro kanalı ve pilot numarası onayları kontrol edildi.",
     "teamsReviewed": [
       "Ferrari",
       "Red Bull",
