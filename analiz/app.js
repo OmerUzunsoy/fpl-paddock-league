@@ -2,7 +2,7 @@ import {ratingBreakdownText} from './overall.js?v=36';
 import {analysis as madrid} from './analysis-data.js?v=36';
 import {analysis as baku} from './baku-data.js?v=39';
 import {analysis as austria,sprint as austriaSprint} from './austria-data.js?v=42';
-import {league as L} from '../data.js?v=46';
+import {league as L} from '../data.js?v=47';
 import {estimate,positionAt,pathSegments,paceAt,paceRange,zoomLapRange,lapGaps,lapGapLimit} from './model.js?v=35';
 import {economy as E} from './economy.js?v=4';
 import {overviewView,dayView,budgetView,budgetResultView} from './views.js?v=41';
@@ -10,6 +10,8 @@ import {siteConfig} from './site-config.js?v=4';
 import {timelineView,timelineRows,filterTimeline} from './performance-views.js?v=41';
 const query=new URLSearchParams(location.search);
 const selectedRound=query.get('round');
+const selectedRace=L.races.find(r=>String(r.round)===selectedRound&&r.telemetryNote);
+const latestRace=L.races.find(r=>r.round===L.currentRound&&r.telemetryNote);
 const A=selectedRound==='10'?madrid:selectedRound==='11'?baku:query.get('session')==='sprint'?austriaSprint:austria;
 const resultPath='#race/'+A.round+(A.session==='Sprint'?'/sprint':'');
 const resultLabel=d=>d.status==='FIN'?'P'+d.position:d.classified?'P'+d.position+' · Yarış dışı':A.classificationSourceUrl?'P'+d.position+' · '+d.status:d.status;
@@ -213,16 +215,30 @@ function budgetResult(){return budgetResultView(viewContext());}
 function contacts(){const counts=Object.fromEntries(['green','orange','red','grey'].map(c=>[c,A.contacts.filter(x=>x.colour===c).length]));return heading(h(A.track.toLocaleUpperCase('tr'))+' · GÖZLENEN OLAYLAR','TEMAS KAYITLARI.','Hangi turda kimlerle temas kaydedildi? Renkler, temas çevresinde gözlenen yeni hasarı anlatır. Hakem kararı veya kusur değerlendirmesi içermez.')+`<div class="metric-grid">${['green','orange','red','grey'].map(c=>`<article class="metric"><span class="label">${colourLabels[c]}</span><strong class="${c}">${counts[c]} olay</strong><small>${c==='grey'?'Eksik veri veya yakın temaslar':c==='green'?'Yeni hasar artışı gözlenmedi':c==='orange'?'Bir araçta yeni hasar artışı':'Her iki araçta yeni hasar artışı'}</small></article>`).join('')}</div><div class="filters"><label>Pilot<select id="contact-pilot">${pilotOptions(contactPilot,true)}</select></label><label>Hasar gözlemi<select id="contact-colour"><option value="all">Tüm kayıtlar</option>${Object.entries(colourLabels).map(([k,v])=>`<option value="${k}" ${contactColour===k?'selected':''}>${v}</option>`).join('')}</select></label><span class="count-label" id="contact-count"></span></div><div id="contact-results" class="contacts-list">${contactResults()}</div><p class="note">Pist sınırı ihlali, kasıt, savunma hakkı ve temasın gerçek nedeni yalnız bu kayıttan belirlenmez. Tur ve zaman, oyunun gönderdiği temas olayından gelir; video incelemesi için başlangıç noktasıdır.</p>`;}
 function contactResults(){const rows=A.contacts.filter(c=>(contactColour==='all'||c.colour===contactColour)&&(contactPilot==='all'||c.car1===Number(contactPilot)||c.car2===Number(contactPilot)));return rows.map(c=>`<article class="contact"><div class="contact-time"><b>Tur ${c.lap??'—'}</b><span>${Math.floor(c.seconds/60)}:${String(Math.floor(c.seconds)%60).padStart(2,'0')}</span></div><div><div class="contact-top"><h3>${h(c.name1)} / ${h(c.name2)}</h3>${badge(c.colour,colourLabels[c.colour])}</div><p>${h(c.reason)}</p><div class="damage-tags">${c.changes.map(p=>`<span>${h(p.name)} · ${h(partNames[p.part]||p.part)} ${p.before}% / ${p.after}%</span>`).join('')}</div></div></article>`).join('')||'<div class="empty">Bu filtrelerde temas kaydı yok.</div>';}
 function sourceNotes(){if(A.classificationSourceUrl)return `<section class="section panel"><div class="section-head"><div><p class="eyebrow">KAYNAK VE KAPSAM</p><h2>${h(A.track)} yarış kaydı</h2></div><a class="source-link" href="${h(A.classificationSourceUrl)}" target="_blank" rel="noopener">Discord · Resmî sonuç</a></div>${A.quality.map(q=>`<p class="note">${h(q)}</p>`).join('')}</section>`;return `<section class="section panel"><div class="section-head"><div><p class="eyebrow">KAYNAK VE KAPSAM</p><h2>Verinin anlattığı kadar.</h2></div><a class="source-link" href="${full('assets/results-madrid-r10.png')}" target="_blank" rel="noopener">Kesin sonuç görseli</a></div><div class="source-grid"><div><strong>Sıralama + yarış ayrıldı.</strong><p>Tek kayıt içinde iki seans var. Sıralama kaydı oturumun yaklaşık 6. dakikasında başladı; final sıralama paketi mevcut.</p></div><div><strong>Kesin sonuç görselden.</strong><p>Yarışın final klasman paketi gelmedi. Son sıra, puan, DNF ve en iyi tur için yönetimin görseli kullanıldı.</p></div><div><strong>11 pilot eşleştirildi.</strong><p>Gizli isimler aynı hafta sonundaki takım, grid ve sonuç görseliyle eşleştirildi. Bu eşleştirme başka yarışa otomatik taşınmaz.</p></div></div><details><summary>Kayıttaki farkları ve sınırları göster</summary>${A.quality.map(q=>`<p class="note">${h(q)}</p>`).join('')}<p class="note">Reytingler FPL performans değerlendirmesidir. Sanal hasar bütçesi, şampiyona ve disiplin puanlarından ayrı takip edilir.</p></details></section>`;}
+function telemetryNotice(race){
+ return `<aside class="section panel" aria-labelledby="telemetry-notice"><div class="section-head"><div><p class="eyebrow">${h(race.name.toLocaleUpperCase('tr'))} GP · R${race.round}</p><h2 id="telemetry-notice">Tur bazlı telemetri kaydı alınamadı</h2></div><a class="source-link" href="${siteConfig.leagueBase}#race/${race.round}">Resmî yarış sonuçlarını aç</a></div><p>${h(race.telemetryNote)}</p><p class="note">${h(race.performanceNote)} Tur tur pozisyon ve tempo, temas ve hasar incelemesi ile yarış reytingi bu kayda bağlı olduğu için yayımlanmadı.</p></aside>`;
+}
 function render(){
  resizeObserver?.disconnect();
  view=location.hash.slice(1)||'overview';if(view==='cards'){location.replace(siteConfig.leagueBase+'#home/pilot-cards');return;}if(!['overview','timeline','day','ratings','budget','contacts'].includes(view))view='overview';
  document.querySelectorAll('[data-view]').forEach(a=>{const active=a.dataset.view===view||(a.dataset.view==='day'&&['day','ratings'].includes(view));a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- $('#main').innerHTML=`<nav class="performance-subnav" aria-label="Yarış seçimi">${[
+ const raceNav=`<nav class="performance-subnav" aria-label="Yarış seçimi">${[
+  ...L.races.filter(r=>r.telemetryNote).map(r=>[r,'?round='+r.round,h(r.name)+' GP · R'+r.round]),
   [austria,'?round=12','Avusturya GP · R12'],
   [austriaSprint,'?round=12&session=sprint','Avusturya Sprint · R12'],
   [baku,'?round=11','Bakü GP · R11'],
   [madrid,'?round=10','Madrid GP · R10']
- ].map(([report,url,label])=>`<a href="${url}" ${A===report?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`+(['day','ratings'].includes(view)?'<nav class="performance-subnav" aria-label="Performans bölümleri">'+[['day','Günün sürücüsü'],['ratings','Yarış reytingleri']].map(([route,label])=>`<a href="#${route}" ${view===route?'aria-current="page"':''}>${label}</a>`).join('')+'</nav>':'')+({overview,timeline,day,ratings,budget,contacts}[view])();
+ ].map(([report,url,label])=>`<a href="${url}" ${(selectedRace||A)===report?'aria-current="page"':''}>${label}</a>`).join('')}</nav>`;
+ if(selectedRace){
+  $('header nav').style.display='none';
+  $('#main').innerHTML=raceNav+telemetryNotice(selectedRace);
+  document.title=selectedRace.name+' GP · Telemetri | '+siteConfig.title;
+  $('#main').dataset.ready='true';
+  $('#announcer').textContent=document.title;
+  return;
+ }
+ const notice=!selectedRound&&latestRace?telemetryNotice(latestRace):'';
+ $('#main').innerHTML=raceNav+notice+(['day','ratings'].includes(view)?'<nav class="performance-subnav" aria-label="Performans bölümleri">'+[['day','Günün sürücüsü'],['ratings','Yarış reytingleri']].map(([route,label])=>`<a href="#${route}" ${view===route?'aria-current="page"':''}>${label}</a>`).join('')+'</nav>':'')+({overview,timeline,day,ratings,budget,contacts}[view])();
  document.title=({overview:A.track+' yarış raporu',timeline:'Yarış zaman çizelgesi',day:'Günün sürücüsü',ratings:'Pilot reytingleri',budget:'Hasar bütçesi',contacts:'Temas kayıtları'}[view])+' | '+siteConfig.title;
  if(view==='overview'){drawChart();resizeObserver=new ResizeObserver(drawChart);resizeObserver.observe($('#position-chart'));}
  if(view==='contacts')updateContactCount();if(view==='timeline')updateTimeline();

@@ -5600,7 +5600,8 @@ export const league={
       "classificationStatus": "final",
       "classificationNote": "30 Kasım tarihli resmî FPL klasmanı. Afişte toplam süre ve süre farkları paylaşılmadı.",
       "classificationSourceUrl": "https://discord.com/channels/1557757019434385538/1562538572500828350/1577037059535806716",
-      "performanceNote": "Grid, pit sayısı ve en iyi tur 28 Kasım tarihli oyun sonuç ekranından."
+      "performanceNote": "Grid, pit sayısı ve en iyi tur 28 Kasım tarihli oyun sonuç ekranından.",
+      "telemetryNote": "Telemetriyi kaydeden Ömer Uzunsoy Katar GP’ye katılmadığı için bu yarışın tur bazlı kaydı alınamadı."
     },
     {
       "round": 15,

@@ -1,4 +1,4 @@
-import {L} from './logic.js?v=46';
+import {L} from './logic.js?v=47';
 import {raceMetrics} from './metrics-data.js?v=46';
 export {raceMetrics};
 export function performanceRows({round=null,session='Yarış',name=null}={}){
