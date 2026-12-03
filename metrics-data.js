@@ -1,6 +1,6 @@
 export const raceMetrics={
-  "reviewedAt": "2026-11-30",
-  "throughRound": 14,
+  "reviewedAt": "2026-12-03",
+  "throughRound": 15,
   "method": "Start, pit ve en iyi tur oyun ekranından veya oturum telemetrisinden. Sonuç ve puanlar resmî klasmandan. Net sıra kazancı start ile resmî finiş arasındaki farktır. R12 ana yarışın oyun final paketi bulunmadığı için geçici oyun sırası boş bırakıldı.",
   "sessions": [
     {
@@ -2015,6 +2015,156 @@ export const raceMetrics={
           "grid": 10,
           "pitStops": 1,
           "bestLapMs": 89536
+        }
+      ]
+    },
+    {
+      "round": 15,
+      "session": "Yarış",
+      "sourceChannel": "https://discord.com/channels/1557757019434385538/1562538279608520877/1577429699020198070",
+      "sourceAttachmentId": "1577429699020198070",
+      "sourceDate": "01.12.2026",
+      "sourceImage": null,
+      "gridP1": "Batı Koçak",
+      "fastestLapName": "Batı Koçak",
+      "fastestLapSource": "Telemetri · 22. tur · 1:46.386",
+      "qualifyingPole": null,
+      "qualifyingSource": "Yarış final telemetrisindeki start gridi",
+      "rows": [
+        {
+          "name": "Batı Koçak",
+          "unmatchedNick": null,
+          "rawPosition": 1,
+          "rawStatus": "FIN",
+          "grid": 1,
+          "pitStops": 2,
+          "bestLapMs": 106386
+        },
+        {
+          "name": "Mehmet A. Kılıç",
+          "unmatchedNick": null,
+          "rawPosition": 2,
+          "rawStatus": "FIN",
+          "grid": 4,
+          "pitStops": 3,
+          "bestLapMs": 108277
+        },
+        {
+          "name": "Fatih A.",
+          "unmatchedNick": null,
+          "rawPosition": 3,
+          "rawStatus": "FIN",
+          "grid": 9,
+          "pitStops": 1,
+          "bestLapMs": 109570
+        },
+        {
+          "name": "Yusuf",
+          "unmatchedNick": null,
+          "rawPosition": 4,
+          "rawStatus": "FIN",
+          "grid": 14,
+          "pitStops": 2,
+          "bestLapMs": 110024
+        },
+        {
+          "name": "Talha",
+          "unmatchedNick": null,
+          "rawPosition": 5,
+          "rawStatus": "FIN",
+          "grid": 7,
+          "pitStops": 2,
+          "bestLapMs": 109176
+        },
+        {
+          "name": "Yusuf H.",
+          "unmatchedNick": null,
+          "rawPosition": 6,
+          "rawStatus": "FIN",
+          "grid": 11,
+          "pitStops": 3,
+          "bestLapMs": 111683
+        },
+        {
+          "name": "Ali Yaman H.",
+          "unmatchedNick": null,
+          "rawPosition": 7,
+          "rawStatus": "FIN",
+          "grid": 2,
+          "pitStops": 2,
+          "bestLapMs": 108027
+        },
+        {
+          "name": "Ege T.",
+          "unmatchedNick": null,
+          "rawPosition": 9,
+          "rawStatus": "FIN",
+          "grid": 10,
+          "pitStops": 2,
+          "bestLapMs": 110282
+        },
+        {
+          "name": "Kaan Kayra",
+          "unmatchedNick": null,
+          "rawPosition": 8,
+          "rawStatus": "FIN",
+          "grid": 5,
+          "pitStops": 2,
+          "bestLapMs": 109817
+        },
+        {
+          "name": "Ömer Uzunsoy",
+          "unmatchedNick": null,
+          "rawPosition": 11,
+          "rawStatus": "FIN",
+          "grid": 3,
+          "pitStops": 2,
+          "bestLapMs": 108750
+        },
+        {
+          "name": "Ömer Asarkaya",
+          "unmatchedNick": null,
+          "rawPosition": 12,
+          "rawStatus": "FIN",
+          "grid": 12,
+          "pitStops": 4,
+          "bestLapMs": 115036
+        },
+        {
+          "name": "Kerem Ç.",
+          "unmatchedNick": null,
+          "rawPosition": 10,
+          "rawStatus": "FIN",
+          "grid": 13,
+          "pitStops": 2,
+          "bestLapMs": 108158
+        },
+        {
+          "name": "Kerem D.",
+          "unmatchedNick": null,
+          "rawPosition": 13,
+          "rawStatus": "DNF",
+          "grid": 6,
+          "pitStops": 3,
+          "bestLapMs": 109657
+        },
+        {
+          "name": "Ahmet",
+          "unmatchedNick": null,
+          "rawPosition": 14,
+          "rawStatus": "DNF",
+          "grid": 8,
+          "pitStops": 1,
+          "bestLapMs": 111421
+        },
+        {
+          "name": "Utku",
+          "unmatchedNick": null,
+          "rawPosition": 15,
+          "rawStatus": "DNF",
+          "grid": 15,
+          "pitStops": 0,
+          "bestLapMs": null
         }
       ]
     }

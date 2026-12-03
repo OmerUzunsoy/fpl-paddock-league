@@ -1,5 +1,5 @@
-import {L} from './logic.js?v=47';
-import {raceMetrics} from './metrics-data.js?v=46';
+import {L} from './logic.js?v=48';
+import {raceMetrics} from './metrics-data.js?v=48';
 export {raceMetrics};
 export function performanceRows({round=null,session='Yarış',name=null}={}){
  return L.results.filter(r=>(!round||r.round===Number(round))&&(session==='all'||r.session===session)&&(!name||r.name===name)).map(r=>{

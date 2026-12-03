@@ -1,12 +1,13 @@
 export const analysisInfo={
-  "round": 12,
-  "gp": "Avusturya",
+  "round": 15,
+  "gp": "Belçika",
   "dayDriverName": "Batı Koçak",
-  "timelineEvents": 164,
+  "timelineEvents": 113,
   "races": {
     "10": 73,
     "11": 201,
-    "12": 164
+    "12": 164,
+    "15": 113
   },
   "sprintEvents": {
     "12": 37

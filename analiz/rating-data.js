@@ -667,5 +667,238 @@ export const ratingReviews=[
         }
       }
     ]
+  },
+  {
+    "round": 15,
+    "gp": "Belçika",
+    "date": "01.12.2026",
+    "policyVersion": 2,
+    "assessments": [
+      {
+        "pilotId": "p30",
+        "score": 9.8,
+        "reason": "P1 başladı. Resmî sonuç P1, 25 puan. Net sıra +0. Kayıttaki geçerli sıralama derecesi 1:43.695. 9 temiz tempo turu, medyan 1:48.825. 1 pist üstü geçiş kaydı.",
+        "breakdown": {
+          "driving": 9.8,
+          "trackWarnings": 0,
+          "qualifyingInvalidations": 0,
+          "trackLimits": 0.0,
+          "retirement": 0,
+          "incident": 0,
+          "game": 0.0,
+          "stewards": 0
+        }
+      },
+      {
+        "pilotId": "p3",
+        "score": 9.5,
+        "reason": "P4 başladı. Resmî sonuç P2, 18 puan. Net sıra +2. Kayıttaki geçerli sıralama derecesi 1:45.923. 6 temiz tempo turu, medyan 1:49.280. 14 pist üstü geçiş kaydı. 2 pist sınırı uyarısı.",
+        "breakdown": {
+          "driving": 9.6,
+          "trackWarnings": 2,
+          "qualifyingInvalidations": 0,
+          "trackLimits": 0.11,
+          "retirement": 0,
+          "incident": 0,
+          "game": 0.0,
+          "stewards": 0
+        }
+      },
+      {
+        "pilotId": "p27",
+        "score": 9.3,
+        "reason": "P9 başladı. Resmî sonuç P3, 15 puan. Net sıra +6. Kayıttaki geçerli sıralama derecesi 1:47.036. 10 temiz tempo turu, medyan 1:51.616. 15 pist üstü geçiş kaydı. 1 pist sınırı uyarısı.",
+        "breakdown": {
+          "driving": 9.4,
+          "trackWarnings": 1,
+          "qualifyingInvalidations": 0,
+          "trackLimits": 0.06,
+          "retirement": 0,
+          "incident": 0,
+          "game": 0.0,
+          "stewards": 0
+        }
+      },
+      {
+        "pilotId": "p7",
+        "score": 9.1,
+        "reason": "P14 başladı. Resmî sonuç P4, 12 puan. Net sıra +10. 9 temiz tempo turu, medyan 1:51.597. 11 pist üstü geçiş kaydı. 2 pist sınırı uyarısı.",
+        "breakdown": {
+          "driving": 9.2,
+          "trackWarnings": 2,
+          "qualifyingInvalidations": 0,
+          "trackLimits": 0.11,
+          "retirement": 0,
+          "incident": 0,
+          "game": 0.0,
+          "stewards": 0
+        }
+      },
+      {
+        "pilotId": "p2",
+        "score": 9.1,
+        "reason": "P7 başladı. Resmî sonuç P5, 10 puan. Net sıra +2. Kayıttaki geçerli sıralama derecesi 1:46.501. 6 temiz tempo turu, medyan 1:51.042. 18 pist üstü geçiş kaydı.",
+        "breakdown": {
+          "driving": 9.1,
+          "trackWarnings": 0,
+          "qualifyingInvalidations": 0,
+          "trackLimits": 0.0,
+          "retirement": 0,
+          "incident": 0,
+          "game": 0.0,
+          "stewards": 0
+        }
+      },
+      {
+        "pilotId": "p31",
+        "score": 8.0,
+        "reason": "P11 başladı. Resmî sonuç P6, 8 puan. Net sıra +5. Kayıttaki geçerli sıralama derecesi 1:49.969. 5 temiz tempo turu, medyan 1:54.122. 10 pist üstü geçiş kaydı. 4 pist sınırı uyarısı. Oyun klasmanında +3 sn.",
+        "breakdown": {
+          "driving": 8.3,
+          "trackWarnings": 4,
+          "qualifyingInvalidations": 0,
+          "trackLimits": 0.28,
+          "retirement": 0,
+          "incident": 0,
+          "game": 0.0,
+          "stewards": 0
+        }
+      },
+      {
+        "pilotId": "p26",
+        "score": 8.6,
+        "reason": "P2 başladı. Resmî sonuç P7, 6 puan. Net sıra -5. Kayıttaki geçerli sıralama derecesi 1:45.226. 5 temiz tempo turu, medyan 1:50.562. 12 pist üstü geçiş kaydı. 3 pist sınırı uyarısı. Oyun klasmanında +3 sn.",
+        "breakdown": {
+          "driving": 8.8,
+          "trackWarnings": 3,
+          "qualifyingInvalidations": 0,
+          "trackLimits": 0.23,
+          "retirement": 0,
+          "incident": 0,
+          "game": 0.0,
+          "stewards": 0
+        }
+      },
+      {
+        "pilotId": "p4",
+        "score": 7.7,
+        "reason": "P10 başladı. Resmî sonuç P8, 4 puan. Net sıra +2. Kayıttaki geçerli sıralama derecesi 1:48.280. 7 temiz tempo turu, medyan 1:52.711. 14 pist üstü geçiş kaydı. 6 pist sınırı uyarısı. Oyun klasmanında +6 sn.",
+        "breakdown": {
+          "driving": 8.2,
+          "trackWarnings": 6,
+          "qualifyingInvalidations": 1,
+          "trackLimits": 0.45,
+          "retirement": 0,
+          "incident": 0,
+          "game": 0.0,
+          "stewards": 0
+        }
+      },
+      {
+        "pilotId": "p5",
+        "score": 7.7,
+        "reason": "P5 başladı. Resmî sonuç P9, 2 puan. Net sıra -4. Kayıttaki geçerli sıralama derecesi 1:46.054. 9 temiz tempo turu, medyan 1:50.569. 19 pist üstü geçiş kaydı. 3 pist sınırı uyarısı. Oyun klasmanında +3 sn. Oyun geçiş veya dur-kalk cezası bildirdi.",
+        "breakdown": {
+          "driving": 8.1,
+          "trackWarnings": 3,
+          "qualifyingInvalidations": 0,
+          "trackLimits": 0.23,
+          "retirement": 0,
+          "incident": 0,
+          "game": 0.18,
+          "stewards": 0
+        }
+      },
+      {
+        "pilotId": "p1",
+        "score": 7.9,
+        "reason": "P3 başladı. Resmî sonuç P10, 1 puan. Net sıra -7. Kayıttaki geçerli sıralama derecesi 1:45.502. 4 temiz tempo turu, medyan 1:49.813. 19 pist üstü geçiş kaydı. 1 pist sınırı uyarısı.",
+        "breakdown": {
+          "driving": 8.0,
+          "trackWarnings": 1,
+          "qualifyingInvalidations": 0,
+          "trackLimits": 0.06,
+          "retirement": 0,
+          "incident": 0,
+          "game": 0.0,
+          "stewards": 0
+        }
+      },
+      {
+        "pilotId": "p32",
+        "score": 6.3,
+        "reason": "P12 başladı. Resmî sonuç P11, 0 puan. Net sıra +1. Kayıttaki geçerli sıralama derecesi 1:53.186. 7 temiz tempo turu, medyan 1:56.210. 7 pist üstü geçiş kaydı. 25 pist sınırı uyarısı. Oyun klasmanında +24 sn.",
+        "breakdown": {
+          "driving": 7.2,
+          "trackWarnings": 25,
+          "qualifyingInvalidations": 2,
+          "trackLimits": 0.9,
+          "retirement": 0,
+          "incident": 0,
+          "game": 0.0,
+          "stewards": 0
+        }
+      },
+      {
+        "pilotId": "p24",
+        "score": 6.8,
+        "reason": "P13 başladı. Oyunda P10, resmî sonuç DSQ. Diskalifiye gerekçesi paylaşılmadı. 6 temiz tempo turu, medyan 1:49.188. 24 pist üstü geçiş kaydı. 3 pist sınırı uyarısı. Oyun klasmanında +3 sn. Oyun geçiş veya dur-kalk cezası bildirdi.",
+        "breakdown": {
+          "driving": 8.3,
+          "trackWarnings": 3,
+          "qualifyingInvalidations": 0,
+          "trackLimits": 0.23,
+          "retirement": 0,
+          "incident": 0,
+          "game": 0.18,
+          "stewards": 1.1
+        }
+      },
+      {
+        "pilotId": "p10",
+        "score": 7.1,
+        "reason": "P6 başladı. 16 tur tamamladı. DNF. Son tamamlanan turdaki konum kaydı P9. Kayıttaki geçerli sıralama derecesi 1:46.413. 6 temiz tempo turu, medyan 1:50.549. 13 pist üstü geçiş kaydı. 3 pist sınırı uyarısı. Oyun klasmanında +3 sn.",
+        "breakdown": {
+          "driving": 7.7,
+          "trackWarnings": 3,
+          "qualifyingInvalidations": 0,
+          "trackLimits": 0.23,
+          "retirement": 0.4,
+          "incident": 0,
+          "game": 0.0,
+          "stewards": 0
+        }
+      },
+      {
+        "pilotId": "p9",
+        "score": 7.1,
+        "reason": "P8 başladı. 8 tur tamamladı. DNF. Son tamamlanan turdaki konum kaydı P9. Kayıttaki geçerli sıralama derecesi 1:46.896. 5 temiz tempo turu, medyan 1:51.808. 6 pist üstü geçiş kaydı. 2 pist sınırı uyarısı.",
+        "breakdown": {
+          "driving": 7.6,
+          "trackWarnings": 2,
+          "qualifyingInvalidations": 0,
+          "trackLimits": 0.11,
+          "retirement": 0.4,
+          "incident": 0,
+          "game": 0.0,
+          "stewards": 0
+        }
+      },
+      {
+        "pilotId": "p6",
+        "score": 6.6,
+        "reason": "P15 başladı. İlk turu tamamlayamadı.",
+        "breakdown": {
+          "driving": 7.0,
+          "trackWarnings": 0,
+          "qualifyingInvalidations": 0,
+          "trackLimits": 0.0,
+          "retirement": 0.4,
+          "incident": 0,
+          "game": 0.0,
+          "stewards": 0
+        }
+      }
+    ]
   }
 ];
