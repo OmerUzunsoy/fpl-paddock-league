@@ -104,7 +104,9 @@ export const league={
       "seat": null,
       "rosterStatus": "reserve",
       "previousTeam": "Mercedes",
-      "rosterNote": "26 Kasım tarihli Ferrari kadrosunda yedek pilot."
+      "rosterNote": "26 Kasım tarihli Ferrari kadrosunda yedek pilot.",
+      "raceNumber": 97,
+      "raceNumberSourceUrl": "https://discord.com/channels/1557757019434385538/1562898155018653807/1566398663838666895"
     },
     {
       "id": "p9",
@@ -303,14 +305,17 @@ export const league={
     {
       "id": "p24",
       "name": "Kerem Ç.",
-      "team": "Mercedes",
-      "seat": 1,
+      "team": null,
+      "seat": null,
       "gameName": "SSR Kerem C",
       "representative": "George Russell",
       "portrait": "assets/george-russell-2026.webp",
-      "active": true,
-      "rosterNote": "26 Kasım tarihli Mercedes kadrosunda birinci pilot.",
-      "displayName": "Kerem Çavdur"
+      "active": false,
+      "rosterNote": "Güncel Discord kadrosunda yarış koltuğu bulunmuyor.",
+      "displayName": "Kerem Çavdur",
+      "previousTeam": "Mercedes",
+      "rosterStatus": "unassigned",
+      "rosterSourceUrl": "https://discord.com/channels/1557757019434385538/1562904033684103248/1567636474923327580"
     },
     {
       "id": "p25",
@@ -327,14 +332,18 @@ export const league={
     {
       "id": "p26",
       "name": "Ali Yaman H.",
-      "team": "Alpine",
-      "active": true,
-      "seat": 1,
+      "team": null,
+      "active": false,
+      "seat": null,
       "gameName": "Yaman Hukumran",
       "portrait": "assets/pierre-gasly-2026.webp",
       "representative": "Pierre Gasly",
       "rosterSource": "Yönetim: Yaman Hukumran = Ali Yaman H., Alpine pilotu. Mevcut boş birinci koltuk kullanıldı.",
-      "displayName": "Ali Hükümran"
+      "displayName": "Ali Hükümran",
+      "previousTeam": "Alpine",
+      "rosterStatus": "unassigned",
+      "rosterNote": "Güncel Discord kadrosunda yarış koltuğu bulunmuyor.",
+      "rosterSourceUrl": "https://discord.com/channels/1557757019434385538/1562908053865496726/1566398397215285260"
     },
     {
       "id": "p27",
@@ -352,12 +361,16 @@ export const league={
     {
       "id": "p28",
       "name": "Ayaz Bulut",
-      "team": "Audi",
-      "seat": 2,
-      "active": true,
+      "team": null,
+      "seat": null,
+      "active": false,
       "gameName": "[SSR] Ayaz Bulut",
       "representative": "Gabriel Bortoleto",
-      "portrait": "assets/gabriel-bortoleto-2026.webp"
+      "portrait": "assets/gabriel-bortoleto-2026.webp",
+      "previousTeam": "Audi",
+      "rosterStatus": "unassigned",
+      "rosterNote": "Güncel Discord kadrosunda yarış koltuğu bulunmuyor.",
+      "rosterSourceUrl": "https://discord.com/channels/1557757019434385538/1562909470408052887/1566398255955447909"
     },
     {
       "id": "p29",
@@ -375,12 +388,16 @@ export const league={
     {
       "id": "p30",
       "name": "Batı Koçak",
-      "team": "Aston Martin",
-      "seat": 1,
-      "active": true,
+      "team": null,
+      "seat": null,
+      "active": false,
       "gameName": "Batı KOÇAK",
       "representative": "Fernando Alonso",
-      "portrait": "assets/fernando-alonso-2026.webp"
+      "portrait": "assets/fernando-alonso-2026.webp",
+      "previousTeam": "Aston Martin",
+      "rosterStatus": "unassigned",
+      "rosterNote": "Güncel Discord kadrosunda yarış koltuğu bulunmuyor.",
+      "rosterSourceUrl": "https://discord.com/channels/1557757019434385538/1562904737282658324/1566398454555476029"
     },
     {
       "id": "p31",
@@ -399,12 +416,15 @@ export const league={
       "id": "p32",
       "name": "Ömer Asarkaya",
       "team": "Mercedes",
-      "seat": 2,
+      "seat": 1,
       "active": true,
       "gameName": "asarkayaomer33",
       "portrait": "assets/kimi-antonelli-2026.webp",
       "representative": "Kimi Antonelli",
-      "rosterNote": "30 Kasım tarihli Mercedes kadrosunda ikinci pilot."
+      "rosterNote": "3 Aralık Discord kadrosunda Mercedes birinci pilotu.",
+      "raceNumber": 26,
+      "raceNumberSourceUrl": "https://discord.com/channels/1557757019434385538/1562904033684103248/1567636474923327580",
+      "rosterSourceUrl": "https://discord.com/channels/1557757019434385538/1562904033684103248/1567636474923327580"
     }
   ],
   "results": [
@@ -5971,107 +5991,32 @@ export const league={
     },
     {
       "round": 16,
-      "name": "Brezilya",
-      "circuit": "Interlagos",
-      "completed": false,
-      "flag": "assets/flag-br.png",
-      "photo": "assets/gp-16.webp",
-      "note": "Sprint olan haftalarda oturum saatleri haftalık Discord duyurusuyla netleşir. Gelecek yarışların sprint listesi henüz doğrulanmadı.",
-      "hasSprint": null,
-      "sprintStatus": "unconfirmed",
-      "startsAt": "2026-12-03T21:00:00+03:00",
-      "dateLabel": "3 Aralık 2026 Perşembe · 21.00 · Türkiye saati",
-      "statusLabel": "Standart programa göre planlanan · Oturum teyidi bekleniyor",
-      "scheduleConfirmed": false
-    },
-    {
-      "round": 17,
-      "name": "Meksika",
-      "circuit": "Mexico City",
-      "completed": false,
-      "flag": "assets/flag-mx.png",
-      "photo": "assets/gp-17.webp",
-      "note": "Sprint olan haftalarda oturum saatleri haftalık Discord duyurusuyla netleşir. Gelecek yarışların sprint listesi henüz doğrulanmadı.",
-      "hasSprint": null,
-      "sprintStatus": "unconfirmed",
-      "startsAt": "2026-12-05T21:00:00+03:00",
-      "dateLabel": "5 Aralık 2026 Cumartesi · 21.00 · Türkiye saati",
-      "statusLabel": "Standart programa göre planlanan · Oturum teyidi bekleniyor",
-      "scheduleConfirmed": false
-    },
-    {
-      "round": 18,
-      "name": "ABD / COTA",
-      "circuit": "COTA",
-      "completed": false,
-      "flag": "assets/flag-us.png",
-      "photo": "assets/gp-18.webp",
-      "note": "Sprint olan haftalarda oturum saatleri haftalık Discord duyurusuyla netleşir. Gelecek yarışların sprint listesi henüz doğrulanmadı.",
-      "hasSprint": null,
-      "sprintStatus": "unconfirmed",
-      "startsAt": "2026-12-08T21:00:00+03:00",
-      "dateLabel": "8 Aralık 2026 Salı · 21.00 · Türkiye saati",
-      "statusLabel": "Standart programa göre planlanan · Oturum teyidi bekleniyor",
-      "scheduleConfirmed": false
-    },
-    {
-      "round": 19,
-      "name": "Singapur",
-      "circuit": "Marina Bay",
-      "completed": false,
-      "flag": "assets/flag-sg.png",
-      "photo": "assets/gp-19.webp",
-      "note": "Sprint olan haftalarda oturum saatleri haftalık Discord duyurusuyla netleşir. Gelecek yarışların sprint listesi henüz doğrulanmadı.",
-      "hasSprint": null,
-      "sprintStatus": "unconfirmed",
-      "startsAt": "2026-12-10T21:00:00+03:00",
-      "dateLabel": "10 Aralık 2026 Perşembe · 21.00 · Türkiye saati",
-      "statusLabel": "Standart programa göre planlanan · Oturum teyidi bekleniyor",
-      "scheduleConfirmed": false
-    },
-    {
-      "round": 20,
       "name": "Las Vegas",
       "circuit": "Las Vegas",
       "completed": false,
       "flag": "assets/flag-us.png",
       "photo": "assets/gp-20.webp",
-      "note": "Sprint olan haftalarda oturum saatleri haftalık Discord duyurusuyla netleşir. Gelecek yarışların sprint listesi henüz doğrulanmadı.",
+      "note": "Sezonun sondan bir önceki yarışı. Yarış günü lig yönetiminden teyitli. 21.00 standart yarış saati.",
       "hasSprint": null,
       "sprintStatus": "unconfirmed",
-      "startsAt": "2026-12-12T21:00:00+03:00",
-      "dateLabel": "12 Aralık 2026 Cumartesi · 21.00 · Türkiye saati",
-      "statusLabel": "Standart programa göre planlanan · Oturum teyidi bekleniyor",
+      "startsAt": "2026-12-03T21:00:00+03:00",
+      "dateLabel": "3 Aralık Perşembe · 21.00 TSİ",
+      "statusLabel": "Yarış günü belli · Saat ve oturum formatı teyit bekliyor",
       "scheduleConfirmed": false
     },
     {
-      "round": 21,
-      "name": "Macaristan",
-      "circuit": "Hungaroring",
-      "completed": false,
-      "flag": "assets/flag-hu.png",
-      "photo": "assets/gp-21.webp",
-      "note": "Sprint olan haftalarda oturum saatleri haftalık Discord duyurusuyla netleşir. Gelecek yarışların sprint listesi henüz doğrulanmadı.",
-      "hasSprint": null,
-      "sprintStatus": "unconfirmed",
-      "startsAt": "2026-12-15T21:00:00+03:00",
-      "dateLabel": "15 Aralık 2026 Salı · 21.00 · Türkiye saati",
-      "statusLabel": "Standart programa göre planlanan · Oturum teyidi bekleniyor",
-      "scheduleConfirmed": false
-    },
-    {
-      "round": 22,
+      "round": 17,
       "name": "Abu Dabi",
       "circuit": "Yas Marina",
       "completed": false,
       "flag": "assets/flag-ae.png",
       "photo": "assets/gp-22.webp",
-      "note": "Sprint olan haftalarda oturum saatleri haftalık Discord duyurusuyla netleşir. Gelecek yarışların sprint listesi henüz doğrulanmadı.",
+      "note": "Sezon finali. Yarış günü lig yönetiminden teyitli. 21.00 standart yarış saati.",
       "hasSprint": null,
       "sprintStatus": "unconfirmed",
-      "startsAt": "2026-12-17T21:00:00+03:00",
-      "dateLabel": "17 Aralık 2026 Perşembe · 21.00 · Türkiye saati",
-      "statusLabel": "Standart programa göre planlanan · Oturum teyidi bekleniyor",
+      "startsAt": "2026-12-05T21:00:00+03:00",
+      "dateLabel": "5 Aralık Cumartesi · 21.00 TSİ",
+      "statusLabel": "Yarış günü belli · Saat ve oturum formatı teyit bekliyor",
       "scheduleConfirmed": false
     }
   ],
@@ -6088,7 +6033,7 @@ export const league={
       "amount": 10,
       "points": 2,
       "expires": 16,
-      "expiresGP": "Brezilya",
+      "expiresGP": "Las Vegas",
       "applies": null,
       "applicationStatus": "onHold",
       "reason": "Dışarıdan atakta rakibinin alanını dikkate almadan erken kapanmış, frenajda tehlikeli yön değiştirerek temasa neden olmuştur.",
@@ -6130,7 +6075,7 @@ export const league={
       "amount": 20,
       "points": 2,
       "expires": 16,
-      "expiresGP": "Brezilya",
+      "expiresGP": "Las Vegas",
       "applies": 6,
       "applicationStatus": "applied",
       "reason": "Mete T.’ye dışarıdan atakta erken kapanarak rakibin yarış çizgisini tehlikeye atmış ve frenajda tehlikeli yön değiştirmiştir.",
@@ -6153,7 +6098,7 @@ export const league={
       "amount": 20,
       "points": 3,
       "expires": 16,
-      "expiresGP": "Brezilya",
+      "expiresGP": "Las Vegas",
       "applies": 6,
       "applicationStatus": "applied",
       "reason": "Ege T.’ye karşı düzlükte birden fazla yön değiştirerek savunma yapmış; takip eden virajlarda yeterli alan bırakmayıp rakibinin duvarla temasına neden olmuştur.",
@@ -6190,7 +6135,7 @@ export const league={
       "amount": 20,
       "points": 4,
       "expires": 16,
-      "expiresGP": "Brezilya",
+      "expiresGP": "Las Vegas",
       "applies": null,
       "applicationStatus": "onHold",
       "reason": "Kerem D. (BUTCHER) pist dışına doğru ilerlerken direksiyonunu viraj yönünün tersine rakibine çevirerek kasıtlı temasa neden olmuştur. Kasıt değerlendirmesi hakem kurulunun onaylı kararıdır.",
@@ -6231,7 +6176,7 @@ export const league={
       "amount": 5,
       "points": 2,
       "expires": 16,
-      "expiresGP": "Brezilya",
+      "expiresGP": "Las Vegas",
       "applies": 11,
       "applicationStatus": "served",
       "reason": "Spin sonrasında güvenli hareket etmeyerek kendisine tur bindiren Mehmet A. Kılıç’ın (Spring) yolunu kapatmış ve temasa neden olmuştur.",
@@ -6268,7 +6213,7 @@ export const league={
       "amount": null,
       "points": 2,
       "expires": 17,
-      "expiresGP": "Meksika",
+      "expiresGP": "Abu Dabi",
       "applicationStatus": "served",
       "components": [
         {
@@ -6309,7 +6254,7 @@ export const league={
       "amount": 15,
       "points": 2,
       "expires": 17,
-      "expiresGP": "Meksika",
+      "expiresGP": "Abu Dabi",
       "applicationStatus": "applied",
       "components": [
         {
@@ -6341,7 +6286,7 @@ export const league={
       "amount": 20,
       "points": 4,
       "expires": 17,
-      "expiresGP": "Meksika",
+      "expiresGP": "Abu Dabi",
       "applicationStatus": "applied",
       "components": [
         {
@@ -6379,7 +6324,7 @@ export const league={
       "amount": null,
       "points": 3,
       "expires": 17,
-      "expiresGP": "Meksika",
+      "expiresGP": "Abu Dabi",
       "applicationStatus": "onHold",
       "components": [
         {
@@ -6426,7 +6371,7 @@ export const league={
       "amount": 0,
       "points": 2,
       "expires": 18,
-      "expiresGP": "ABD / COTA",
+      "expiresGP": null,
       "applies": 8,
       "applicationStatus": "applied",
       "parentDecisionId": "FPL-2026-R06-001",
@@ -6436,7 +6381,7 @@ export const league={
       "reason": "Kanada GP için verilmiş 10 sıra grid cezasının çekilmemesi nedeniyle +2 ek DP. Lig yönetiminin kuralı: 10 sıradan az +1 DP, 10 sıra ve üzeri +2 DP. Bu kayıt yeni bir grid veya süre cezası değildir.",
       "rules": [],
       "source": "Lig yönetiminin 15 Kasım talimatı: Takımsız pilotların DP’lerini kaldır; çekilmeyen grid cezalarında 10 sıradan az için +1, 10 ve üzeri için +2 DP ekle. Saniye cezalarına yeniden DP ekleme.",
-      "dpBasis": "Mevcut ihlal DP’sinden ayrı ek kayıt. Puan geçerliliği ek kararın alındığı R08’den itibaren 10 yarış; R18 ABD / COTA sonrası.",
+      "dpBasis": "Mevcut ihlal DP’sinden ayrı ek kayıt. Puan geçerliliği ek kararın alındığı R08’den itibaren 10 yarış; 18. yarış sonrası. Bu yarış 2026 final takviminde yer almıyor.",
       "dpStatus": "cleared",
       "dpClearedRound": 8,
       "dpClearReason": "Lig yönetiminin talimatıyla takımsız pilotların DP’leri aktif toplamdan silindi. Önceki puan miktarı yalnız karar arşivinde tutulur.",
@@ -6454,7 +6399,7 @@ export const league={
       "amount": 0,
       "points": 2,
       "expires": 18,
-      "expiresGP": "ABD / COTA",
+      "expiresGP": null,
       "applies": 8,
       "applicationStatus": "applied",
       "parentDecisionId": "FPL-2026-R06-004",
@@ -6464,7 +6409,7 @@ export const league={
       "reason": "Kanada GP için verilmiş 20 sıra grid cezasının çekilmemesi nedeniyle +2 ek DP. Lig yönetiminin kuralı: 10 sıradan az +1 DP, 10 sıra ve üzeri +2 DP. Bu kayıt yeni bir grid veya süre cezası değildir.",
       "rules": [],
       "source": "Lig yönetiminin 15 Kasım talimatı: Takımsız pilotların DP’lerini kaldır; çekilmeyen grid cezalarında 10 sıradan az için +1, 10 ve üzeri için +2 DP ekle. Saniye cezalarına yeniden DP ekleme.",
-      "dpBasis": "Mevcut ihlal DP’sinden ayrı ek kayıt. Puan geçerliliği ek kararın alındığı R08’den itibaren 10 yarış; R18 ABD / COTA sonrası.",
+      "dpBasis": "Mevcut ihlal DP’sinden ayrı ek kayıt. Puan geçerliliği ek kararın alındığı R08’den itibaren 10 yarış; 18. yarış sonrası. Bu yarış 2026 final takviminde yer almıyor.",
       "dpStatus": "cleared",
       "dpClearedRound": 8,
       "dpClearReason": "Lig yönetiminin talimatıyla takımsız pilotların DP’leri aktif toplamdan silindi. Önceki puan miktarı yalnız karar arşivinde tutulur.",
@@ -6482,7 +6427,7 @@ export const league={
       "amount": 0,
       "points": 1,
       "expires": 18,
-      "expiresGP": "ABD / COTA",
+      "expiresGP": null,
       "applies": 8,
       "applicationStatus": "applied",
       "parentDecisionId": "FPL-2026-R06-005",
@@ -6492,7 +6437,7 @@ export const league={
       "reason": "Kanada GP için verilmiş 5 sıra grid cezasının çekilmemesi nedeniyle +1 ek DP. Lig yönetiminin kuralı: 10 sıradan az +1 DP, 10 sıra ve üzeri +2 DP. Bu kayıt yeni bir grid veya süre cezası değildir.",
       "rules": [],
       "source": "Lig yönetiminin 15 Kasım talimatı: Takımsız pilotların DP’lerini kaldır; çekilmeyen grid cezalarında 10 sıradan az için +1, 10 ve üzeri için +2 DP ekle. Saniye cezalarına yeniden DP ekleme.",
-      "dpBasis": "Mevcut ihlal DP’sinden ayrı ek kayıt. Puan geçerliliği ek kararın alındığı R08’den itibaren 10 yarış; R18 ABD / COTA sonrası."
+      "dpBasis": "Mevcut ihlal DP’sinden ayrı ek kayıt. Puan geçerliliği ek kararın alındığı R08’den itibaren 10 yarış; 18. yarış sonrası. Bu yarış 2026 final takviminde yer almıyor."
     },
     {
       "decisionNumber": 1,
@@ -6516,7 +6461,7 @@ export const league={
       "gp": "İtalya",
       "session": "Yarış",
       "expires": 19,
-      "expiresGP": "Singapur",
+      "expiresGP": null,
       "applies": 9,
       "applicationStatus": "applied",
       "resultStatus": "FIN",
@@ -6547,7 +6492,7 @@ export const league={
       "gp": "İtalya",
       "session": "Yarış",
       "expires": 19,
-      "expiresGP": "Singapur",
+      "expiresGP": null,
       "applies": 9,
       "applicationStatus": "applied",
       "resultStatus": "FIN",
@@ -6579,7 +6524,7 @@ export const league={
       "gp": "İtalya",
       "session": "Yarış",
       "expires": 19,
-      "expiresGP": "Singapur",
+      "expiresGP": null,
       "applies": 10,
       "applicationStatus": "served",
       "resultStatus": "FIN",
@@ -6615,7 +6560,7 @@ export const league={
       "gp": "İtalya",
       "session": "Yarış",
       "expires": 19,
-      "expiresGP": "Singapur",
+      "expiresGP": null,
       "applies": 10,
       "applicationStatus": "served",
       "resultStatus": "FIN",
@@ -6649,7 +6594,7 @@ export const league={
       "gp": "İtalya",
       "session": "Yarış",
       "expires": 19,
-      "expiresGP": "Singapur",
+      "expiresGP": null,
       "applies": 11,
       "applicationStatus": "served",
       "resultStatus": "DNF",
@@ -6719,7 +6664,7 @@ export const league={
       ],
       "reason": "Kontrolsüz iç atakta Mete ve Ege’ye temas etti. Mete’nin ön kanadı hasar aldı.",
       "expires": 21,
-      "expiresGP": "Macaristan",
+      "expiresGP": null,
       "applicationNote": "Bakü klasmanı 23 Kasım’da kesinleşti. Son sıra ve puanlar resmî sonuçtan alınmıştır.",
       "dpStatus": "cleared",
       "dpClearedRound": 12,
@@ -6752,7 +6697,7 @@ export const league={
       ],
       "reason": "Safety Car arkasında gereksiz sert fren yaptı. Ardından yaşanan temasta Miras’ın sol ön kanadı hasar aldı.",
       "expires": 21,
-      "expiresGP": "Macaristan",
+      "expiresGP": null,
       "applicationNote": "Bakü klasmanı 23 Kasım’da kesinleşti. Son sıra ve puanlar resmî sonuçtan alınmıştır.",
       "dpStatus": "cleared",
       "dpClearedRound": 12,
@@ -6787,7 +6732,7 @@ export const league={
       "resultStatus": "DNF",
       "applicationNote": "Barcelona resmî sonucunda pilotun yarışı tamamladığı görülüyor. Grid sırası ve cezanın çekilme durumu teyit bekliyor.",
       "expires": 21,
-      "expiresGP": "Macaristan",
+      "expiresGP": null,
       "originalSeconds": 5,
       "gridGroup": "back",
       "gridPolicy": "FPL-R09-BACK",
@@ -6822,7 +6767,7 @@ export const league={
       ],
       "reason": "İçeriden geç frenle atak yaparak Utku’ya temas etti. Utku duvara çarptı.",
       "expires": 21,
-      "expiresGP": "Macaristan",
+      "expiresGP": null,
       "applicationNote": "23 Kasım tarihli resmî klasmanda Kaan Kayra DSQ. +20 saniye ve 3 DP, 22 Kasım tarihli hakem kararındaki yaptırımdır. Sonuç afişi diskalifiye gerekçesini belirtmiyor.",
       "resultStatus": "DSQ"
     },
@@ -6853,7 +6798,7 @@ export const league={
       ],
       "reason": "Frenlemeye geç başlayarak Ayaz’a arkadan çarptı.",
       "expires": 21,
-      "expiresGP": "Macaristan",
+      "expiresGP": null,
       "applicationNote": "Bakü klasmanı 23 Kasım’da kesinleşti. Son sıra ve puanlar resmî sonuçtan alınmıştır."
     },
     {
@@ -6883,7 +6828,7 @@ export const league={
       ],
       "reason": "İçeriden yüksek hızla girip Yusuf’a temas etti. Yusuf duvara çarptı ve ön kanadı hasar aldı.",
       "expires": 21,
-      "expiresGP": "Macaristan",
+      "expiresGP": null,
       "applicationNote": "Bakü klasmanı 23 Kasım’da kesinleşti. Son sıra ve puanlar resmî sonuçtan alınmıştır."
     },
     {
@@ -6915,7 +6860,7 @@ export const league={
       "reason": "Dışarıdaki Ömer Uzunsoy’a yeterli alan bırakmadı. Ömer temasın ardından yarış dışı kaldı.",
       "applicationNote": "Avusturya resmî klasmanları · DSQ, ana yarış ve sprintte start yok.",
       "expires": 21,
-      "expiresGP": "Macaristan",
+      "expiresGP": null,
       "servedRound": 12,
       "serviceEvidence": "Avusturya resmî klasmanları · DSQ, ana yarış ve sprintte start yok."
     },
@@ -6945,7 +6890,7 @@ export const league={
       ],
       "reason": "Yusuf’u yüksek hızda sıkıştırdı. Yusuf sol duvara çarptı ve ön kanadı hasar aldı.",
       "expires": 21,
-      "expiresGP": "Macaristan",
+      "expiresGP": null,
       "applicationNote": "Bakü klasmanı 23 Kasım’da kesinleşti. Son sıra ve puanlar resmî sonuçtan alınmıştır.",
       "dpStatus": "cleared",
       "dpClearedRound": 12,
@@ -7469,8 +7414,7 @@ export const league={
       "color": "#54cfbc",
       "logo": "assets/mercedes-logo.webp",
       "car": "assets/mercedes-2026.webp",
-      "source": "https://www.formula1.com/en/teams/mercedes",
-      "principal": "Emin B."
+      "source": "https://www.formula1.com/en/teams/mercedes"
     },
     {
       "name": "Red Bull",
@@ -7509,8 +7453,7 @@ export const league={
       "color": "#dcdde5",
       "logo": "assets/haas-logo.webp",
       "car": "assets/haas-2026.webp",
-      "source": "https://www.formula1.com/en/teams/haas",
-      "principal": "Efe A."
+      "source": "https://www.formula1.com/en/teams/haas"
     },
     {
       "name": "Racing Bulls",
@@ -7802,6 +7745,51 @@ export const league={
       "round": 15,
       "note": "30 Kasım · Aston Martin’in ikinci koltuğu boş.",
       "sourceUrl": "https://discord.com/channels/1557757019434385538/1562904737282658324/1566398454555476029"
+    },
+    {
+      "id": "r16-kadro-p30",
+      "name": "Batı Koçak",
+      "from": "Aston Martin",
+      "to": null,
+      "round": 16,
+      "note": "3 Aralık · Batı Koçak güncel yarış kadrosunda yer almıyor.",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562904737282658324/1566398454555476029"
+    },
+    {
+      "id": "r16-kadro-p24",
+      "name": "Kerem Ç.",
+      "from": "Mercedes",
+      "to": null,
+      "round": 16,
+      "note": "3 Aralık · Kerem Çavdur güncel yarış kadrosunda yer almıyor.",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562904033684103248/1567636474923327580"
+    },
+    {
+      "id": "r16-kadro-p26",
+      "name": "Ali Yaman H.",
+      "from": "Alpine",
+      "to": null,
+      "round": 16,
+      "note": "3 Aralık · Ali Hükümran güncel yarış kadrosunda yer almıyor.",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562908053865496726/1566398397215285260"
+    },
+    {
+      "id": "r16-kadro-p28",
+      "name": "Ayaz Bulut",
+      "from": "Audi",
+      "to": null,
+      "round": 16,
+      "note": "3 Aralık · Ayaz Bulut güncel yarış kadrosunda yer almıyor.",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562909470408052887/1566398255955447909"
+    },
+    {
+      "id": "r16-omer-asarkaya-mercedes-1",
+      "name": "Ömer Asarkaya",
+      "from": "Mercedes",
+      "to": "Mercedes",
+      "round": 16,
+      "note": "3 Aralık · Mercedes birinci koltuğuna geçti.",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562904033684103248/1567636474923327580"
     }
   ],
   "notes": [
@@ -7810,7 +7798,7 @@ export const league={
     "Resmî klasmanda Miras Old 8. sırayla 4 puan aldı. Telemetride yarış dışı kaldığı ve kazananın 29 turuna karşılık 24 tur tamamladığı görülüyor (%82,8). Kayıtta son klasman paketi yok. %90 eşiği bu kayıtla doğrulanamadı. Madrid’de 11 pilot start aldı, 7 pilot DNS olarak listelendi.",
     "Miami öncesi ceza ve DP kayıtları lig yönetiminin kararıyla sıfırlandı.",
     "Eşit puanlılar ortak sıradadır. Resmî eşitlik bozma kuralı paylaşılmadı.",
-    "Kanada DP’leri Madde 15.1 kapsamında ihlal başına belirlendi; R17 Meksika GP sonrası silinir.",
+    "Kanada DP’leri Madde 15.1 kapsamında ihlal başına belirlendi; R17 Abu Dabi GP sonrası silinir.",
     "Utku dönüşü: R08’den itibaren sıfırdan puan toplar. Önceki 45 pilot puanı aktif toplamına eklenmez; tarihî klasmanlar ve takım puanları korunur."
   ],
   "nextWeekend": {
@@ -7819,8 +7807,8 @@ export const league={
     "timezone": "Europe/Istanbul",
     "firstSession": null,
     "confirmed": false,
-    "label": "3 Aralık 2026 Perşembe · 21.00 · Türkiye saati",
-    "statusLabel": "Standart programa göre planlanan · Oturum teyidi bekleniyor"
+    "label": "3 Aralık Perşembe · 21.00 TSİ",
+    "statusLabel": "Yarış günü belli · Saat ve oturum formatı teyit bekliyor"
   },
   "discipline": {
     "startsAtRound": 6,
@@ -8163,6 +8151,29 @@ export const league={
     }
   ],
   "news": [
+    {
+      "id": "sezon-finali-las-vegas-abu-dabi",
+      "round": 16,
+      "publishedAt": "2026-12-03",
+      "category": "TAKVİM",
+      "team": "Haas",
+      "title": "Sezon Las Vegas ve Abu Dabi’de kapanıyor",
+      "summary": "Perşembe Las Vegas, cumartesi Abu Dabi. Şampiyonluk için iki Grand Prix kaldı.",
+      "body": "Las Vegas 3 Aralık Perşembe, Abu Dabi 5 Aralık Cumartesi. Brezilya, Meksika, COTA, Singapur ve Macaristan takvimden çıkarıldı. Takvimde 21.00, ligin standart yarış saati olarak gösteriliyor.",
+      "route": "races"
+    },
+    {
+      "id": "final-oncesi-kadro",
+      "round": 16,
+      "publishedAt": "2026-12-03",
+      "category": "KADRO HABERİ",
+      "team": "Mercedes",
+      "title": "Ömer Asarkaya Mercedes’in birinci koltuğuna geçti",
+      "summary": "Sezonun son iki yarışı öncesi Aston Martin, Alpine, Audi ve Mercedes kadroları güncellendi.",
+      "body": "Batı Koçak, Kerem Çavdur, Ali Hükümran ve Ayaz Bulut güncel yarış kadrolarında yer almıyor. Önceki yarış sonuçları ve o takımlarda kazanılan puanlar arşivde.",
+      "route": "teams",
+      "sourceUrl": "https://discord.com/channels/1557757019434385538/1562904033684103248/1567636474923327580"
+    },
     {
       "id": "belcika-resmi-klasman",
       "round": 15,
@@ -8553,19 +8564,18 @@ export const league={
   ],
   "schedule": {
     "days": [
-      2,
       4,
       6
     ],
-    "daysLabel": "Salı · Perşembe · Cumartesi",
+    "daysLabel": "Las Vegas · Abu Dabi",
     "time": "21:00",
     "timezone": "Europe/Istanbul",
-    "sprintNote": "Salı, perşembe ve cumartesi 21.00 Türkiye saati. Sprint programı Discord duyurusuyla netleşir.",
-    "dateStatus": "Brezilya · Oturum teyidi bekleniyor"
+    "sprintNote": "Las Vegas 3 Aralık Perşembe, Abu Dabi finali 5 Aralık Cumartesi. Brezilya, Meksika, COTA, Singapur ve Macaristan bu sezon iptal edildi.",
+    "dateStatus": "Final yarışlarının günleri açıklandı · Saat ve oturum formatı teyit bekliyor"
   },
   "rosterReview": {
-    "reviewedAt": "2026-11-30",
-    "source": "30 Kasım’da 11 Discord kadro kanalı ve pilot numarası onayları kontrol edildi.",
+    "reviewedAt": "2026-12-03",
+    "source": "3 Aralık’ta 11 Discord kadro kanalı ve güncel pilot etiketleri kontrol edildi.",
     "teamsReviewed": [
       "Ferrari",
       "Red Bull",
