@@ -39,8 +39,9 @@ export const newSeason = {
  label:'2. sezon',
  races:rounds.map(([id,name,circuit,code,photo,qualifyingDay,raceDay,sprint],i)=>({
   id, name, circuit, round:i+1, ...asset(code,photo),
+  ...(id==='japonya'?{photo:'assets/suzuka-grid.jpg'}:{}),
   ...(id==='cin'?{photo:'assets/shanghai-sprint.webp'}:{}),
-  startsAt:time(raceDay,'20:00'), completed:i===0, hasSprint:Boolean(sprint),
+  startsAt:time(raceDay,'20:00'), completed:i<2, hasSprint:Boolean(sprint),
   sessions:[
    ...(id==='cin'?[{name:'Sprint sıralaması',label:'11 Aralık · Tamamlandı'},{name:'Sprint',label:'11 Aralık · Tamamlandı'}]:[]),
    {name:'Sıralama',startsAt:time(qualifyingDay,'21:00')},

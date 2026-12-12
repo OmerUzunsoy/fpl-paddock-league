@@ -18,7 +18,7 @@ function driverFeature(driver,label,metric,{esc,nameOf,pilotByName,portrait,curr
  const car=currentTeam(driver.team).car;
  const art=pilot?.portrait?portrait(pilot,'race-feature-portrait')
   :label==='Kazanan'&&car?`<img class="race-feature-car" src="${esc(car)}" alt="">`:'';
- return `<article class="race-feature">
+ return `<article class="race-feature" style="--accent:${currentTeam(driver.team).color}">
    <div><span>${esc(label)}</span><h3>${esc(nameOf(driver.name))}</h3>
    <strong>${esc(metric)}</strong></div>${art}
   </article>`;
@@ -26,26 +26,27 @@ function driverFeature(driver,label,metric,{esc,nameOf,pilotByName,portrait,curr
 
 function resultView(data,ui){
  const {esc,table,resultDriver,resultTeam,rankCell}=ui;
+ const timed=data.drivers[0].finishTime;
  const winner=data.drivers[0];
  const fastest=data.drivers.find(row=>row.name===data.fastestDriver);
  const day=data.drivers.find(row=>row.name===data.driverOfTheDay);
  const rows=[...data.drivers,...(data.nonStarters||[])].map(row=>{
   const gained=row.grid!=null&&row.position!=null?row.grid-row.position:null;
   return `<tr><td>${rankCell(row.position)}</td><td>${resultDriver(row.name,false,row.team)}</td>
-   <td>${resultTeam(row.team,false)}</td><td>${row.grid?'P'+row.grid:'—'}</td><td class="${gainClass(gained)}">${gained==null?'—':rankDiff(gained)}</td>
+   ${timed?`<td class="gap-time ${row.status==='DNF'?'loss':''}">${esc(row.finishTime)}</td>`:''}<td>${resultTeam(row.team,false)}</td><td>${row.grid?'P'+row.grid:'—'}</td><td class="${gainClass(gained)}">${gained==null?'—':rankDiff(gained)}</td>
    <td>${row.lapsCompleted??'—'}</td><td>${lapTime(row.bestLapMs)}</td><td>${row.pitStops??'—'}</td>
    <td>${row.gamePenaltySeconds?row.gamePenaltySeconds+' sn':'—'}</td>
-   <td><span class="race-status ${row.status==='FIN'?'':'loss'}">${esc(raceStatus(row.status))}</span></td>
+   ${timed?'':`<td><span class="race-status ${row.status==='FIN'?'':'loss'}">${esc(raceStatus(row.status))}</span></td>`}
    <td class="points">${row.points}</td></tr>`;
  });
  return `<section class="race-report">
   <div class="race-features">
-   ${driverFeature(winner,'Kazanan',`P${winner.position} · ${winner.points} puan`,ui)}
+   ${driverFeature(winner,data.automatic && winner===day?'Kazanan · Günün sürücüsü':'Kazanan',`P${winner.position} · ${winner.points} puan`,ui)}
    ${driverFeature(fastest,'En hızlı geçerli tur',`${lapTime(fastest.bestLapMs)} · Tur ${fastest.bestLapNumber}`,ui)}
-   ${driverFeature(day,'Günün sürücüsü',decimal(day.performance.score)+' / 10',ui)}
+   ${ui.weekLeader && winner===day?driverFeature(ui.weekLeader,'Haftanın pilotu',ui.weekLeader.score.toFixed(2).replace('.',',')+' / 10',ui):driverFeature(day,'Günün sürücüsü',decimal(day.performance.score)+' / 10',ui)}
   </div>
-  <h2>Yarış sonucu</h2><p class="note">${data.totalLaps} tur · Bitiş sırası oyunun son tur verisinden alınmıştır. Ceza sütunu oyunun bildirdiği süreyi gösterir.</p>
-  ${table(['Sıra','Pilot','Takım','Grid','Değişim','Tur','En iyi tur','Pit','Oyun cezası','Durum','Puan'],rows,'race-report-table')}
+  <h2>Yarış sonucu</h2><p class="note">${data.totalLaps} tur · ${timed?'Süre ve farklara cezalar dahildir. Talha Aydınlık’ın farkı telemetriden, diğer süreler lig listesinden alındı.':'Bitiş sırası oyunun son tur verisinden alınmıştır. Ceza sütunu oyunun bildirdiği süreyi gösterir.'}</p>
+  ${table(['Sıra','Pilot',...(timed?['Süre / Fark']:[]),'Takım','Grid','Değişim','Tur','En iyi tur','Pit','Oyun cezası',...(timed?[]:['Durum']),'Puan'],rows,'race-report-table')}
  </section>`;
 }
 
@@ -140,8 +141,11 @@ export function renderRaceTelemetry(event,tab,ui){
  const selected=tabs.some(([key])=>key===tab)?tab:'sonuc';
  const nav=`<nav class="race-data-tabs" aria-label="Yarış verileri">${tabs.map(([key,label])=>
   `<a href="${ui.url}/${key}"${key===selected?' aria-current="page"':''}>${label}</a>`).join('')}</nav>`;
+ return nav+raceBody(telemetry,selected,ui);
+}
+export function raceBody(telemetry,selected,ui){
  const views={sonuc:resultView,siralama:gridView,turlar:comparisonView,lastikler:(data,ui)=>comparisonView(data,ui,true),akis:timelineView,performans:performanceView};
- return nav+(selected==='analiz'?analysisShell():views[selected](telemetry,ui));
+ return (selected==='analiz'?analysisShell():views[selected](telemetry,ui));
 }
 
 const tyreName=code=>({7:'Geçiş',8:'Yağmur',16:'Yumuşak',17:'Orta',18:'Sert'})[code]||'Bilinmiyor';

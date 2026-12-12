@@ -5,7 +5,7 @@ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const col=['#42e2ef','#ffac54'];
 const meters=m=>m.toLocaleString('tr-TR')+' m';
 const channels=[['Hız','km/sa',1,0,360],['Gaz','%',2,0,100],['Fren','%',3,0,100],['Vites','',4,0,8],['Fark','sn',0]];
-const label=file=>file.startsWith('cin-')?file.slice(4,-5).toUpperCase():'Yarış';
+const label=file=>file.startsWith('cin-')&&file!=='cin-yaris.json'?file.slice(4,-5).toUpperCase():'Yarış';
 export function mountAnalysis(root,event,ui,phase){
  if(!root||!event.traces)return;
  const {nameOf,esc,pilotByName,portrait}=ui;
