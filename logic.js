@@ -1,4 +1,7 @@
 import {league as L} from './data.js?v=49';
+import {applyFirstSeasonFinale} from './finale.js';
+
+applyFirstSeasonFinale(L);
 export {L};
 export const currentRound=L.currentRound;
 export const team=name=>L.teams.find(t=>t.name===name)||{name,color:'#8c93a4'};

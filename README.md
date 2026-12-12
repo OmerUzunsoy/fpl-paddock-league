@@ -1,22 +1,16 @@
-# FPL Paddock League — Girişsiz lig sitesi
+# Formula Paddock League
 
-Bu klasör HTML, CSS, JavaScript ve görsellerden oluşur. Sunucu kodu, veritabanı, Discord tokeni, üyelik ve giriş sistemi gerektirmez.
+[Siteyi aç](https://omeruzunsoy.github.io/fpl-paddock-league/) · [Puan tablosu](https://omeruzunsoy.github.io/fpl-paddock-league/#puanlar) · [Yarış sonuçları](https://omeruzunsoy.github.io/fpl-paddock-league/#sonuclar)
 
-## GitHub Pages ile yayınlama
+Formula Paddock League’in yarış takvimi, pilot ve takım profilleri, sezon arşivi ve hakem kararları burada yer alır. Yarış sonuçlarından bir pist seçerek mevcut tur analizlerini inceleyebilirsin.
 
-1. GitHub hesabında herkese açık bir depo oluştur.
-2. Bu klasörün **içindeki dosyaları** (index.html dahil) deponun ana dizinine yükle.
-3. Deponun Settings → Pages bölümünde “Deploy from a branch”, “main” ve “/ (root)” seçeneklerini seç.
-4. GitHub’ın verdiği `.github.io` adresini Discord’da paylaş.
+## Yayın
 
-Ücretsiz plan için depo herkese açık olmalıdır. Burada gizli anahtar ve özel Discord hesap kimlikleri yoktur. Depo oluşturma veya GitHub’a yükleme bu paket hazırlanırken yapılmamıştır.
+GitHub Pages, `main` dalındaki kök dizini kullanır. Site statik dosyalardan oluşur. Yerel önizleme için depo kökünde `python -m http.server 8080` çalıştırıp [yerel siteyi aç](http://localhost:8080/).
 
-## Güncelleme
+## Veriler
 
-Lig verileri `data.js` içindedir. Yarış sonuçları, cezalar, pilotlar, takımlar ve takvim burada tek kaynaktan okunur. `currentRound`, FIA kararları kesinleşmiş son yarıştır. Yeni bir yarışın sonuçlarını ve cezalarını ekledikten sonra bu alan güncellenir. Gerekçesi paylaşılmamış kayıtlar bilinmiyor olarak korunmalıdır.
-
-DP’nin silinmesi cezanın verildiği round + 8 ile izlenir. Grid cezasının uygulanacağı round ayrı tutulur. Kaynak sonuçlara uygulanmış zaman cezaları tekrar puandan veya sonuçtan düşülmez. Sıralamalar, sayaçlar ve DP toplamları verilerden hesaplanır. Ana sayfadaki sezon özeti ve son podyum metni de yeni GP ile birlikte güncellenmelidir.
-
-Fotoğraflar ve temsilî F1 pilotu portreleri Formula1.com, bayraklar FlagCDN kaynaklıdır. Site bağımsız FPL ligidir. Görsel kaynakları site altındaki bilgi penceresinde açıklanır.
-
-Resmî GitHub Pages bilgisi: https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
+- `roster.js` ve `season.js` güncel kadroları ve takvimi tanımlar.
+- `china.js` ve `australia-weekend.js` oturum sonuçlarını içerir.
+- `lap-analysis.js` karşılaştırma verilerini seçilen oturumun JSON dosyasından okur.
+- [İlk sezonun yarış analizleri](https://omeruzunsoy.github.io/fpl-paddock-league/analiz/) eski bağlantıda erişilebilir.
