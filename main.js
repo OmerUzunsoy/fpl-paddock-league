@@ -151,6 +151,22 @@ function socialLinks() {
  return '<section class="drawer-social" aria-labelledby="drawer-social-title"><h2 id="drawer-social-title">Ligi takip et</h2><div class="drawer-social-links">'+
   socials.map(([brand,label,url])=>externalAction(url,brand,label)).join('')+'</div></section>';
 }
+function heroPodium(event){
+ if(!event.completed&&!event.archived)return '';
+ const podium=eventPodium(event);
+ if(podium.length!==3)return '';
+ return `<ol class="hero-podium" aria-label="${esc(event.name)} Grand Prix podyumu">${podium.map(row=>{
+  const driver=eventPilot(event,row.name);
+  const constructor=event.archived?team(row.team):currentTeam(row.team);
+  const url=driver?.id?href('pilot',driver.id)+(event.archived?'/genel/1':'/genel/2'):href('sonuclar',event.id);
+  return `<li class="step-${row.position}" style="--team:${constructor?.color||'#acafbc'}">
+   <a href="${url}">
+    <div class="podium-stage"><b>P${row.position}</b>${driver?portrait(driver,'podium-cutout'):''}</div>
+    <div class="podium-base"><strong>${esc(nameOf(row.name))}</strong><small>${esc(row.team||'')}</small></div>
+   </a>
+  </li>`;
+ }).join('')}</ol>`;
+}
 function weekendFeature(event) {
  const hasTime=Number.isFinite(Date.parse(event.startsAt));
  const countdown=hasTime && !event.archived && !event.completed;
@@ -163,7 +179,7 @@ function weekendFeature(event) {
     <div class="event-state">${raceFlag(event)}<span>${event.archived?'1. SEZON ARŞİVİ':event.completed?'TAMAMLANDI':event===firstEvent()?'SIRADAKİ YARIŞ':'YARIŞ TAKVİMİ'}</span><b>ETAP ${pad(event.round)} / ${event.archived?archiveEvents.length:newSeason.races.length}</b></div>
     <h1><span class="race-hero-name ${event.name.length>10?'long-race':''}">${esc(event.name.toLocaleUpperCase('tr'))}</span><small>GRAND PRIX</small></h1>
     <div class="event-facts"><b>${icon('pin')}${esc(event.circuit||'Açıklanacak')}</b><b>${icon('calendar')}${hasTime?raceDateLabel(event):'Açıklanacak'}</b><b>${hasTime?raceTimeLabel(event):'—'}</b></div>
-    <div class="clock-head"><h2 class="clock-title">${countdown?'Yarışa kalan süre':event.completed?'Yarış tamamlandı':'Sonuç bekleniyor'}</h2></div>
+    ${heroPodium(event)||`<div class="clock-head"><h2 class="clock-title">${countdown?'Yarışa kalan süre':event.completed?'Yarış tamamlandı':'Sonuç bekleniyor'}</h2></div>`}
     ${countdown?`<div class="race-clock" role="timer" aria-live="off" aria-label="Yarışa kalan süre">${['Gün','Saat','Dakika','Saniye'].map(u=>'<span class="count-unit"><b>00</b><small>'+u+'</small></span>').join('')}</div>`:''}
     ${countdown && qualifying.length?'<div class="hero-sessions">'+qualifying.map(s=>'<span>'+esc(s.name)+' · '+shortDate(s)+' '+raceTimeLabel(s)+'</span>').join('')+'</div>':''}
     <div class="event-links"><a href="${raceUrl}">${event.completed?'Yarış sonucu':'Yarış detayları'}</a><a href="#takvim">Sezon takvimi</a></div>
@@ -258,7 +274,7 @@ function crewCard(t,archive=false) {
   '<div class="constructor-footer"><span>'+(archive?'F1 26':'F1 25 · '+esc(t.model))+'</span><a href="'+teamUrl+'">Takım profili</a></div></article>';
 }
 
-function resultStrip(){
+function resultStrip(selected){
  const event=newSeason.races.filter(e=>e.results.some(isPointsSession)).at(-1);
  const session=event.completed?'Yarış':'Sprint';
  const rows=event.results.filter(r=>r.session===session&&r.position>0&&r.position<=3);
@@ -267,16 +283,16 @@ function resultStrip(){
  return `<section class="result-strip shell" aria-label="Son podyum">
  <div class="latest-race"><a href="${url}"><span class="overline">Son yarış · ${shortDate(event)}</span><h2>${raceFlag(event)}${esc(event.name)} ${session==='Sprint'?'Sprint':'Grand Prix'}</h2></a>
  <nav aria-label="Yarış incelemesi"><a href="${url}">Sonuçlar</a>${event.power?`<a href="${report}/performans">Power Ranking</a>`:''}<a href="${report}/analiz">Hızlı tur analizi</a><a href="${report}/turlar">Tur karşılaştırması</a></nav></div>
- <div class="latest-podium">${rows.map(x=>{
+ ${selected===event&&event.completed&&rows.length===3?'':`<div class="latest-podium">${rows.map(x=>{
  const t=currentTeam(x.team),driver=pilotByName(x.name),time=event.telemetry?.drivers.find(d=>d.name===x.name)?.finishTime;
  return `<a class="podium-tile" style="--accent:${t.color}" href="${url}"><span class="place">P${x.position}</span>
  <div><small>${esc(t.name)}</small><strong>${esc(nameOf(x.name))}</strong><b>${esc(time||x.points+' puan')}</b></div>
  ${driver?portrait(driver,'latest-face'):''}</a>`;
- }).join('')}</div></section>`;
+ }).join('')}</div>`}</section>`;
 }
 function home(event){
  const constructors=seasonStandings('takimlar');
- return '<div class="shell weekend-wrap">'+weekendFeature(event)+'</div>'+resultStrip()+
+ return '<div class="shell weekend-wrap">'+weekendFeature(event)+'</div>'+resultStrip(event)+
   '<div class="shell">'+
   '<section class="home-block home-standings"><div class="section-title"><h2>2. sezon puan tablosu</h2><span>'+(currentScoredRounds.length?currentScoredRounds.at(-1)+'. etap sonrası':'İlk sonuçlar bekleniyor')+'</span></div><div class="columns">'+standingsPanel('pilotlar')+standingsPanel('takimlar')+'</div></section>'+
   '<section class="home-block"><div class="section-title"><h2>Takımlar</h2><a href="#takimlar">Tüm takımlar</a></div><div class="constructor-grid home-team-grid">'+constructors.slice(0,3).map(t=>crewCard(t)).join('')+'</div></section>'+championshipShowcase()+'</div>';
