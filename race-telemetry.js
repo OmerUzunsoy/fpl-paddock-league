@@ -1,5 +1,5 @@
 import {averages} from './lap-averages.js';
-import {analysisShell} from './lap-analysis.js';
+import {analysisShell,traceColors} from './lap-analysis.js';
 const TABS = [
  ['sonuc','Yarış sonucu'],['siralama','Sıralama'],['turlar','Tur karşılaştırması'],['lastikler','Lastik karşılaştırması'],
  ['analiz','Hızlı tur analizi'],['akis','Yarış akışı'],['performans','Performans puanları'],
@@ -271,7 +271,7 @@ function drawChart(canvas,series,range,mode,active){
  return {x,lapAt,width};
 }
 
-export function mountLapComparison(root,data,{esc,table,nameOf,rows}){
+export function mountLapComparison(root,data,{esc,table,nameOf,rows,pilotByName,portrait}){
  if(!root||!data)return;
  const {drivers,totalLaps}=data;
  const one=root.querySelector('#lap-driver-a');
@@ -375,7 +375,7 @@ export function mountLapComparison(root,data,{esc,table,nameOf,rows}){
   const best=leaders&&Math.abs(leaders[0]-leaders[1])>=.05?names[leaders[0]<leaders[1]?0:1]:null;
   metrics.innerHTML=`<article class="tyre-summary"><h3>Aynı hamurda aşınma kıyası</h3>
    ${matched?`<p>${tyreName(matched.visual)} hamur · Lastik yaşı ${matched.startAge}–${matched.endAge} tur</p>
-    <dl>${leaders.map((rate,i)=>`<div><dt>${esc(names[i])} · Tur ${matched.laps[i].join('–')}</dt><dd>
+    <dl>${leaders.map((rate,i)=>`<div><dt><b class="lap-series lap-series-${i}">${esc(names[i])}</b> · Tur ${matched.laps[i].join('–')}</dt><dd>
       ${decimal(rate)} yüzde puan / tur</dd></div>`).join('')}</dl>
     <p>${best?esc(best)+' bu aralıkta tur başına daha az lastik aşındırdı.':'Bu aralıkta tur başına aşınma birbirine yakın.'}</p>`:
     '<p>Aynı hamur ve lastik yaşı için yeterli ortak ölçüm yok.</p>'}</article>`;
@@ -418,21 +418,31 @@ export function mountLapComparison(root,data,{esc,table,nameOf,rows}){
   }
   selected=[roster.get(one.value),roster.get(two.value)];
   names=selected.map(driver=>nameOf(driver.name));
+  const [a,b]=traceColors(selected);
+  root.style.setProperty('--lap-a',a);
+  root.style.setProperty('--lap-b',b);
   if(!tyres&&details.hidden){summary();return}
   const type=mode();
   const col=type==='position'?6:1;
   series=selected.map(driver=>tyres?tyreSamples(driver):new Map(driver.laps.filter(row=>row[col]!=null)
    .map(row=>[row[0],{value:row[col],valid:row[2]}])));
-  legend.innerHTML=names.map((name,i)=>`<strong class="lap-series lap-series-${i}">${esc(name)}</strong>`).join('');
+  legend.innerHTML=selected.map((driver,i)=>{
+   const p=pilotByName(driver.name);
+   return `<div class="lap-key lap-key-${i}">${p?portrait(p,'lap-avatar'):''}<div>
+    <small>${esc(driver.team)}</small>
+    <strong class="lap-series lap-series-${i}">${esc(names[i])}</strong>
+   </div></div>`;
+  }).join('');
   if(tyres)tyreSummary();
   else metrics.innerHTML=selected.map((driver,i)=>`<article>
-   <h3>${esc(names[i])}</h3>
+   <h3 class="lap-series lap-series-${i}">${esc(names[i])}</h3>
    <dl><div><dt>En iyi tur</dt><dd>${lapTime(driver.bestLapMs)}</dd></div>
     <div><dt>Geçerli tur serisi</dt><dd>${driver.validStreak} tur</dd></div>
     <div><dt>Kaydedilen en yüksek hız</dt><dd>${driver.topSpeedKph?driver.topSpeedKph+' km/sa':'—'}</dd></div></dl>
   </article>`).join('');
-  note.textContent=(tyres?'Çizgiler, dört lastiğin tur sonuna yakın ölçülen ortalama aşınmasını gösterir. Boşluklar ölçüm alınmayan turlardır.':
+  note.textContent=(tyres?'Her çizgi, tur sonunda dört lastiğin ortalama aşınmasını gösterir. Çizgi ne kadar aşağıdaysa lastikler o kadar az aşınmıştır. Yeni lastik setinde çizgi baştan başlar. Boşluklar ölçüm alınmayan turlardır.':
    type==='position'?'Sıra, her pilotun tur başındaki konumudur.':'Grafiğin veya tablonun üstüne gelerek turu incele. Ctrl + tekerlek ile yakınlaştır.');
+  if(selected[0].team===selected[1].team)note.textContent+=' Takım arkadaşlarını ayırmak için aynı rengin iki tonunu kullandık.';
   showLapDetail();
   const rows=[];
   for(let i=1;i<=totalLaps;i++){

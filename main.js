@@ -10,9 +10,11 @@ import {analysisShell,mountAnalysis} from './lap-analysis.js';
 import {forms} from './form.js';
 import {paddock,outline} from './paddock.js';
 import {titleRace} from './title-race.js';
+import {protectImages} from './media.js';
 import {poster} from './poster.js';
 import {chinaReport} from './china.js';
 
+protectImages();
 const main = document.querySelector('main');
 let restorePickerFocus;
 let pilotCardObserver;
@@ -230,7 +232,7 @@ function teamLogo(t){
  if(!t?.name)return '';
  if(t.series)return '<span class="team-emblem academy-emblem">'+esc(t.series)+'</span>';
  return '<span class="team-emblem" style="--team:'+t.color+'">'+
-  (t.logo?'<img src="'+esc(t.logo)+'" alt="" loading="lazy">':'<b>'+esc(t.name.split(' ').map(s=>s[0]).slice(0,2).join(''))+'</b>')+'</span>';
+  (t.logo?'<img src="'+esc(t.logo)+'" alt="" loading="eager">':'<b>'+esc(t.name.split(' ').map(s=>s[0]).slice(0,2).join(''))+'</b>')+'</span>';
 }
 function teamLabel(name,archive=false){
  const t=archive?team(name):currentTeam(name);
@@ -270,7 +272,7 @@ function portrait(p, className=''){
  const entry=portraitEntry(p);
  const url=portraitUrl(entry);
  if(!url) return '<span class="monogram '+className+'" aria-label="Portre bulunmuyor">'+esc(nameOf(p.name).split(' ').map(w=>w[0]).slice(0,2).join(''))+'</span>';
- return '<img class="portrait '+className+'" src="'+esc(url)+'" alt="'+esc(portraitAlt(entry))+'" loading="lazy">';
+ return '<img class="portrait '+className+'" src="'+esc(url)+'" data-alternate="'+esc(entry.portrait||'')+'" alt="'+esc(portraitAlt(entry))+'" loading="eager">';
 }
 function carNumber(p,archive) {
  return !archive && p.raceNumber!=null
@@ -313,7 +315,7 @@ function home(event){
  const constructors=seasonStandings('takimlar');
  return '<div class="shell weekend-wrap">'+weekendFeature(event)+'</div>'+resultStrip(event)+
   '<div class="shell">'+
-  '<nav class="title-links" aria-label="Sezon analizleri"><a href="#karsilastir">Pilot karşılaştırması ↗</a><a href="#sampiyona">Şampiyonluk yarışı ↗</a><a href="#oduller">Yarış ödülleri ↗</a><a href="#sampiyonlar">Şampiyonlar duvarı ↗</a></nav>'+
+  '<nav class="title-links" aria-label="Sezon analizleri"><a href="#tahmin">Sıradaki yarış tahmini ↗</a><a href="#karsilastir">Pilot karşılaştırması ↗</a><a href="#sampiyona">Şampiyonluk yarışı ↗</a><a href="#oduller">Yarış ödülleri ↗</a><a href="#sampiyonlar">Şampiyonlar duvarı ↗</a></nav>'+
   '<section class="home-block home-standings"><div class="section-title"><h2>2. sezon puan tablosu</h2><span>'+(currentScoredRounds.length?currentScoredRounds.at(-1)+'. etap sonrası':'İlk sonuçlar bekleniyor')+'</span></div><div class="columns">'+standingsPanel('pilotlar')+standingsPanel('takimlar')+'</div></section>'+
   '<section class="home-block"><div class="section-title"><h2>Takımlar</h2><a href="#takimlar">Tüm takımlar</a></div><div class="constructor-grid home-team-grid">'+constructors.slice(0,3).map(t=>crewCard(t)).join('')+'</div></section>'+championshipShowcase()+'</div>';
 }
@@ -777,7 +779,7 @@ function driverDetail(id,seasonKey) {
     ${championBadge('driver',p.name)}
    </div>
    <div class="profile-visual">${p.raceNumber!=null?'<span class="profile-watermark" aria-hidden="true">'+esc(p.raceNumber)+'</span>':''}
-    ${p.portrait?'<img class="profile-driver'+(p.leaguePortrait?' league-driver':'')+'" src="'+esc(p.portrait)+'" alt="'+esc(portraitAlt(p))+'">':t.car?'<img class="profile-car" src="'+esc(t.car)+'" alt="'+esc(t.name)+' aracı">':''}
+    ${p.portrait?'<img class="profile-driver'+(p.leaguePortrait?' league-driver':'')+'" src="'+esc(p.portrait)+'" data-alternate="'+esc(portraitUrl(p)||'')+'" alt="'+esc(portraitAlt(p))+'">':t.car?'<img class="profile-car" src="'+esc(t.car)+'" alt="'+esc(t.name)+' aracı">':''}
    </div>
  </section>
  <div class="profile-jumps" aria-label="Profil bölümleri">${[['istatistik','İstatistikler'],['sonuclar','Yarış geçmişi'],['kararlar','Hakem kararları'],['bilgiler','Pilot bilgileri']].map(([key,label])=>'<a href="'+profileUrl+'/'+key+'/'+activeKey+'">'+label+'</a>').join('')}</div>
@@ -959,6 +961,7 @@ function render(){
  routes.karsilastir=()=>studio.compare(id,session,seasonKey);
  routes.oduller=()=>studio.awardPage(id);
  routes.sampiyona=()=>titleStudio.page(id);
+ routes.tahmin=()=>titleStudio.prediction();
  routes.sampiyonlar=hallPage;
  const route=page||'anasayfa';
  const event=eventById(id)||firstEvent();
@@ -985,7 +988,7 @@ function render(){
  };
  const activeTab=main.querySelector('.race-data-tabs [aria-current]');
  if(activeTab)activeTab.parentNode.scrollLeft=Math.max(0,activeTab.offsetLeft-activeTab.parentNode.clientWidth/2+activeTab.clientWidth/2);
- lapComparison=mountLapComparison(main.querySelector('.lap-comparison'),event.telemetry,{esc,table,nameOf,rows:forms.get(event.id)});
+ lapComparison=mountLapComparison(main.querySelector('.lap-comparison'),event.telemetry,{esc,table,nameOf,rows:forms.get(event.id),pilotByName,portrait});
  analysis=mountAnalysis(main.querySelector('.lap-analysis'),event,{esc,nameOf,portrait,pilotByName},seasonKey);
  if(restorePickerFocus){
   main.querySelector(restorePickerFocus)?.focus({preventScroll:true});

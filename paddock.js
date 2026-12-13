@@ -1,6 +1,6 @@
 import {forms,formFor,awards,rounds,at,earned,finished,qualified,skills,mean} from './form.js';
 import {currentTeam} from './roster.js';
-const colors=['#ff524b','#27dcdd'];
+import {traceColors} from './lap-analysis.js';
 const fmt=(v,digits=0)=>Number.isFinite(v)?v.toLocaleString('tr-TR',{maximumFractionDigits:digits,minimumFractionDigits:digits}):'—';
 const clock=ms=>ms==null?'—':Math.floor(Math.round(ms)/60000)+':'+((Math.round(ms)%60000)/1000).toFixed(3).padStart(6,'0');
 const axes=['Hız','Yarış zekâsı','İstikrar','Lastik','Sıralama','Temiz sürüş'];
@@ -9,7 +9,7 @@ const skillHelp=`<details class="insight-help"><summary>Altı özellik nasıl he
 <p><b>Hız</b> en az üç karşılaştırılabilir turdaki tempo yüzdeliğinin yarısına 50 eklenerek bulunur. <b>Yarış zekâsı</b> için bitirenlere 75 taban üzerinden net sıra başına 3, ilk turdaki sıra başına 1,5 puan eklenir veya düşülür. Her oyun cezası saniyesi 0,5 puan götürür. Bu, yarış yönetimi için yaklaşık bir ölçüdür.</p>
 <p><b>İstikrar</b> için ardışık geçerli turların ortanca mutlak farkında her 25 ms için 100’den 1 puan düşülür. En az beş çift gerekir. <b>Lastik</b> için aynı yarışta aynı hamur ve beş turluk yaş grubundaki diğer pilotların ortanca aşınması referanstır. Referans 80 puandır. Her %10 daha az aşınma 6 puan ekler. En az iki rakip ve altı örnek gerekir. Pit ve güvenlik aracı turları dışarıda tutulur.</p>
 <p><b>Sıralama</b> geçerli derecesi olan pilotlara sıralama sonucuna göre 100 ile 50 arasında puan verir. <b>Temiz sürüş</b> 100’den başlar. Oyun cezası saniyesi başına 1,6 ve pist sınırı uyarısı başına 2 puan düşülür. Kesinti tam yarış mesafesine oranlanır. En az beş tur gerekir. Temas kayıtlarından kusur çıkarılmaz.</p></details>`;
-function radar(series){
+function radar(series,colors){
  const point=(i,r)=>[180+Math.sin(i*Math.PI/3)*r,146-Math.cos(i*Math.PI/3)*r];
  const loop=r=>axes.map((_,i)=>point(i,r).join(',')).join(' ');
  return `<svg class="form-radar" viewBox="0 0 360 292" aria-label="Pilot özellikleri, 100 üzerinden" role="img">
@@ -22,7 +22,7 @@ function radar(series){
    xy.map((p,i)=>p?(!xy.every(Boolean)&&xy[(i+1)%6]?'<path d="M'+p+'L'+xy[(i+1)%6]+'"/>':'')+'<circle cx="'+p.split(',')[0]+'" cy="'+p.split(',')[1]+'" r="3" stroke="#11121d" stroke-width="1"/>':'').join('')+'</g>';
  }).join('')}</svg>`;
 }
-export function trend(labels,series,minimum=0){
+export function trend(labels,series,minimum=0,colors=['#ff524b','#27dcdd']){
  const nums=series.flatMap(s=>s.values);
  const lo=Math.min(minimum,...nums),hi=Math.max(lo+1,...nums);
  const pos=(v,i)=>[8+84*i/Math.max(labels.length-1,1),80-67*(v-lo)/(hi-lo)];
@@ -32,7 +32,7 @@ export function trend(labels,series,minimum=0){
  ${labels.map((label,i)=>`<span class="plot-tick" style="left:${pos(0,i)[0]}%">${label}</span>`).join('')}
  ${series.map(({name,values},j)=>values.map((v,i)=>{const [x,y]=pos(v,i);return `<span tabindex="0" class="plot-point line-${j}" style="left:${x}%;top:${y}%;--line-color:${colors[j]}" data-value="${v}" aria-label="${name} · ${labels[i]} · ${v}" title="${name} · ${labels[i]} · ${v}"></span>`}).join('')).join('')}</div>`;
 }
-function legend(labels){
+function legend(labels,colors){
  return '<div class="insight-key">'+labels.map((n,i)=>'<b style="--line-color:'+colors[i]+'">'+n+'</b>').join('')+'</div>';
 }
 export const trackIDs='melbourne-2 shanghai-1 suzuka-2 bahrain-1 jeddah-1 miami-1 imola-3 monaco-6 catalunya-6 montreal-6 spielberg-3 silverstone-8 spa-francorchamps-4 hungaroring-3 zandvoort-5 monza-7 baku-1 marina-bay-4 austin-1 mexico-city-3 interlagos-2 las-vegas-1 lusail-1 yas-marina-2'.split(' ');
@@ -75,6 +75,7 @@ export function paddock(ui){
  function compare(a,b,stage){
   const left=byId(a)||byId('p1')||sorted[0], right=b!==left.id&&byId(b)||mate(left)||sorted.find(x=>x!==left);
   const pair=[left,right],event=rounds.find(e=>e.id===stage),events=event?[event]:rounds;
+  const colors=traceColors(pair);
   const opts=(p,other)=>sorted.map(d=>'<option value="'+d.id+'" '+(p===d?'selected':other===d?'disabled':'')+'>'+display(d)+'</option>').join('');
   const hero=pair.map((p,i)=>{
    const t=currentTeam(p.team);
@@ -122,7 +123,7 @@ export function paddock(ui){
    ${row('En yüksek hız',data.map(rr=>rr.length?Math.max(...rr.map(r=>r.d.topSpeedKph)):null),v=>v+' km/sa')}
    <h3>Ortak turlarda ortalama süre</h3>${shared}
    <p class="note">Düellolar sadece iki pilotun da finiş gördüğü yarışları ve süre kaydettiği sıralamaları sayar. Net sıra, bitirilen yarışlarda starttan finişe değişimdir. Tempo, ortak geçerli turlardan hesaplanır. İlk tur, pit ve güvenlik aracı turları hariçtir.</p></section>
-   <section><h2>Pilot özellikleri</h2><div class="insight-dark">${legend(pair.map(display))}${radar(profiles)}</div>${metrics}</section></div>${skillHelp}`;
+   <section><h2>Pilot özellikleri</h2><div class="insight-dark">${legend(pair.map(display),colors)}${radar(profiles,colors)}</div>${metrics}</section></div>${skillHelp}`;
  }
 
  function profile(p,seasons,key){

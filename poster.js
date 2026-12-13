@@ -1,15 +1,13 @@
-// Local, portrait PNG export. No account or external image service.
-async function load(src){
- if(!src)return null;
- const im=new Image();im.src=src;
- try{await im.decode();return im}catch{return null}
-}
+import {posterImage} from './media.js';
 export async function poster(event,results,session,ui){
  const {nameOf,byName,currentTeam,team}=ui;
  const entrants=results.filter(x=>x.session===session).slice().sort((a,b)=>(a.position??99)-(b.position??99));
  if(!entrants.length)throw Error('Sonuç yok');
  const win=entrants[0],champ=byName(win.name);
- const [logo,photo,flag,face]=await Promise.all(['assets/fpl-league.png',event.photo,event.flag,champ?.leaguePortrait?champ.portrait:null].map(load));
+ const [logo,photo,flag,face]=await Promise.all([
+  posterImage('assets/fpl-league.png'),posterImage(event.photo),posterImage(event.flag),
+  champ?.leaguePortrait?posterImage(champ.portrait,champ.thumbnail):null
+ ]);
  const canvas=document.createElement('canvas');
  canvas.width=1080;canvas.height=1920;
  const c=canvas.getContext('2d');

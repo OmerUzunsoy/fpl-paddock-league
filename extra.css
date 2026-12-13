@@ -200,3 +200,74 @@
  .pilot-toolbar .pit-link{font-size:.85rem;padding:10px}
  .profile-form .plot-tick:first-of-type{font-size:.7rem}
 }
+
+/* Performance forecasts */
+.sim-notice{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin:16px 0 24px;padding:14px 20px;background:linear-gradient(104deg,#181924,#262839);color:white;border-left:5px solid #ff352d;border-radius:2px 12px 2px 2px}
+.sim-notice strong{font:800 italic 1.15rem var(--display)}
+.sim-notice span{color:#d5d7e6;font-size:.97rem}
+#title-view .odds-row,.odds-head{grid-template-columns:40px minmax(112px,1.25fr) 53px minmax(15px,.7fr) 66px;gap:10px}
+.odds-head{display:grid;font-weight:700;color:var(--muted);font-size:.88rem;border-bottom:1px solid var(--line);padding:10px 0}
+.odds-head span:first-child{grid-column:span 2}
+.odds-head span:last-child{grid-column:span 2;text-align:right}
+#title-view .odds-row strong{line-height:1.2}
+#title-view .odds-row>div{background:color-mix(in srgb,var(--ink) 18%,#323440);height:8px}
+#title-view .odds-row .row-portrait,.pick-line .row-portrait{width:40px;height:41px;border-left:3px solid var(--team);object-fit:contain;object-position:bottom}
+.sim-favourite,.pick-card{position:relative;isolation:isolate;overflow:hidden;color:white;background:repeating-linear-gradient(120deg,transparent 0 30px,#ffffff08 30px 38px),linear-gradient(114deg,#14141e 27%,color-mix(in srgb,var(--team) 60%,#13141e));border-top:4px solid var(--team);border-radius:4px 20px 4px 4px}
+.sim-favourite{display:flex;min-height:165px;align-items:center;margin-top:22px;padding:18px}
+.sim-favourite>div{width:66%}
+.sim-favourite h3{margin:7px 0 12px;font:800 1.6rem/1 var(--display)}
+.sim-favourite small{color:#ffe199;font-weight:700}
+.sim-favourite p{font-size:.94rem}
+.sim-favourite img{position:absolute;right:-2%;bottom:0;height:99%;width:39%;object-fit:contain;object-position:bottom;z-index:-1}
+.sim-favourite .sim-car{width:50%;bottom:8%;right:-10%}
+.pick-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pick-card{display:flex;flex-direction:column;justify-content:space-between;min-height:258px}
+.pick-card>div:first-child{display:flex;flex-direction:column;align-items:start;justify-content:center;flex:1;width:62%;padding:18px 0 20px 17px}
+.pick-card small{display:flex;align-items:center;gap:6px;font-weight:700}
+.pick-card h3{font:800 clamp(1.25rem,2vw,1.85rem)/1.06 var(--display);margin:14px 0 22px;text-wrap:balance}
+.pick-card:hover h3,.pick-line:hover strong{text-decoration:underline}
+.pick-card>div>b{font:900 italic clamp(1.9rem,3vw,2.75rem)/1 var(--display);color:#ffdf9d}
+.pick-card>div>span{font-size:.9rem}
+.pick-card>i{position:absolute;z-index:-2;right:4%;top:-10px;font:900 italic 5.4rem/1 var(--display);color:#ffffff22}
+.pick-card .pick-photo{z-index:-1;position:absolute;bottom:41px;right:-4%;width:47%;height:calc(100% - 56px);object-fit:contain;object-position:bottom}
+.pick-history{height:41px;display:flex;gap:12px;align-items:center;background:#12131cdb;padding:0 16px}
+.pick-history span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:#e6e8ee}
+.pick-history img{width:18px;max-height:14px;object-fit:contain}
+.prediction-note{margin:18px 0;font-size:1.08rem}
+.pick-list{margin:14px 0 24px}
+.pick-line{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));align-items:center;gap:6%;padding:12px 16px;border-bottom:1px solid var(--line)}
+.pick-line>div{display:flex;align-items:center;gap:14px}
+.pick-line i{min-width:22px;font:800 italic 1.12rem var(--display)}
+.pick-line small{display:block;color:var(--muted);font-size:.87rem}
+.pick-labels{background:var(--surface,#f1f1f5);color:var(--muted);font-size:.9rem;font-weight:700}
+.pick-labels span:not(:first-child){text-align:right}
+.pick-line>b{text-align:right;font:800 1.1rem var(--display);padding-bottom:8px;background:linear-gradient(to right,var(--team) var(--chance),#424457 var(--chance)) bottom/100% 4px no-repeat}
+@media(max-width:970px){
+ .pick-cards{gap:8px}
+ .pick-card>div:first-child{padding-left:10px}
+ .pick-history{gap:8px;padding:0 8px}
+ .pick-history span{font-size:.8rem!important}
+ .pick-line{gap:3%}
+}
+@media(max-width:760px){
+ .pick-cards{grid-template-columns:1fr}
+ .pick-card{min-height:174px}
+ .pick-card h3{margin:9px 0}
+ .pick-card>div:first-child{padding:12px 0 10px 14px}
+ .pick-card .pick-photo{width:42%;right:0;height:calc(100% - 44px)}
+ .pick-history{padding:0 14px;gap:20px}
+ .pick-line{grid-template-columns:minmax(0,1.95fr) repeat(3,minmax(0,1fr));gap:8px;padding:12px 2px;line-height:1.15}
+ .pick-line strong,.pick-line>b{font-size:.91rem}
+ .pick-line>div{gap:7px}
+ .pick-line i{min-width:13px;font-size:.95rem}
+ .pick-labels,.pick-line small{font-size:.8rem}
+ .pick-line .row-portrait{display:none}
+ .sim-notice{padding:12px;gap:4px}
+ .sim-favourite .sim-car{bottom:26%;width:49%}
+}
+@media(max-width:560px){
+ #title-view .odds-row,.odds-head{grid-template-columns:35px minmax(0,1fr) 41px 48px 54px;gap:5px}
+ #title-view .odds-row strong{font-size:.88rem}
+ #title-view .odds-row .row-portrait{width:34px}
+ .odds-head span:last-child{font-size:.75rem;line-height:1.12}
+}
