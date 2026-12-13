@@ -6,6 +6,8 @@ Formula Paddock League’in yarış takvimi, pilot ve takım profilleri, sezon a
 
 ## Yayın
 
+Siteyi güncelledikten sonra `node scripts/release.mjs` çalıştır ve güncellenen `index.html` dosyasını da aynı değişiklikle gönder. Bu adım tarayıcının yeni sürüm için stil, veri ve uygulama dosyalarını birlikte yenilemesini sağlar.
+
 GitHub Pages, `main` dalındaki kök dizini kullanır. Site statik dosyalardan oluşur. Yerel önizleme için depo kökünde `python -m http.server 8080` çalıştırıp [yerel siteyi aç](http://localhost:8080/).
 
 ## Veriler

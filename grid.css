@@ -1,4 +1,5 @@
 /* FPL race weekend */
+#fpl-update{position:fixed;z-index:20;bottom:18px;left:50%;transform:translateX(-50%);padding:12px 19px;border:1px solid #fff7;border-radius:6px;background:#c30d06;color:white;font:700 .94rem var(--display);white-space:nowrap;cursor:pointer;box-shadow:0 4px 20px #0005}
 .team-emblem.academy-emblem{background:#151416;border:1px solid #b69550;color:#f5d891;font:italic 800 .92rem/1 var(--display)}
 .roster-card.academy-livery,.profile-cover.academy-livery{
  --shade:#111115;

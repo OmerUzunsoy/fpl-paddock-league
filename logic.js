@@ -1,4 +1,4 @@
-import {league as L} from './data.js?v=49';
+import {league as L} from './data.js';
 import {applyFirstSeasonFinale} from './finale.js';
 
 applyFirstSeasonFinale(L);

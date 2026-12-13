@@ -32,7 +32,9 @@ export function mountAnalysis(root,event,ui,phase){
    root.innerHTML=`<div class="analysis-heading"><h2>Hızlı tur analizi</h2>
     <div class="trace-phases" role="group" aria-label="Oturum">${files.map((f,i)=>`<button data-file="${i}" aria-pressed="${file===f}">${label(f)}</button>`).join('')}</div></div>
     <div class="trace-view"><p role="status">${label(file)} yükleniyor…</p></div>`;
-   const response=await fetch(file,{signal:controller.signal});
+   const traceURL=new URL(file,document.baseURI);
+   traceURL.searchParams.set('v',document.querySelector('meta[name="fpl-release"]').content);
+   const response=await fetch(traceURL,{signal:controller.signal});
    if(!response.ok)throw Error();
    const data=await response.json();
    if(id!==revision)return;
