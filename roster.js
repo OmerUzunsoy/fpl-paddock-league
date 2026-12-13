@@ -65,7 +65,13 @@ export const currentTeams = drivers.map(([name])=>{
  const [asset,model]=cars[name];
  return {...(name===sauber.name?sauber:team(name)),car:'assets/car-2025-'+asset+'.webp',model};
 });
-export const currentTeam = name => currentTeams.find(t=>t.name===name) || team(name);
+// Academy affiliations are independent of F1 constructor entries and past race seats.
+export const academyTeams=[{name:'Rodin Motorsport',series:'F2',color:'#d9b25e'}];
+export const academyPilots=[{
+ id:'p8',name:'Miras Old',displayName:'Miras',gameName:'Miras',raceNumber:97,
+ team:'Rodin Motorsport',academy:'McLaren',rosterStatus:'academy'
+}];
+export const currentTeam = name => currentTeams.find(t=>t.name===name) || academyTeams.find(t=>t.name===name) || team(name);
 export const currentPilots = drivers.flatMap(([teamName,entries])=>entries.map(([id,displayName],i)=>{
  const archive=L.pilots.find(p=>p.id===id);
  return {
