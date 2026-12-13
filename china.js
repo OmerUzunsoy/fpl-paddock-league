@@ -1,8 +1,21 @@
 import {currentPilots} from './roster.js';
-import telemetry from './china-data.js';
+import recordedRace from './china-data.js';
 import {raceBody} from './race-telemetry.js';
 import {weekendRanking,powerView,contactView} from './power.js';
 import {analysisShell} from './lap-analysis.js';
+
+// FPL final classification. Keep measured times, lap history and in-game penalties intact.
+// The race scores use the original pace samples and the corrected finishing positions.
+const finalPlaces=new Map([
+ ['p7',{position:10,points:1,score:6.9}],
+ ['talha-aydinlik',{position:11,points:0,score:6.7}]
+]);
+const telemetry={...recordedRace,drivers:recordedRace.drivers.map(driver=>{
+ const result=finalPlaces.get(driver.pilotId);
+ if(!result)return driver;
+ const {position,points,score}=result;
+ return {...driver,position,points,performance:{...driver.performance,score}};
+}).sort((a,b)=>a.position-b.position)};
 
 function entrant(id){
  if(id==='p8')return {name:'Miras Old',team:'Williams',pilotId:id};
@@ -44,7 +57,10 @@ export function chinaReport(event,tab,url,ui){
  const nav='<nav class="race-data-tabs" aria-label="Etap verileri">'+tabs.map(([text,slug])=>`<a href="${url}/${slug}"${key===slug?' aria-current="page"':''}>${text}</a>`).join('')+'</nav>';
  if(key==='performans')return nav+powerView(event,ui);
  if(key==='temaslar')return nav+contactView(telemetry,ui);
- if(['sonuc','turlar','lastikler','akis'].includes(key))return nav+raceBody(telemetry,key,{...ui,weekLeader:event.power[0]});
+ if(['sonuc','turlar','lastikler','akis'].includes(key)){
+  const correction=key==='sonuc'?'<p class="note"><strong>Lig düzeltmesi</strong> · Yusuf Aksu 10. (1 puan), Talha Aydınlık 11. (0 puan). Süreler ve tur sayıları oyundaki finişi gösterir.</p>':'';
+  return nav+correction+raceBody(telemetry,key,{...ui,weekLeader:event.power[0]});
+ }
  if(key==='analiz')return nav+analysisShell();
  const rows=event.results.filter(r=>r.session===label);
 
