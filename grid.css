@@ -261,3 +261,11 @@ header{background:var(--night);border-bottom:1px solid #ffffff20}
  .event-facts{gap:6px}.event-facts b{font-size:.85rem}
 }
 
+
+/* Race numbers belong to the current roster, independently of standings. */
+.crew-photo{position:relative}
+.car-number{position:absolute;z-index:2;top:12px;right:12px;padding:4px 9px;border-radius:4px;background:#0d0e16e8;color:white;font:italic 800 1.1rem/1.1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:.02em;border-bottom:2px solid var(--team)}
+.crew-photo .car-number{right:auto;left:7px;top:7px;font-size:.95rem;padding:3px 6px}
+@media(max-width:700px){
+ .roster-card .car-number,.crew-photo .car-number{top:5px;right:auto;left:5px;font-size:.8rem;padding:3px 5px}
+}

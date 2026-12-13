@@ -258,6 +258,10 @@ function portrait(p, className=''){
  if(!url) return '<span class="monogram '+className+'" aria-label="Portre bulunmuyor">'+esc(nameOf(p.name).split(' ').map(w=>w[0]).slice(0,2).join(''))+'</span>';
  return '<img class="portrait '+className+'" src="'+esc(url)+'" alt="'+esc(portraitAlt(entry))+'" loading="lazy">';
 }
+function carNumber(p,archive) {
+ return !archive && p.raceNumber!=null
+  ? '<span class="car-number" aria-label="Araç numarası '+esc(p.raceNumber)+'">#'+esc(p.raceNumber)+'</span>' : '';
+}
 function crewCard(t,archive=false) {
  const crew=archive?teamMembers(t.name):currentTeamMembers(t.name);
  const teamUrl=href('takim',t.name)+(archive?'/1':'');
@@ -270,7 +274,7 @@ function crewCard(t,archive=false) {
   '</div>'+
   '<div class="constructor-roster-head"><span>Pilot kadrosu</span><div>'+position+'<strong>'+t.points+' puan</strong></div></div>'+
   '<div class="crew-pair">'+crew.map(p=>
-   '<a class="crew-member" href="'+href('pilot',p.id)+'"><div class="crew-photo">'+portrait(p)+'</div><strong>'+esc(nameOf(p.name))+'</strong></a>'
+   '<a class="crew-member" href="'+href('pilot',p.id)+'"><div class="crew-photo">'+carNumber(p,archive)+portrait(p)+'</div><strong>'+esc(nameOf(p.name))+'</strong></a>'
   ).join('')+(archive?(crew.length?'':'<span class="unoccupied">Arşivde aktif pilot yok</span>'):(crew.length<2?'<div class="crew-member vacant-seat"><span class="crew-photo"></span><strong>Boş koltuk</strong></div>':''))+'</div>'+
   '<div class="constructor-footer"><span>'+(archive?'F1 26':'F1 25 · '+esc(t.model))+'</span><a href="'+teamUrl+'">Takım profili</a></div></article>';
 }
@@ -314,6 +318,7 @@ function pilotCard(p,archive,placement) {
    ? '<span class="roster-number" aria-label="Yarış numarası ' + esc(p.raceNumber) + '">' + esc(p.raceNumber) + '</span>'
    : portrait(p,'roster-initials');
  return `<a class="roster-card${p.academy?' academy-livery':''}" href="${href('pilot',p.id)+(archive?'/genel/1':'')}" style="--team:${t.color}">
+   ${carNumber(p,archive)}
    <div class="roster-info">
      ${!placement && p.rank?'<span class="roster-place" aria-label="Şampiyonada '+p.rank+'. sıra">P'+p.rank+'</span>':''}
      <div class="roster-name-row"><h2><span>${esc(words.join(' '))}</span><strong>${esc(surname)}</strong></h2>
@@ -844,7 +849,7 @@ function teamDetail(n,seasonKey){
  const members=currentEntry?currentTeamMembers(n):teamMembers(n);
  const hasGamePhoto=currentEntry && ['Haas','Ferrari','Red Bull','Mercedes','Aston Martin'].includes(n);
  const gamePhoto='assets/f125-'+n.toLowerCase().replaceAll(' ','-')+'.webp';
- const memberCards=members.map(p=>'<a class="driver-profile" href="'+href('pilot',p.id)+'"><div class="driver-image">'+portrait(p)+'</div><div class="driver-text"><span class="category">'+(p.rosterStatus==='reserve'?'Yedek pilot':'Pilot')+'</span><h3>'+esc(nameOf(p.name))+'</h3><b>'+(currentEntry?(seasonStandings('pilotlar').find(x=>x.name===p.name)?.points??0):stats(p.name).points)+' puan</b>'+(!portraitEntry(p)?.leaguePortrait&&p.representative?'<small>F1 temsilcisi · '+esc(p.representative)+'</small>':'')+'</div></a>').join('');
+ const memberCards=members.map(p=>'<a class="driver-profile" href="'+href('pilot',p.id)+'"><div class="driver-image">'+portrait(p)+'</div><div class="driver-text"><span class="category">'+(p.rosterStatus==='reserve'?'Yedek pilot':'Pilot')+(currentEntry && p.raceNumber!=null?' · #'+esc(p.raceNumber):'')+'</span><h3>'+esc(nameOf(p.name))+'</h3><b>'+(currentEntry?(seasonStandings('pilotlar').find(x=>x.name===p.name)?.points??0):stats(p.name).points)+' puan</b>'+(!portraitEntry(p)?.leaguePortrait&&p.representative?'<small>F1 temsilcisi · '+esc(p.representative)+'</small>':'')+'</div></a>').join('');
  const nav='<div class="season-toolbar profile-topline"><a class="back" href="#takimlar/'+(currentEntry?'2':'1')+'">Tüm takımlar</a>'+
   (archived && latest?seasonPicker(!currentEntry,href('takim',n)+'/2',href('takim',n)+'/1'):'')+'</div>';
  return nav+'<div class="team-mast team-feature-mast" style="--team:'+t.color+'">'+heading(t.name,(currentEntry?'F1 25 · '+currentEntry.model:'F1 26')+' · '+t.points+' takım puanı',currentEntry?'2. SEZON':'1. SEZON ARŞİVİ')+championBadge('team',n)+'<img class="team-hero-car" src="'+t.car+'" alt="'+esc(t.name)+' aracı"></div><h2 class="subheading">'+(currentEntry?'2. sezon kadrosu':'1. sezon kadrosu')+'</h2>'+

@@ -1,22 +1,10 @@
 import {currentPilots} from './roster.js';
-import recordedRace from './china-data.js';
+import telemetry from './china-data.js';
 import {raceBody} from './race-telemetry.js';
 import {weekendRanking,powerView,contactView} from './power.js';
 import {analysisShell} from './lap-analysis.js';
 
-// FPL final classification. Keep measured times, lap history and in-game penalties intact.
-// The race scores use the original pace samples and the corrected finishing positions.
-const finalPlaces=new Map([
- ['p7',{position:10,points:1,score:6.9}],
- ['talha-aydinlik',{position:11,points:0,score:6.7}]
-]);
-const telemetry={...recordedRace,drivers:recordedRace.drivers.map(driver=>{
- const result=finalPlaces.get(driver.pilotId);
- if(!result)return driver;
- const {position,points,score}=result;
- return {...driver,position,points,performance:{...driver.performance,score}};
-}).sort((a,b)=>a.position-b.position)};
-
+// The confirmed race order matches the original game classification.
 function entrant(id){
  if(id==='p8')return {name:'Miras Old',team:'Williams',pilotId:id};
  if(id==='36')return {name:'Araç #36',team:'Kick Sauber'};
@@ -40,7 +28,7 @@ const sq=[
 ];
 const classification=(list,session)=>list.map(([id,...times],i)=>({...entrant(id),session,position:i+1,times,
  bestLapMs:times.at(-1),points:0,status:times.at(-1)?'FIN':'NT',classified:true}));
-const sprint=['p3','umut-kaan-cin','p2','p6','p5','p7','p4','p9','talha-aydinlik','p10','p27','emir-yaltirak','asim-cakir','p8']
+const sprint=['p3','umut-kaan-cin','p2','p6','p5','p4','p7','p9','talha-aydinlik','p10','p27','emir-yaltirak','asim-cakir','p8']
  .map((id,i)=>({...entrant(id),session:'Sprint',position:i+1,points:Math.max(0,8-i),classified:true}));
 const results=[...classification(sq,'Sprint sıralaması'),...sprint,...classification(q,'Sıralama'),
  ...telemetry.drivers.map(({name,pilotId,team,position,grid,status,points})=>({name,pilotId,team,position,grid,status,points,session:'Yarış'}))];
@@ -58,7 +46,7 @@ export function chinaReport(event,tab,url,ui){
  if(key==='performans')return nav+powerView(event,ui);
  if(key==='temaslar')return nav+contactView(telemetry,ui);
  if(['sonuc','turlar','lastikler','akis'].includes(key)){
-  const correction=key==='sonuc'?'<p class="note"><strong>Lig düzeltmesi</strong> · Yusuf Aksu 10. (1 puan), Talha Aydınlık 11. (0 puan). Süreler ve tur sayıları oyundaki finişi gösterir.</p>':'';
+  const correction=key==='sonuc'?'<p class="note"><strong>Klasman düzeltmesi</strong> · Talha Aydınlık 56 turla 10. (1 puan), Yusuf Aksu 55 turla 11. (0 puan). Sıralamada önce tamamlanan tur sayısı dikkate alındı.</p>':'';
   return nav+correction+raceBody(telemetry,key,{...ui,weekLeader:event.power[0]});
  }
  if(key==='analiz')return nav+analysisShell();
@@ -66,7 +54,7 @@ export function chinaReport(event,tab,url,ui){
 
  const race=key==='sprint',prefix=key==='siralama'?'Q':'SQ';
  const best=[0,1,2].map(i=>Math.min(...rows.map(r=>r.times?.[i]||Infinity)));
- const info=race?'11 Aralık · Paylaşılan puan ekranında görünen 14 pilot.':prefix==='Q'?'11 Aralık · Q3’te ilk iki pilot arasındaki fark 0,027 sn.':'11 Aralık · SQ1 ve SQ2 oyun klasmanından, SQ3 son zamanlama kaydından alındı. SQ2’de bazı turlar son klasmanda yer almıyor.';
+ const info=race?'11 Aralık · Güncellenen sprint klasmanında Ege Tuna 6. (3 puan), Yusuf Aksu 7. (2 puan).':prefix==='Q'?'11 Aralık · Q3’te ilk iki pilot arasındaki fark 0,027 sn.':'11 Aralık · SQ1 ve SQ2 oyun klasmanından, SQ3 son zamanlama kaydından alındı. SQ2’de bazı turlar son klasmanda yer almıyor.';
  return nav+`<section class="race-report"><div class="analysis-heading"><h2>${label}</h2>${race?'':`<a class="text-link" href="${url}/analiz/${prefix}3">Hızlı turları karşılaştır</a>`}</div><p class="note">${info}</p>`+
  table(['Sıra','Pilot','Takım',...race?['Puan']:[prefix+'1',prefix+'2',prefix+'3','Final farkı']],rows.map(r=>
   `<tr><td>${rankCell(r.position)}</td><td>${resultDriver(r.name,false,r.team)}</td><td>${resultTeam(r.team,false)}</td>`+

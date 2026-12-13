@@ -1,44 +1,44 @@
 import {L, team} from './logic.js';
 
+// Current F1 entries: pilot ID, display name and registered race number.
 const drivers = [
  ['McLaren', [
-  ['p6','Utku Bora'],
-  ['p3','Arda Kılıç']
+  ['p6','Utku Bora',8],
+  ['p3','Arda Kılıç',2]
  ]],
  ['Red Bull', [
-  ['p2','Talha Söyü'],
-  ['p1','Ömer Uzunsoy']
+  ['p2','Talha Söyü',1],
+  ['p1','Ömer Uzunsoy',28]
  ]],
  ['Aston Martin', [
-  ['p27','Fatih Arslantaş'],
-  ['p32','Ömer Asarkaya']
+  ['p27','Fatih Arslantaş',46],
+  ['p32','Ömer Asarkaya',26]
  ]],
  ['Haas', [
-  ['p9','Ahmet Öz'],
-  ['efe-yilmaz','Efe Yılmaz']
+  ['p9','Ahmet Öz',95],
+  ['efe-yilmaz','Efe Yılmaz',71]
  ]],
  ['Williams', [
-  ['p31','Yusuf Yıldırım']
+  ['p31','Yusuf Yıldırım',9]
  ]],
  ['Ferrari', [
-  ['p5','Kaan Kayra'],
-  ['p4','Ege Tuna']
+  ['p5','Kaan Kayra',99],
+  ['p4','Ege Tuna',25]
  ]],
  ['Mercedes', [
-  ['p10','Kerem Dakın'],
-  ['p7','Yusuf Aksu']
+  ['p10','Kerem Dakın',80],
+  ['p7','Yusuf Aksu',15]
  ]],
  ['Alpine', [
-  ['efe-candan','Efe Candan'],
-  ['talha-aydinlik','Talha Aydınlık']
+  ['efe-candan','Efe Candan',20],
+  ['talha-aydinlik','Talha Aydınlık',66]
  ]],
  ['Racing Bulls', [
-  ['asim-cakir','Asım Çakır'],
-  ['emir-yaltirak','Emir Yaltırak']
+  ['asim-cakir','Asım Çakır',50],
+  ['emir-yaltirak','Emir Yaltırak',94]
  ]],
  ['Kick Sauber', [
-  ['umut-kaan-cin','Umut Kaan Cin'],
-  ['alperen-kirmizi','Alperen Kırmızı']
+  ['umut-kaan-cin','Umut Kaan Cin',69]
  ]]
 ];
 
@@ -72,12 +72,12 @@ export const academyPilots=[{
  team:'Rodin Motorsport',academy:'McLaren',rosterStatus:'academy'
 }];
 export const currentTeam = name => currentTeams.find(t=>t.name===name) || academyTeams.find(t=>t.name===name) || team(name);
-export const currentPilots = drivers.flatMap(([teamName,entries])=>entries.map(([id,displayName],i)=>{
+export const currentPilots = drivers.flatMap(([teamName,entries])=>entries.map(([id,displayName,raceNumber],i)=>{
  const archive=L.pilots.find(p=>p.id===id);
  return {
   ...archive,
   id, name:archive?.name||displayName, displayName, team:teamName,
-  seat:i+1, active:true, rosterStatus:'confirmed',
+  seat:i+1, raceNumber, active:true, rosterStatus:'confirmed',
   previousTeam:archive?.team ?? null,
   portrait:`assets/drivers/${id}.webp`,
   thumbnail:`assets/drivers/${id}-thumb.webp`,
