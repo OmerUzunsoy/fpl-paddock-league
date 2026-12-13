@@ -12,7 +12,7 @@
 .insight-columns h2,.insight-sub{font:800 clamp(1.45rem,2.5vw,2.1rem)/1.1 var(--display);letter-spacing:-.03em;margin-bottom:18px}
 .insight-sub{margin-top:36px}
 .insight-columns h3{margin:20px 0 12px;font-size:1.35rem}
-.insight-columns .note,.award-grid+.note{font-size:.96rem;margin-top:18px;color:var(--muted)}
+.insight-columns .note{font-size:.96rem;margin-top:18px;color:var(--muted)}
 .insight-help{margin:18px 0;border-block:1px solid var(--line);padding:15px 0}
 .insight-help summary{font:700 1.02rem var(--display);cursor:pointer}
 .insight-help p,#scenario p{margin:12px 0 0;max-width:85ch;line-height:1.5}
@@ -23,7 +23,7 @@
 .duel-controls select,#title-view select{font:700 1rem var(--body);min-width:0;width:100%;display:block;border-radius:6px;background:var(--paper);border:1px solid var(--line);color:var(--ink);height:45px;padding:0 10px;margin-top:4px}
 .duel-hero{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .duel-hero>b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) skew(-9deg);background:#f12619;border:4px solid #12131d;color:white;padding:9px 13px;font:900 italic 1.4rem var(--display);z-index:2}
-.duel-pilot,.award-grid article>a{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;background:repeating-linear-gradient(118deg,transparent 0 35px,#fff1 35px 42px),linear-gradient(105deg,color-mix(in srgb,var(--team) 76%,#15151e),#10111be8 60%),#171822;color:white}
+.duel-pilot,.award-grid .award-winner{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;background:repeating-linear-gradient(118deg,transparent 0 35px,#fff1 35px 42px),linear-gradient(105deg,color-mix(in srgb,var(--team) 76%,#15151e),#10111be8 60%),#171822;color:white}
 .duel-pilot{border-bottom:5px solid var(--line-color);min-height:210px;min-width:0;border-radius:20px 2px 2px 2px}
 .duel-pilot:last-child{flex-direction:row-reverse;border-radius:2px 20px 2px 2px;background:repeating-linear-gradient(118deg,transparent 0 35px,#fff1 35px 42px),linear-gradient(255deg,color-mix(in srgb,var(--team) 76%,#15151e),#10111be8 60%),#171822}
 .duel-photo{height:clamp(215px,20vw,280px);width:43%;object-fit:contain;object-position:center bottom;align-self:end}
@@ -45,10 +45,14 @@
 .form-radar{display:block;width:100%;max-width:405px;margin:10px auto 0}
 .award-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .award-grid article{border-top:3px solid var(--ink)}
+.award-reason{padding:10px 4px 6px;font-size:1.02rem;line-height:1.5;text-wrap:pretty}
+.award-duel{display:inline-block;margin-top:9px;font-size:.93rem;font-weight:700;border-bottom:1px solid var(--red)}
+.award-duel:hover{color:var(--muted)}
+.award-help{margin-top:28px}
 .award-grid h2{font-size:1.21rem;display:flex;gap:10px;align-items:center;padding:12px 0}
 .award-grid h2 i{font-size:.86rem;color:var(--muted)}
-.award-grid article>a{border-left:4px solid var(--team);background:repeating-linear-gradient(118deg,transparent 0 35px,#ffffff08 35px 42px),linear-gradient(100deg,#13141d 34%,color-mix(in srgb,var(--team) 69%,#15151e));min-height:167px;border-radius:4px 18px 4px 4px;margin-bottom:6px}
-.award-grid article>a>div{width:65%;padding:16px 0 16px 16px}
+.award-grid .award-winner{border-left:4px solid var(--team);background:repeating-linear-gradient(118deg,transparent 0 35px,#ffffff08 35px 42px),linear-gradient(100deg,#13141d 34%,color-mix(in srgb,var(--team) 69%,#15151e));min-height:167px;border-radius:4px 18px 4px 4px;margin-bottom:6px}
+.award-grid .award-winner>div{width:65%;padding:16px 0 16px 16px}
 .award-grid h3{font:800 clamp(1.24rem,1.7vw,1.64rem)/1.08 var(--display);margin:8px 0}
 .award-grid strong{font-size:.92rem;color:#ffdb8a}
 .award-grid small{color:#dddfea}

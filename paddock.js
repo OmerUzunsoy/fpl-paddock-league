@@ -49,18 +49,28 @@ export function paddock(ui){
  const sorted=drivers.slice().sort((a,b)=>nameOf(a.name).localeCompare(nameOf(b.name),'tr'));
  const mate=p=>drivers.find(x=>x.team===p.team&&x.id!==p.id);
  const duelLink=(p,q)=>'#karsilastir/'+p.id+'/'+(q||mate(p)||sorted.find(x=>x!==p)).id;
- const awardMap=new Map(rounds.map(e=>[e.id,awards(e)]));
+ const awardMap=new Map(rounds.map(e=>[e.id,awards(e,nameOf)]));
  function awardPage(id){
   const e=rounds.find(e=>e.id===id)||rounds.at(-1);
   if(!e)return heading('Yarış ödülleri','Telemetri kaydı bekleniyor.');
   const cards=awardMap.get(e.id).map(({label,winners},i)=>`<article><h2><i>0${i+1}</i> ${label}</h2>${winners.map(w=>{
    const p=byId(w.id);if(!p)return '';
-   const t=currentTeam(p.team);
-   return `<a href="#pilot/${p.id}" style="--team:${t.color}"><div><small>${esc(t.name)} · #${p.raceNumber}</small><h3>${display(p)}</h3><strong>${esc(w.detail)}</strong></div>${portrait(p,'award-photo')}</a>`;
+   const t=currentTeam(p.team),other=byId(w.rival);
+   const duel=other?`<a class="award-duel" href="${duelLink(p,other)}/${e.id}">İki pilotu karşılaştır ↗</a>`:'';
+   return `<a class="award-winner" href="#pilot/${p.id}" style="--team:${t.color}"><div><small>${esc(t.name)} · #${p.raceNumber}</small><h3>${display(p)}</h3><strong>${esc(w.detail)}</strong></div>${portrait(p,'award-photo')}</a>
+    <div class="award-reason"><p>${esc(w.reason)}</p>${duel}</div>`;
   }).join('')||'<p>Yeterli ölçüm yok</p>'}</article>`).join('');
   return heading(e.name+' GP ödülleri','Yarış telemetrisinden otomatik hesaplanır.','2. SEZON · ETAP '+String(e.round).padStart(2,'0'),e)+
    '<div class="insight-tabs">'+rounds.map(r=>'<a href="#oduller/'+r.id+'" '+(r===e?'aria-current="page"':'')+'>'+raceFlag(r)+esc(r.name)+'</a>').join('')+'<a href="#sonuclar/'+e.id+'">Yarış sonucu ↗</a></div>'+
-   '<div class="award-grid">'+cards+'</div><p class="note">Start, ilk turun sonunda kazanılan sıradır. Savunma, ikinci turdan itibaren aynı turdaki en yakın rakip 1 saniye içindeyken önünde kalınan en uzun kesintisiz süredir. Pit ve güvenlik aracı bölümleri hariçtir. Lastik, istikrar ve temiz sürüş ödülleri için yarışın en az yarısı tamamlanmalıdır. Temiz sürüşte finiş şartı vardır. Eşit derecelerde ödül paylaşılır.</p>'+skillHelp;
+   '<div class="award-grid">'+cards+'</div>'+
+   `<details class="insight-help award-help"><summary>Ödülleri nasıl belirliyoruz?</summary>
+    <p><b>Start ve sıra kazancı</b> için ilk tur sonundaki ve finişteki sıraları pilotun gerçek start sırasıyla karşılaştırıyoruz. Sıra kazanmak her zaman pistte geçiş yapmak anlamına gelmez.</p>
+    <p><b>Savunma</b> için ikinci turdan itibaren aynı rakibin en fazla bir saniye geride kaldığı en uzun kesintisiz süreyi ölçüyoruz. İki araç aynı turda olmalı. Pit ve güvenlik aracı bölümlerini saymıyoruz. Telemetri yakın takibi gösterir, atak sayısını göstermez.</p>
+    <p><b>Lastik yönetimi</b> için aynı hamurdaki lastikleri yaşlarına göre beşer turluk gruplara ayırıyoruz. Her turdaki aşınma artışını en az iki rakibin o gruptaki tipik artışıyla karşılaştırıp oranların ortalamasını alıyoruz. En az altı ölçüm gerekiyor. Yüzde, aşınma hızındaki farkı gösteriyor.</p>
+    <p><b>İstikrar</b> için art arda atılan geçerli turların süre farklarını küçükten büyüğe dizip ortadaki değeri alıyoruz. En az beş tur çifti gerekiyor. İlk tur, pit ve güvenlik aracı turları istikrar ve lastik hesabına girmiyor.</p>
+    <p><b>Temiz sürüş</b> için oyun cezasının her saniyesi 1,6 puan, her pist sınırı uyarısı 2 puan götürüyor. Kaybı yarış mesafesine oranlıyoruz. Yalnızca finiş görenleri değerlendiriyoruz.</p>
+    <p>Lastik yönetimi, istikrar ve temiz sürüş ödülleri için yarışın en az yarısını tamamlamak gerekiyor. Eşitlikte ödül paylaşılır.</p>
+   </details>`;
  }
  function compare(a,b,stage){
   const left=byId(a)||byId('p1')||sorted[0], right=b!==left.id&&byId(b)||mate(left)||sorted.find(x=>x!==left);

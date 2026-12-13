@@ -10,12 +10,16 @@
 .trace-phases{display:flex;gap:.35rem;flex-wrap:wrap}
 .trace-phases button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .trace-phases button:hover,.trace-leaders button:hover{border-color:var(--red)}
-.trace-board{--line:#393b49;--dim:#bec1d1;--a:#42e2ef;--b:#ffac54;background:#171822;color:#fff;border:1px solid var(--line);border-radius:6px 22px 6px 6px;overflow:hidden;color-scheme:dark}
+.trace-board{--line:#393b49;--dim:#bec1d1;background:#171822;color:#fff;border:1px solid var(--line);border-radius:6px 22px 6px 6px;overflow:hidden;color-scheme:dark}
 .trace-board .c0{color:var(--a)}
 .trace-board .c1{color:var(--b)}
 .trace-pair,.trace-main,.trace-leaders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.trace-pilot{display:flex;align-items:center;gap:1rem;border-top:4px solid currentColor;padding:.85rem 1.2rem 0;background:linear-gradient(105deg,#21414c,#202130 61%)}
-.trace-pilot.c1{background:linear-gradient(105deg,#493733,#202130 61%)}
+.trace-pilot{display:flex;align-items:center;gap:1rem;border-top:4px solid currentColor;padding:.85rem 1.2rem 0;background:#202130;background:linear-gradient(105deg,color-mix(in srgb,currentColor 25%,#161724),#1a1b27 61%)}
+.trace-pilot.c0 .trace-driver select,.trace-pilot.c0 .trace-laptime strong{color:color-mix(in srgb,var(--a) 74%,white)}
+.trace-pilot.c1 .trace-driver select,.trace-pilot.c1 .trace-laptime strong{color:color-mix(in srgb,var(--b) 74%,white)}
+.trace-key span:before{content:"";display:inline-block;vertical-align:middle;margin:0 6px 3px 0;width:18px;border-top:2px solid currentColor}
+.trace-key .c1:before{border-top-style:dashed}
+.trace-leaders button[data-leader]{border-left:5px solid var(--leader)}
 .trace-pilot .trace-face{width:80px;height:84px;object-fit:contain;object-position:center bottom;align-self:end;background:none;border-radius:0}
 .trace-driver,.trace-laptime{flex-direction:column;align-items:flex-start;gap:.15rem;min-width:0;padding-bottom:.8rem}
 .trace-laptime{margin-left:auto;align-items:flex-end;flex:none}

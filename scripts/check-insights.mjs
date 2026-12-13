@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {averages} from '../lap-averages.js';
 import {awards,formFor,forms,rounds,rowsOf} from '../form.js';
+import {traceColors} from '../lap-analysis.js';
 import {currentPilots} from '../roster.js';
 
 let count=0;
@@ -22,6 +23,16 @@ for(const event of rounds){
  }
 }
 const china=rounds.find(e=>e.id==='cin');
+const prizes=awards(china);
+const defense=prizes.find(a=>a.label==='En iyi savunma').winners[0];
+assert.equal(defense.rival,'p1');
+assert.match(defense.reason,/Ömer Uzunsoy/);
+assert.ok(prizes.every(p=>p.winners.every(w=>w.detail&&w.reason&&!w.reason.includes('undefined'))));
+assert.match(prizes.find(a=>a.label==='Lastik yönetimi').winners[0].detail,/%27,64 daha az/);
+const [redBull,mclaren]=['Red Bull','McLaren'].map(team=>({team}));
+assert.deepEqual(traceColors([redBull,mclaren]),['#4285ff','#ff982e']);
+assert.deepEqual(traceColors([mclaren,redBull]),['#ff982e','#4285ff']);
+assert.equal(new Set(traceColors([redBull,redBull])).size,2);
 const winner=china.telemetry.drivers.find(d=>d.position===1);
 const {total,sets}=averages(winner);
 assert.deepEqual([total.count,total.ms],[56,103868]);

@@ -1,8 +1,28 @@
+import {currentTeam} from './roster.js';
 export const analysisShell=()=>'<section class="lap-analysis" aria-label="Hızlı tur analizi"><p role="status">Tur verileri yükleniyor…</p></section>';
 const clock=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0');
 const sec=ms=>(ms/1000).toFixed(3).replace('.',',');
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-const col=['#42e2ef','#ffac54'];
+// Use the team recorded for the session, even if the driver later changed seats.
+const teamColor=d=>currentTeam(d.team)?.color||'#c9cbd5';
+export function traceColors(pair){
+ const colors=pair.map(teamColor);
+ const [a,b]=pair.map(driver=>driver.team);
+ if(a===b){
+  // A second shade also keeps teammates distinct on the solid track segments.
+  const light={'McLaren':'#ffe3ad','Red Bull':'#b5d5ff','Haas':'#8a91a9','Ferrari':'#ffa8b0',
+   'Mercedes':'#befbed','Aston Martin':'#96ffcc','Alpine':'#ffd7ec','Williams':'#b7edff',
+   'Racing Bulls':'#e1dbff','Kick Sauber':'#c8ffaf'};
+  colors[1]=light[b]||'#fff';
+ }else{
+  const teams=[a,b];
+  if(teams.includes('Williams')&&(teams.includes('Red Bull')||teams.includes('Racing Bulls'))){
+   colors[teams.indexOf('Williams')]='#70d8ff';
+  }
+  if(teams.includes('Mercedes')&&teams.includes('Aston Martin'))colors[teams.indexOf('Mercedes')]='#abfff8';
+ }
+ return colors;
+}
 const meters=m=>m.toLocaleString('tr-TR')+' m';
 const channels=[['Hız','km/sa',1,0,360],['Gaz','%',2,0,100],['Fren','%',3,0,100],['Vites','',4,0,8],['Fark','sn',0]];
 const label=file=>file.startsWith('cin-')&&file!=='cin-yaris.json'?file.slice(4,-5).toUpperCase():'Yarış';
@@ -10,7 +30,7 @@ export function mountAnalysis(root,event,ui,phase){
  if(!root||!event.traces)return;
  const {nameOf,esc,pilotByName,portrait}=ui;
  const get=s=>root.querySelector(s);
- let pair,run,pick=[0,1],start,end,last,at=0,sector=0,revision=0;
+ let pair,col,run,pick=[0,1],start,end,last,at=0,sector=0,revision=0;
  const controller=new AbortController();
  const files=event.traces;
  const name=d=>esc(nameOf(d.name));
@@ -57,23 +77,24 @@ export function mountAnalysis(root,event,ui,phase){
   stopPan();
   pair=pick.map(i=>run.drivers[i]);
   const [a,b]=pair;
+  col=traceColors(pair);
   const notes=pair.flatMap(d=>[d.best!==d.ms?name(d)+' için '+clock(d.best)+' turunun tam kaydı yok. Gösterilen tur, kaydı bulunan en hızlı geçerli tur.':'',
     !d.pedals?name(d)+' için gaz, fren ve vites bilgisi paylaşılmamış.':''].filter(Boolean));
   const leaders=[0,1,2].map(k=>run.drivers.reduce((p,d)=>p.sector[k]<=d.sector[k]?p:d));
   get('.trace-view').innerHTML=`
-   <div class="trace-board">
+   <div class="trace-board" style="--a:${col[0]};--b:${col[1]}">
     <div class="trace-pair">${pair.map(driver).join('')}</div>
     <div class="trace-main">
      <div class="trace-left">
       <div class="trace-map-title"><b>${esc(event.circuit)} · ${run.label}</b><span>${meters(run.length)}</span></div>
       <div class="trace-map"></div>
       <div class="trace-key"><span class="c0">A · ${name(a)}</span><span class="c1">B · ${name(b)}</span></div>
-      <p class="trace-tip">Her 100 metrede daha hızlı olan pilotun rengi görünür. Gri, eşit süre veya eksik veridir.</p>
+      <p class="trace-tip">Pistte her 100 metrenin rengi o bölümde daha hızlı olan pilotu gösterir. Gri bölümlerde süreler eşit veya veri eksik.${a.team===b.team?' Takım arkadaşlarını ayırmak için iki farklı ton kullandık.':''}</p>
       <div class="trace-fastest"></div>
       <div class="split-labels"><span>Sn</span><span class="c0">A</span><span class="c1">B</span><span>Fark</span></div>
       <div class="trace-splits">${[0,1,2].map(k=>{
        const vals=pair.map(d=>d.sector[k]);
-       return `<button data-sector="${k+1}"><b>S${k+1}</b>${vals.map((t,i)=>`<span class="${t===Math.min(...vals)?'c'+i:''}">${sec(t)}</span>`).join('')}<strong class="c${vals[0]<vals[1]?0:1}">${sec(Math.abs(vals[0]-vals[1]))}</strong></button>`
+       return `<button data-sector="${k+1}"><b>S${k+1}</b>${vals.map((t,i)=>`<span class="${t===Math.min(...vals)?'c'+i:''}">${sec(t)}</span>`).join('')}<strong class="${vals[0]===vals[1]?'':vals[0]<vals[1]?'c0':'c1'}">${sec(Math.abs(vals[0]-vals[1]))}</strong></button>`
       }).join('')}</div>
       <div class="trace-summary"><small>Tur sonunda</small><b>${advantage(b.ms-a.ms)}</b></div>
      </div>
@@ -97,10 +118,10 @@ export function mountAnalysis(root,event,ui,phase){
     </div>
    </div>
    ${notes.length?`<p class="note">${notes.join(' ')}</p>`:''}
-   <h3 class="trace-lead-title">Sektör liderleri</h3><div class="trace-leaders">${leaders.map((d,k)=>`<button data-leader="${run.drivers.indexOf(d)}" data-part="${k+1}"><b>S${k+1}</b><span>${name(d)}</span><strong>${sec(d.sector[k])} sn</strong></button>`).join('')}</div>
+   <h3 class="trace-lead-title">Sektör liderleri</h3><div class="trace-leaders">${leaders.map((d,k)=>`<button style="--leader:${pair.includes(d)?col[pair.indexOf(d)]:teamColor(d)}" data-leader="${run.drivers.indexOf(d)}" data-part="${k+1}"><b>S${k+1}</b><span>${name(d)}</span><strong>${sec(d.sector[k])} sn</strong></button>`).join('')}</div>
    <p class="note">${run.label} · ${run.drivers.length} pilotun karşılaştırmaya uygun en hızlı geçerli turları. Sektör liderleri bu turlardan hesaplandı. Bir lideri seçerek o sektörü karşılaştırabilirsin.</p>
    <details class="trace-method"><summary>Veriler nasıl okunur?</summary>
-   <p>Tur ve sektör süreleri oyunun zamanlama kaydından gelir. Ara değerler 5 metrede bir örneklenir. Grafiklerdeki anlık süre farkı, hız ve sektör sürelerine göre hesaplanan bir tahmindir. Fark çizgisi yukarıdayken A, aşağıdayken B öndedir. Kesik çizgi B pilotunu gösterir. Eksik kayıtlarda çizgiler boş bırakılır.</p>
+   <p>Tur ve sektör süreleri oyunun zamanlama kaydından gelir. Ara değerler 5 metrede bir örneklenir. Grafiklerdeki anlık süre farkı, hız ve sektör sürelerine göre hesaplanan bir tahmindir. Fark çizgisi öndeki pilotun rengini alır. Ortanın üstünde A, altında B öndedir. Diğer grafiklerde düz çizgi A, kesik çizgi B pilotunu gösterir. Eksik kayıtlarda çizgiler boş bırakılır.</p>
    <p>${event.id==='cin'?'Q, Grand Prix sıralamasını, SQ ise sprint sıralamasını gösterir. Bazı oturumlarda kayıt geç başladığı veya kesildiği için tam turu bulunmayan pilotlar listede görünmeyebilir. Sprint yarışının telemetrisi yok.':'Avustralya için yalnızca yarış telemetrisi mevcut.'}</p></details>`;
   drawMap();
   setRange(0,last,0);
@@ -135,7 +156,9 @@ export function mountAnalysis(root,event,ui,phase){
   const x=i=>(i-lo)*1000/(hi-lo);
   const splits=bounds();
   const maxGap=Math.max(50,...Array.from({length:hi-lo+1},(_,i)=>Math.abs(gap(i+lo)||0)));
-  let paths=splits.slice(1,3).map(i=>`<path d="M${x(i)} 0v500" stroke="#ffffff66" stroke-dasharray="4 6"/>`).join('');
+  // The gap channel is centred on zero at y=450. Use the leading driver's colour.
+  let paths=`<defs><linearGradient id="trace-gap-ink" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="400" y2="500"><stop offset="50%" stop-color="${col[0]}"/><stop offset="50%" stop-color="${col[1]}"/></linearGradient></defs>`;
+  paths+=splits.slice(1,3).map(i=>`<path d="M${x(i)} 0v500" stroke="#ffffff66" stroke-dasharray="4 6"/>`).join('');
   for(const [r,[,,k,min=-maxGap,max=maxGap]] of channels.entries()){
    const y=v=>r*100+91-82*clamp((v-min)/(max-min),0,1);
    paths+=`<path d="M0 ${r*100+50}H1000" stroke="${k?'#ffffff18':'#ffffff60'}"/>`;
@@ -146,7 +169,7 @@ export function mountAnalysis(root,event,ui,phase){
      if(val==null){line=false;continue}
      d+=(line?'L':'M')+x(i).toFixed(2)+' '+y(val).toFixed(2);line=true;
     }
-    paths+=`<path fill="none" stroke="${k?col[n]:'#eeebff'}" stroke-width="1.85" vector-effect="non-scaling-stroke" ${n?'stroke-dasharray="5 3"':''} d="${d}"/>`;
+    paths+=`<path fill="none" stroke="${k?col[n]:'url(#trace-gap-ink)'}" stroke-width="1.85" vector-effect="non-scaling-stroke" ${n?'stroke-dasharray="5 3"':''} d="${d}"/>`;
    }
   }
   get('.trace-plot svg').innerHTML=paths;
@@ -167,7 +190,7 @@ export function mountAnalysis(root,event,ui,phase){
   const fastest=run.drivers.filter(d=>!d.series.slice(lo,hi+1).includes(null))
    .map(d=>({driver:d,time:d.series[hi][0]-d.series[lo][0]})).sort((a,b)=>a.time-b.time);
   get('.trace-fastest').innerHTML='<small>'+point(lo)+'–'+meters(point(hi))+' · Bölüm lideri</small><b>'+
-   (fastest.length>1?fastest.filter(d=>d.time===fastest[0].time).map(d=>name(d.driver)).join(' / ')+' · ≈ '+sec(fastest[0].time)+' sn':'Yetersiz veri')+'</b>';
+   (fastest.length>1?fastest.filter(d=>d.time===fastest[0].time).map(({driver})=>`<span style="color:${pair.includes(driver)?col[pair.indexOf(driver)]:teamColor(driver)}">${name(driver)}</span>`).join(' / ')+' · ≈ '+sec(fastest[0].time)+' sn':'Yetersiz veri')+'</b>';
   const slider=get('.trace-range');slider.value=i;slider.setAttribute('aria-valuetext',text);
   root.querySelectorAll('.trace-values>div').forEach((row,r)=>{
    row.querySelectorAll('span').forEach((span,n)=>{
