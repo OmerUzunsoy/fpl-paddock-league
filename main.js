@@ -162,7 +162,7 @@ function heroPodium(event){
   return `<li class="step-${row.position}" style="--team:${constructor?.color||'#acafbc'}">
    <a href="${url}">
     <div class="podium-stage"><b>P${row.position}</b>${driver?portrait(driver,'podium-cutout'):''}</div>
-    <div class="podium-base"><strong>${esc(nameOf(row.name))}</strong><small>${esc(row.team||'')}</small></div>
+    <div class="podium-base"><strong>${podiumName(row.name,driver)}</strong><small>${esc(row.team||'')}</small></div>
    </a>
   </li>`;
  }).join('')}</ol>`;
@@ -211,11 +211,15 @@ const pilotLink = name => {
  const p=pilotByName(name);
  return p ? '<a href="'+href('pilot',p.id)+'">'+esc(nameOf(name))+'</a>' : esc(name);
 };
-function numberedPilot(name,archive=false) {
- const number=(archive?pilot(name):pilotByName(name))?.raceNumber;
- const label=pilotLink(name);
+function withRaceNumber(label,number) {
  if(number==null)return label;
  return '<span class="numbered-pilot">'+label+'<span class="table-car-number" aria-label="Araç numarası '+esc(number)+'">#'+esc(number)+'</span></span>';
+}
+function numberedPilot(name,archive=false) {
+ return withRaceNumber(pilotLink(name),(archive?pilot(name):pilotByName(name))?.raceNumber);
+}
+function podiumName(name,driver) {
+ return withRaceNumber('<span>'+esc(nameOf(name))+'</span>',driver?.raceNumber);
 }
 const teamLink = (name,archive=false) => academyTeams.some(t=>t.name===name)?esc(name):name ? '<a href="'+href('takim',name)+(archive?'/1':'')+'">'+esc(name)+'</a>' : '—';
 function teamLogo(t){
@@ -297,7 +301,7 @@ function resultStrip(selected){
  ${selected===event&&event.completed&&rows.length===3?'':`<div class="latest-podium">${rows.map(x=>{
  const t=currentTeam(x.team),driver=pilotByName(x.name),time=event.telemetry?.drivers.find(d=>d.name===x.name)?.finishTime;
  return `<a class="podium-tile" style="--accent:${t.color}" href="${url}"><span class="place">P${x.position}</span>
- <div><small>${esc(t.name)}</small><strong>${esc(nameOf(x.name))}</strong><b>${esc(time||x.points+' puan')}</b></div>
+ <div><small>${esc(t.name)}</small><strong>${podiumName(x.name,driver)}</strong><b>${esc(time||x.points+' puan')}</b></div>
  ${driver?portrait(driver,'latest-face'):''}</a>`;
  }).join('')}</div>`}</section>`;
 }

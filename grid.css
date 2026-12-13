@@ -284,3 +284,14 @@ header{background:var(--night);border-bottom:1px solid #ffffff20}
  .table-car-number{font-size:.75rem;margin-inline-start:4px;padding:2px 4px}
  .roster-card .car-number,.crew-photo .car-number{top:5px;right:auto;left:5px;font-size:.8rem;padding:3px 5px}
 }
+.podium-tile{--team:var(--accent)}
+:is(.podium-base,.podium-tile) .numbered-pilot{
+ max-width:100%;font-size:inherit;justify-content:center;text-wrap:balance;
+}
+:is(.podium-base,.podium-tile) .table-car-number{
+ flex:none;background:#383949;letter-spacing:0;overflow-wrap:normal;
+}
+.podium-base .numbered-pilot{min-height:2.24em}
+@media(max-width:540px){
+ .podium-base .table-car-number{font-size:.7rem;padding:2px 3px;margin-inline-start:3px}
+}
