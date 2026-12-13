@@ -1,6 +1,7 @@
 import {currentPilots} from './roster.js';
 import telemetry from './china-data.js';
 import {raceBody} from './race-telemetry.js';
+import {fuelView} from './fuel.js';
 import {weekendRanking,powerView,contactView} from './power.js';
 import {analysisShell} from './lap-analysis.js';
 
@@ -40,10 +41,11 @@ export const china={
 const time=ms=>ms?Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0'):'—';
 export function chinaReport(event,tab,url,ui){
  const {table,rankCell,resultDriver,resultTeam}=ui;
- const tabs=[['Yarış','sonuc'],['Power Ranking','performans'],['Sıralama','siralama'],['Sprint','sprint'],['Sprint sıralaması','sprint-siralama'],['Hızlı tur analizi','analiz'],['Tur karşılaştırması','turlar'],['Lastikler','lastikler'],['Yarış akışı','akis'],['Temaslar','temaslar']];
+ const tabs=[['Yarış','sonuc'],['Power Ranking','performans'],['Sıralama','siralama'],['Sprint','sprint'],['Sprint sıralaması','sprint-siralama'],['Hızlı tur analizi','analiz'],['Tur karşılaştırması','turlar'],['Lastikler','lastikler'],['Yakıt','yakit'],['Yarış akışı','akis'],['Temaslar','temaslar']];
  const [label,key]=tabs.find(([name,slug])=>tab===name||slug===tab)||tabs[0];
  const nav='<nav class="race-data-tabs" aria-label="Etap verileri">'+tabs.map(([text,slug])=>`<a href="${url}/${slug}"${key===slug?' aria-current="page"':''}>${text}</a>`).join('')+'</nav>';
  if(key==='performans')return nav+powerView(event,ui);
+ if(key==='yakit')return nav+fuelView(event,ui);
  if(key==='temaslar')return nav+contactView(telemetry,ui);
  if(['sonuc','turlar','lastikler','akis'].includes(key)){
   const correction=key==='sonuc'?'<p class="note"><strong>Klasman düzeltmesi</strong> · Talha Aydınlık 56 turla 10. (1 puan), Yusuf Aksu 55 turla 11. (0 puan). Sıralamada önce tamamlanan tur sayısı dikkate alındı.</p>':'';

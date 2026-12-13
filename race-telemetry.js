@@ -1,8 +1,9 @@
 import {averages} from './lap-averages.js';
+import {fuelView,hasFuel} from './fuel.js';
 import {analysisShell,traceColors} from './lap-analysis.js';
 const TABS = [
  ['sonuc','Yarış sonucu'],['siralama','Sıralama'],['turlar','Tur karşılaştırması'],['lastikler','Lastik karşılaştırması'],
- ['analiz','Hızlı tur analizi'],['akis','Yarış akışı'],['performans','Performans puanları'],
+ ['yakit','Yakıt'],['analiz','Hızlı tur analizi'],['akis','Yarış akışı'],['performans','Performans puanları'],
 ];
 const decimal = value => value.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const lapTime = ms => ms
@@ -143,11 +144,11 @@ function comparisonView(data,{esc,nameOf},tyres=false){
 
 export function renderRaceTelemetry(event,tab,ui){
  const {telemetry}=event;
- const tabs=TABS.filter(([key])=>key!=='lastikler'||telemetry.drivers.some(row=>row.tyreWear?.length));
+ const tabs=TABS.filter(([key])=>key==='yakit'?hasFuel(event):key!=='lastikler'||telemetry.drivers.some(row=>row.tyreWear?.length));
  const selected=tabs.some(([key])=>key===tab)?tab:'sonuc';
  const nav=`<nav class="race-data-tabs" aria-label="Yarış verileri">${tabs.map(([key,label])=>
   `<a href="${ui.url}/${key}"${key===selected?' aria-current="page"':''}>${label}</a>`).join('')}</nav>`;
- return nav+raceBody(telemetry,selected,ui);
+ return nav+(selected==='yakit'?fuelView(event,ui):raceBody(telemetry,selected,ui));
 }
 export function raceBody(telemetry,selected,ui){
  const views={sonuc:resultView,siralama:gridView,turlar:comparisonView,lastikler:(data,ui)=>comparisonView(data,ui,true),akis:timelineView,performans:performanceView};

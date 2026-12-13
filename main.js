@@ -8,6 +8,7 @@ import {ratingViews,ratingGuide} from './ratings-view.js';
 import {buildRatingCards} from './overall.js';
 import {rules} from './rules-data.js';
 import {renderRaceTelemetry,mountLapComparison} from './race-telemetry.js';
+import {mountFuel} from './fuel.js';
 import {analysisShell,mountAnalysis} from './lap-analysis.js';
 import {forms} from './form.js';
 import {paddock,outline} from './paddock.js';
@@ -992,6 +993,7 @@ function render(){
   finally{download.disabled=false;setTimeout(()=>download.textContent=label,3000)}
  };
  const activeTab=main.querySelector('.race-data-tabs [aria-current]');
+ mountFuel(main.querySelector('.fuel-report'),event);
  if(activeTab)activeTab.parentNode.scrollLeft=Math.max(0,activeTab.offsetLeft-activeTab.parentNode.clientWidth/2+activeTab.clientWidth/2);
  lapComparison=mountLapComparison(main.querySelector('.lap-comparison'),event.telemetry,{esc,table,nameOf,rows:forms.get(event.id),pilotByName,portrait});
  analysis=mountAnalysis(main.querySelector('.lap-analysis'),event,{esc,nameOf,portrait,pilotByName},seasonKey);

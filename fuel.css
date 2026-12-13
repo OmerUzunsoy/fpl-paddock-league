@@ -1,0 +1,59 @@
+.fuel-report{font-variant-numeric:tabular-nums;--fuel-fill:color-mix(in srgb,var(--ink) 5%,var(--paper))}
+.fuel-title,.fuel-title label,.fuel-scrub,.fuel-driver{display:flex;align-items:center;gap:12px}
+.fuel-title{justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.fuel-title h2{margin:0}
+.fuel-title label{font-weight:700;font-size:.93rem}
+.fuel-title select{font:inherit;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+.fuel-scrub{margin:20px 0 14px;background:#191a25;color:#fff;padding:15px 20px;border-radius:6px;border-left:4px solid #ff3028}
+.fuel-scrub output{font:800 1.12rem var(--display);min-width:115px}
+.fuel-scrub button{cursor:pointer;padding:0 12px;min-height:38px;min-width:38px;color:white;background:#2c2d3a;border:1px solid #555666;border-radius:5px;font:700 .94rem var(--display)}
+.fuel-scrub button:disabled{opacity:.5;cursor:default}
+.fuel-scrub button:enabled:hover{background:#484959}
+.fuel-scrub input{accent-color:#ff3730;flex:1;min-width:0;height:30px;cursor:pointer}
+.fuel-head,.fuel-list li{display:grid;grid-template-columns:minmax(278px,1.55fr) 1fr 1.2fr .95fr;align-items:center;gap:0 16px;padding:12px 20px}
+.fuel-head{font:800 .75rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:color-mix(in srgb,var(--ink) 9%,var(--paper))}
+.fuel-list{list-style:none;padding:0;margin:0 0 18px}
+.fuel-list li{border-bottom:1px solid var(--line)}
+.fuel-list li:nth-child(even){background:var(--fuel-fill)}
+.fuel-list li:hover{background:color-mix(in srgb,var(--fuel-team) 9%,var(--paper))}
+.fuel-driver,.fuel-start,.fuel-use{grid-row:1/3}
+.fuel-driver>b{font:800 .88rem var(--display);width:38px;color:var(--muted)}
+.fuel-driver .result-driver{border-left:3px solid var(--fuel-team);padding-left:10px;gap:10px}
+.fuel-use{grid-column:4}
+.fuel-end,.fuel-start{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px}
+.fuel-end{grid-column:3}
+.fuel-list li>small{grid-column:3;color:var(--muted);font-size:.8rem}
+.fuel-list :is(.fuel-start,.fuel-end,.fuel-use) b{font:750 1.05rem var(--display);white-space:nowrap}
+.fuel-margin{font-size:.87rem;white-space:nowrap;line-height:1.45;padding:1px 6px;border-radius:4px;font-weight:700}
+.fuel-margin.spare{color:#056345;background:#def6eb}
+.fuel-margin.short{color:#aa2825;background:#ffe3df}
+[data-theme="dark"] .fuel-margin.spare{color:#73ecbc;background:#17372e}
+[data-theme="dark"] .fuel-margin.short{color:#ffaaa6;background:#48272e}
+.fuel-use>div{height:6px;background:var(--line);margin-top:7px;border-radius:4px;overflow:hidden}
+.fuel-use i{height:100%;display:block;background:color-mix(in srgb,var(--fuel-team) 85%,var(--ink))}
+.fuel-na{color:var(--muted);font-size:.94rem}
+@media(max-width:950px){
+ .fuel-head,.fuel-list li{grid-template-columns:minmax(238px,1.6fr) 1fr 1fr .78fr;padding:12px;gap:0 8px}
+ .fuel-driver{gap:4px}
+ .fuel-driver .result-driver{padding-left:5px;gap:6px}
+}
+@media(max-width:730px){
+ .fuel-head{display:none}
+ .fuel-list li{grid-template-columns:1fr 1fr .85fr;padding:13px 8px;gap:3px 6px}
+ .fuel-driver{grid-column:1/-1;grid-row:1;margin-bottom:6px}
+ .fuel-start,.fuel-end,.fuel-use{grid-row:2;grid-column:auto;align-self:start;display:flex;align-items:start;flex-direction:column;gap:5px}
+ .fuel-use>div{width:100%}
+ .fuel-list li>small{grid-column:2/4;font-size:.75rem}
+ .fuel-start:before,.fuel-end:before,.fuel-use:before{font:700 .74rem var(--display);color:var(--muted)}
+ .fuel-start:before{content:'Başlangıç'}
+ .fuel-end:before{content:'Kalan yakıt'}
+ .fuel-use:before{content:'Tüketim'}
+ .fuel-list :is(.fuel-start,.fuel-end,.fuel-use) b{font-size:clamp(.81rem,3.6vw,1rem)}
+ .fuel-margin{font-size:.8rem}
+ .fuel-scrub{display:grid;grid-template-columns:auto 1fr auto;gap:6px;padding:10px}
+ .fuel-scrub output{grid-area:1/1/2/3}
+ .fuel-scrub input{grid-area:2/2;width:100%;margin:0}
+ .fuel-scrub .fuel-reset{grid-area:1/2/2/4;justify-self:end}
+ .fuel-scrub button[data-step="-1"]{grid-area:2/1}
+ .fuel-scrub button[data-step="1"]{grid-area:2/3}
+}
