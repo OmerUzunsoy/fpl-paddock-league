@@ -415,10 +415,25 @@ function pilotRoster(seasonKey,sortKey) {
 }
 function transferList(){
  const transfers=currentPilots.filter(p=>p.previousTeam && p.previousTeam!==p.team);
- return '<section class="transfer-feed"><div class="section-title"><h2>2. sezon transferleri</h2></div>'+
-  table(['Pilot','1. sezon takımı','2. sezon takımı'],transfers.map(p=>
-   '<tr><td>'+pilotLink(p.name)+'</td><td>'+teamLink(p.previousTeam,true)+'</td><td>'+teamLink(p.team)+'</td></tr>'
-  ),'transfer-table')+'</section>';
+ const rows=transfers.map(p=>{
+  const from=team(p.previousTeam),to=currentTeam(p.team);
+  return `<tr style="--team:${to.color}">
+   <td><a class="transfer-driver" href="${href('pilot',p.id)}">
+    <span class="transfer-photo">${portrait(p,'transfer-face')}</span>
+    ${withRaceNumber('<span>'+esc(p.displayName)+'</span>',p.raceNumber)}
+   </a></td>
+   <td><div class="transfer-from">
+    <a href="${href('takim',from.name)}/1">${teamLogo(from)}${esc(from.name)}</a>
+    <svg viewBox="0 0 32 16" aria-hidden="true"><path d="M1 8H29M22 1L29 8L22 15" fill="none" stroke="currentColor" stroke-width="2.3"/></svg>
+   </div></td>
+   <td><a class="transfer-to" href="${href('takim',to.name)}/2">
+    ${teamLogo(to)}${esc(to.name)}
+    <img class="transfer-car" src="${esc(to.car)}" alt="" loading="lazy">
+   </a></td>
+  </tr>`;
+ });
+ return '<section id="transferler" class="transfer-feed"><div class="section-title"><h2>2. sezon transferleri</h2></div>'+
+  table(['Pilot','1. sezon takımı','2. sezon takımı'],rows,'transfer-table')+'</section>';
 }
 function teamRoster(seasonKey){
  const archive=seasonKey==='1';
