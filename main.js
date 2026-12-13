@@ -283,7 +283,7 @@ function resultStrip(selected){
  const report=href('sonuclar',event.id);
  return `<section class="result-strip shell" aria-label="Son podyum">
  <div class="latest-race"><a href="${url}"><span class="overline">Son yarış · ${shortDate(event)}</span><h2>${raceFlag(event)}${esc(event.name)} ${session==='Sprint'?'Sprint':'Grand Prix'}</h2></a>
- <nav aria-label="Yarış incelemesi"><a href="${url}">Sonuçlar</a>${event.power?`<a href="${report}/performans">Power Ranking</a>`:''}<a href="${report}/analiz">Hızlı tur analizi</a><a href="${report}/turlar">Tur karşılaştırması</a></nav></div>
+ <nav aria-label="Yarış incelemesi"><a href="${url}">Sonuçlar</a><a href="#power-ranking">Power Ranking</a><a href="${report}/analiz">Hızlı tur analizi</a><a href="${report}/turlar">Tur karşılaştırması</a></nav></div>
  ${selected===event&&event.completed&&rows.length===3?'':`<div class="latest-podium">${rows.map(x=>{
  const t=currentTeam(x.team),driver=pilotByName(x.name),time=event.telemetry?.drivers.find(d=>d.name===x.name)?.finishTime;
  return `<a class="podium-tile" style="--accent:${t.color}" href="${url}"><span class="place">P${x.position}</span>
@@ -460,13 +460,14 @@ function calendar(seasonKey){
   '<p>Sprint etapları, paylaşılan lig takvimindeki işaretleri izler.</p></details>'))+'</section>';
 }
 function newEventDetail(event,tab,fromResults=false){
+ const rankings=tab==='performans'?'<a class="back" href="#power-ranking">Power Ranking · Yarış seç</a>':'';
  if(event.id==='cin'){
-  const nav=fromResults?resultsFilter(false,event.id):'<a class="back" href="#takvim/2">Yarış takvimi</a>';
+  const nav=rankings||(fromResults?resultsFilter(false,event.id):'<a class="back" href="#takvim/2">Yarış takvimi</a>');
   return nav+heading('Çin Grand Prix','Shanghai · 11–12 Aralık 2026','2. SEZON · ETAP 02',event)+
    chinaReport(event,tab,href(fromResults?'sonuclar':'yaris',event.id),{table,rankCell,resultDriver,resultTeam,esc,nameOf,pilotByName,portrait,currentTeam,rating:id=>currentRatings.get(id)?.history.find(r=>r.round===event.round)});
  }
  if(event.telemetry){
-  const nav=fromResults?resultsFilter(false,event.id):'<a class="back" href="'+href('sonuclar',event.id)+'">Yarış sonuçları</a>';
+  const nav=rankings||(fromResults?resultsFilter(false,event.id):'<a class="back" href="'+href('sonuclar',event.id)+'">Yarış sonuçları</a>');
   return nav+heading(event.name+' Grand Prix',event.circuit+' · '+date(event),'2. SEZON · ETAP '+pad(event.round),event)+
    renderRaceTelemetry(event,tab,{
     esc,table,nameOf,pilotByName,portrait,currentTeam,resultDriver,resultTeam,rankCell,
@@ -496,10 +497,10 @@ function raceResults(selected,session){
  const races=archive?archiveEvents:newSeason.races;
  const rows=races.map(e=>{
   const winner=eventPodium(e)[0];
-  return '<tr><td><a class="result-track" href="'+href('sonuclar',e.id)+'">'+raceFlag(e)+esc(e.name)+'</a></td><td>'+esc(date(e)||'—')+'</td><td>'+(winner?resultDriver(winner.name,archive,winner.team):'—')+'</td><td>'+resultTeam(winner?.team,archive)+'</td><td>'+ (e.telemetry?'<a class="text-link" href="'+href('sonuclar',e.id)+'/turlar">Telemetri</a>':winner?'Yayımlandı':'Bekleniyor')+'</td></tr>';
+  return '<tr><td><a class="result-track" href="'+href('sonuclar',e.id)+'">'+raceFlag(e)+esc(e.name)+'</a></td><td>'+esc(date(e)||'—')+'</td>'+(archive?'<td>'+(e.poleDriver?pilotLink(e.poleDriver):'—')+'</td>':'')+'<td>'+(winner?resultDriver(winner.name,archive,winner.team):'—')+'</td><td>'+resultTeam(winner?.team,archive)+'</td><td>'+ (e.telemetry?'<a class="text-link" href="'+href('sonuclar',e.id)+'/turlar">Telemetri</a>':winner?'Yayımlandı':'Bekleniyor')+'</td></tr>';
  });
  return heading('Yarış sonuçları','',archive?'1. SEZON':'2. SEZON')+resultsFilter(archive)+
-  table(['Grand Prix','Tarih','Kazanan','Takım','Sonuç'],rows,'circuit-results');
+  table(['Grand Prix','Tarih',...(archive?['Pole pozisyonu']:[]),'Kazanan','Takım','Sonuç'],rows,'circuit-results');
 }
 function resultsFilter(archive,id=''){
  const races=archive?archiveEvents:newSeason.races;
@@ -513,6 +514,40 @@ function resultsFilter(archive,id=''){
   raceFlag(selected)+esc(selected?.name||'Tümü')+'</summary><div class="season-options" aria-label="Pistler">'+
   trackOption({name:'Tümü',url:overview,active:!selected})+
   races.map(r=>trackOption({flag:r.flag,name:r.name,url:href('sonuclar',r.id),active:r.id===id})).join('')+'</div></details></div>';
+}
+function rankingPage(seasonKey,round){
+ const archive=seasonKey==='1';
+ const events=archive?archiveEvents:newSeason.races;
+ const choices=events.map(event=>{
+  const scores=archive?ratingReviews.find(r=>r.round===event.round)?.assessments:event.ratingAssessments;
+  const list=(scores||[]).filter(a=>Number.isFinite(a.score)).slice().sort((a,b)=>b.score-a.score);
+  const url=archive?'#power-ranking/1/'+event.round:href('sonuclar',event.id)+'/performans';
+  return {event,list,url};
+ }).filter(item=>item.list.length).reverse();
+ const selected=archive&&choices.find(item=>String(item.event.round)===round);
+ if(selected){
+  const {event,list}=selected;
+  return '<a class="back" href="#power-ranking/1">Power Ranking · Yarış seç</a>'+
+   heading(event.name+' Grand Prix','Arşivdeki performans puanları','1. SEZON · ETAP '+pad(event.round),event)+
+   table(['Sıra','Pilot','Takım','Puan / 10'],list.map(item=>{
+    const driver=L.pilots.find(p=>p.id===item.pilotId);
+    const crew=raceRows(event.round).find(r=>r.name===driver?.name)?.team;
+    return `<tr><td>${rankCell(list.findIndex(a=>a.score===item.score)+1)}</td><td>${driver?resultDriver(driver.name,true,crew):'—'}</td><td>${resultTeam(crew,true)}</td><td class="points">${item.score.toFixed(1).replace('.',',')}</td></tr>`;
+   }),'power-archive');
+ }
+ return heading('Power Ranking','Performans puanlarını görmek için bir yarış seç.',archive?'1. SEZON':'2. SEZON')+
+  '<div class="season-toolbar">'+seasonPicker(archive,'#power-ranking/2','#power-ranking/1')+'</div>'+
+  '<div class="ranking-picker">'+choices.map(({event,list,url})=>{
+   const lead=(archive?L.pilots:seasonDrivers).find(p=>p.id===list[0].pilotId);
+   return `<a class="ranking-race" href="${url}">
+    <img class="ranking-shot" src="${esc(event.photo)}" alt="">
+    <span>ETAP ${pad(event.round)} · ${esc(event.circuit)}</span>
+    <h2>${raceFlag(event)}${esc(event.name)} GP</h2>
+    <div><span>${event.power?'Hafta':'Yarış'} lideri</span><strong>${esc(nameOf(lead.name))}</strong>
+    <b>${list[0].score.toFixed(event.power?2:1).replace('.',',')} <small>/ 10</small></b></div>
+    ${portrait(lead,'ranking-face')}
+   </a>`;
+  }).join('')+'</div><p class="note">Yalnızca performans puanları yayımlanan etaplar listelenir.</p>';
 }
 function recordsPage(){
  const archive={...L,season:'1. sezon',driverStandings:seasonStandings('pilotlar',true)};
@@ -564,6 +599,8 @@ function race(id,session,fromResults=false){
  const rows=raceRows(r.round,selected);
  return (fromResults?'':'<a class="back" href="#takvim/1">Yarış takvimi</a>')+heading(r.name+' Grand Prix',pad(r.round)+'. ayak · '+r.circuit+(date(r)?' · '+date(r):''),'1. SEZON',r)+
  (fromResults?resultsFilter(true,id):'')+
+ (r.poleDriver?'<p class="pole-note"><b>Pole pozisyonu</b> '+pilotLink(r.poleDriver)+'</p>':'')+
+ (selected==='Sıralama'&&rows.length===1?'<p class="note">Bu etap için yalnızca pole pozisyonu kaydedildi.</p>':'')+
  (sessions.length>1?'<div class="tabs">'+sessions.map(s=>'<a class="'+(s===selected?'on':'')+'" href="'+href(fromResults?'sonuclar':'yaris',id)+'/'+encodeURIComponent(s)+'">'+esc(s)+'</a>').join('')+'</div>':'')+
  (rows.length?'<article class="panel"><div class="panel-head">'+icon('flag')+'<h2>'+esc(selected)+' sonucu</h2></div>'+table(selected==='Sıralama'?['Sıra','Pilot','Takım']:['Sıra','Pilot','Takım','Durum','Puan'],rows.map(x=>'<tr><td>'+rankCell(x.position??'—')+'</td><td>'+resultDriver(x.name,true,x.team)+'</td><td>'+resultTeam(x.team,true)+'</td>'+(selected==='Sıralama'?'':'<td>'+esc(x.status==='FIN'?'Finiş':x.status)+'</td><td class="points">'+x.points+'</td>')+'</tr>'),'race-results-table')+'</article>':'<div class="empty"><h2>Sonuçlar bekleniyor</h2><p>'+esc(r.statusLabel||'Bu etabın sonucu henüz yayımlanmadı.')+'</p></div>')+
  (r.classificationNote?'<p class="note">'+esc(r.classificationNote)+'</p>':'');
@@ -605,6 +642,9 @@ function statList(entries) {
  ).join('')+'</dl>';
 }
 
+function polesFor(season,session='Sıralama'){
+ return season.results.filter(r=>r.session===session&&r.position===1&&r.status!=='DSQ').length;
+}
 function driverSeasonStats(season) {
  if(!season.entered)return '<p class="empty">Bu pilotun bu sezonda kaydı yok.</p>';
  const sessionStats=['Yarış','Sprint'].map(session=>{
@@ -612,6 +652,7 @@ function driverSeasonStats(season) {
   return '<section class="session-stats"><h3>'+(session==='Yarış'?'Grand Prix':'Sprint')+'</h3>'+
    statList([
     ['Kayıtlı sonuç',rows.length],
+    [session==='Yarış'?'Pole pozisyonu':'Sprint pole',polesFor(season,session==='Yarış'?'Sıralama':'Sprint sıralaması')],
     ['Galibiyet',rows.filter(row=>row.position===1 && row.status!=='DSQ').length],
     ['Podyum',rows.filter(row=>row.position>0 && row.position<=3 && (row.status==='FIN'||row.classified)).length],
     ['Oturum puanı',rows.reduce((sum,row)=>sum+(row.points??0),0)]
@@ -654,8 +695,8 @@ function driverDetail(id,seasonKey) {
  })));
  const totalRows=seasons.filter(s=>s.entered).map(s=>
   '<tr><td><a href="'+profileUrl+'/istatistik/'+s.key+'">'+esc(s.label)+'</a></td>'+
-  '<td>'+(s.rank?'P'+s.rank:'—')+'</td><td>'+s.points+'</td><td class="points">'+(s.rating??'—')+'</td></tr>');
- const statsMarkup=all?table(['Sezon','Sıra','Puan','Reyting'],totalRows,'profile-season-table'):driverSeasonStats(selected);
+  '<td>'+(s.rank?'P'+s.rank:'—')+'</td><td>'+s.points+'</td><td>'+polesFor(s)+'</td><td class="points">'+(s.rating??'—')+'</td></tr>');
+ const statsMarkup=all?table(['Sezon','Sıra','Puan','Pole','Reyting'],totalRows,'profile-season-table'):driverSeasonStats(selected);
  const latestTeam=p.team||previous.results.at(-1)?.team||p.previousTeam;
  const t=currentPilot?currentTeam(latestTeam):team(latestTeam);
  const names=nameOf(p.name).split(' ');
@@ -838,6 +879,7 @@ function render(){
  let parts;try{parts=location.hash.slice(1).split('/').map(decodeURIComponent)}catch{parts=['hata']}
  const [page='anasayfa',id,session,seasonKey]=parts;
  const routes={anasayfa:home,puanlar:()=>championshipPage(id,session),pilotlar:()=>pilotRoster(id,session),takimlar:()=>teamRoster(id),takvim:()=>calendar(id),sonuclar:()=>raceResults(id,session),rekorlar:recordsPage,kurallar:rulebook,yaris:()=>race(id,session),cezalar:()=>penalties(id,session),pilot:()=>driverDetail(id,seasonKey),takim:()=>teamDetail(id,session)};
+ routes['power-ranking']=()=>rankingPage(id,session);
  const route=page||'anasayfa';
  const event=eventById(id)||firstEvent();
  clearInterval(clockTimer);

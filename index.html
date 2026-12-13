@@ -5,27 +5,27 @@
 <title>FPL Paddock League | Lig merkezi</title>
 <meta name="description" content="FPL Paddock League pilot ve takım klasmanları, yarış sonuçları ve hakem kararları.">
 <meta name="theme-color" content="#e10600">
-<meta name="fpl-release" content="1797123039755">
+<meta name="fpl-release" content="1797123907797">
 <script type="importmap">{
   "imports": {
-    "./updates.js": "./updates.js?v=1797123039755",
-    "./main.js": "./main.js?v=1797123039755",
-    "./roster.js": "./roster.js?v=1797123039755",
-    "./logic.js": "./logic.js?v=1797123039755",
-    "./data.js": "./data.js?v=1797123039755",
-    "./finale.js": "./finale.js?v=1797123039755",
-    "./records.js": "./records.js?v=1797123039755",
-    "./season.js": "./season.js?v=1797123039755",
-    "./australia-weekend.js": "./australia-weekend.js?v=1797123039755",
-    "./australia-data.js": "./australia-data.js?v=1797123039755",
-    "./china.js": "./china.js?v=1797123039755",
-    "./china-data.js": "./china-data.js?v=1797123039755",
-    "./race-telemetry.js": "./race-telemetry.js?v=1797123039755",
-    "./lap-analysis.js": "./lap-analysis.js?v=1797123039755",
-    "./power.js": "./power.js?v=1797123039755",
-    "./rating-data.js": "./rating-data.js?v=1797123039755",
-    "./overall.js": "./overall.js?v=1797123039755",
-    "./rules-data.js": "./rules-data.js?v=1797123039755"
+    "./updates.js": "./updates.js?v=1797123907797",
+    "./main.js": "./main.js?v=1797123907797",
+    "./roster.js": "./roster.js?v=1797123907797",
+    "./logic.js": "./logic.js?v=1797123907797",
+    "./data.js": "./data.js?v=1797123907797",
+    "./finale.js": "./finale.js?v=1797123907797",
+    "./records.js": "./records.js?v=1797123907797",
+    "./season.js": "./season.js?v=1797123907797",
+    "./australia-weekend.js": "./australia-weekend.js?v=1797123907797",
+    "./australia-data.js": "./australia-data.js?v=1797123907797",
+    "./china.js": "./china.js?v=1797123907797",
+    "./china-data.js": "./china-data.js?v=1797123907797",
+    "./race-telemetry.js": "./race-telemetry.js?v=1797123907797",
+    "./lap-analysis.js": "./lap-analysis.js?v=1797123907797",
+    "./power.js": "./power.js?v=1797123907797",
+    "./rating-data.js": "./rating-data.js?v=1797123907797",
+    "./overall.js": "./overall.js?v=1797123907797",
+    "./rules-data.js": "./rules-data.js?v=1797123907797"
   }
 }</script>
 <script>
@@ -33,11 +33,36 @@ try {
   if (localStorage.getItem('fpl-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
 } catch {}
 </script>
-<link rel="icon" href="assets/fpl-icon.svg"><link rel="stylesheet" href="fonts.css?v=1797123039755"><link rel="stylesheet" href="style.css?v=1797123039755">
-<link rel="stylesheet" href="lap-analysis.css?v=1797123039755">
-<link rel="stylesheet" href="grid.css?v=1797123039755">
+<link rel="icon" href="assets/fpl-icon.svg"><link rel="stylesheet" href="fonts.css?v=1797123907797"><link rel="stylesheet" href="style.css?v=1797123907797">
+<link rel="stylesheet" href="lap-analysis.css?v=1797123907797">
+<link rel="stylesheet" href="grid.css?v=1797123907797">
 </head>
 <body>
+<script>
+try {
+ if (!sessionStorage.getItem('fpl-welcome') && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  document.documentElement.classList.add('welcome');
+  sessionStorage.setItem('fpl-welcome','1');
+ }
+} catch {}
+</script>
+<div id="race-intro" aria-hidden="true">
+ <div class="intro-center">
+  <img src="assets/fpl-league.png" alt="" fetchpriority="high" width="540" height="180">
+  <div class="start-lights"><i></i><i></i><i></i><i></i><i></i></div>
+ </div>
+</div>
+<script>
+{
+ const intro=document.getElementById('race-intro');
+ const finish=()=>{intro.remove();document.documentElement.classList.remove('welcome');window.removeEventListener('keydown',finish)};
+ if(document.documentElement.classList.contains('welcome')){
+  intro.addEventListener('click',finish);
+  window.addEventListener('keydown',finish);
+  setTimeout(finish,2050);
+ }else finish();
+}
+</script>
 <a href="#icerik" class="skip">İçeriğe geç</a>
 <div class="utility"><div class="shell">
  <b>FPL</b><span>Sanal yarış ligi</span>
@@ -48,7 +73,7 @@ try {
  </a>
  <span class="utility-season">2. sezon</span><button class="theme-toggle" type="button" aria-label="Koyu tema" aria-pressed="false"><span>Koyu tema</span></button>
 </div></div><header><div class="shell head">
-<a class="brand" href="#anasayfa" aria-label="FPL Paddock League ana sayfa"><svg viewBox="0 0 98 38" aria-hidden="true" class="wordmark"><g fill="currentColor" transform="skewX(-15)"><path d="M12 3h29l-2 7H21v5h16l-2 7H21v12H11zM43 3h23q10 0 9 9l-1 5q-1 8-11 8H51v9H41zm9 7v8h11q3 0 3-4l1-2q0-2-3-2zM80 3h10l-2 24h14l-2 7H77z"/></g></svg><b>PADDOCK<br>LEAGUE</b></a>
+<a class="brand" href="#anasayfa" aria-label="FPL Paddock League ana sayfa"><img class="league-mark" src="assets/fpl-league.png" width="144" height="48" alt="Formula Paddock League"></a>
 <nav aria-label="Ana menü"><a href="#anasayfa">Ana sayfa</a><a href="#pilotlar">Pilotlar</a><a href="#takimlar">Takımlar</a><a href="#puanlar">Puan tablosu</a><a href="#takvim">Yarış takvimi</a><a href="#sonuclar">Sonuçlar</a><a href="#cezalar">Cezalar</a></nav>
 <button class="menu-button" type="button" aria-label="Menüyü aç" aria-haspopup="dialog" aria-controls="menu-panel"><span aria-hidden="true"></span></button>
 
@@ -57,13 +82,13 @@ try {
  <div class="drawer-top"><b id="menu-title">FPL Paddock League</b><form method="dialog"><button class="drawer-close" aria-label="Menüyü kapat">×</button></form></div>
  <div class="drawer-links" aria-label="Site menüsü">
   <a href="#anasayfa" data-icon="home">Ana sayfa</a><a href="#takvim" data-icon="calendar">Yarış takvimi</a><a href="#sonuclar" data-icon="results">Yarış sonuçları</a>
-  <a href="#puanlar" data-icon="standings">Puan tablosu</a><a href="#pilotlar" data-icon="helmet">Pilotlar</a><a href="#takimlar" data-icon="car">Takımlar</a><a href="#cezalar" data-icon="flag">Cezalar</a><a href="#sonuclar/cin/performans" data-icon="standings">Power Ranking</a><a href="#rekorlar" data-icon="record">Rekorlar kitabı</a>
+  <a href="#puanlar" data-icon="standings">Puan tablosu</a><a href="#pilotlar" data-icon="helmet">Pilotlar</a><a href="#takimlar" data-icon="car">Takımlar</a><a href="#cezalar" data-icon="flag">Cezalar</a><a href="#power-ranking" data-icon="standings">Power Ranking</a><a href="#rekorlar" data-icon="record">Rekorlar kitabı</a>
   <a href="#kurallar" data-icon="book">Kural kitapçığı</a>
  </div>
 </dialog>
 <main id="icerik" tabindex="-1"></main>
-<footer><div class="shell"><a class="brand small" href="#anasayfa"><svg viewBox="0 0 98 38" aria-hidden="true" class="wordmark"><g fill="currentColor" transform="skewX(-15)"><path d="M12 3h29l-2 7H21v5h16l-2 7H21v12H11zM43 3h23q10 0 9 9l-1 5q-1 8-11 8H51v9H41zm9 7v8h11q3 0 3-4l1-2q0-2-3-2zM80 3h10l-2 24h14l-2 7H77z"/></g></svg><b>PADDOCK<br>LEAGUE</b></a><span>2. sezon</span><a href="https://github.com/OmerUzunsoy/fpl-paddock-league">Lig verileri</a><a href="https://www.planetf1.com/news/f1-results-2025-japanese-grand-prix-suzuka">Suzuka fotoğrafı · PlanetF1</a><a href="https://www.crash.net/f1/news/1078263/1/oscar-piastri-took-some-risks-pull-race-winning-f1-belgian-gp-overtake">Yarış fotoğrafı · XPB</a><a href="https://www.formula1.com/en/latest/article/what-the-teams-said-sprint-day-and-qualifying-in-china-2025.D1nS6GxMaaAFJsaCo859B">Shanghai fotoğrafı · F1</a><a href="https://static.tildacdn.com/tild6438-3138-4030-b331-633261343138/4.png">Pilotlar kupa görseli</a><a href="https://e7.pngegg.com/pngimages/290/145/png-clipart-2017-formula-one-world-championship-2016-formula-one-world-championship-icc-champions-trophy-racing-trophy-glass-vase.png">Takımlar kupa görseli</a><a href="https://github.com/TracingInsights/2025/tree/main/images/cars">2025 araç görselleri</a></div></footer>
+<footer><div class="shell"><a class="brand small" href="#anasayfa"><img class="league-mark" src="assets/fpl-league.png" width="144" height="48" alt="Formula Paddock League"></a><span>2. sezon</span><a href="https://github.com/OmerUzunsoy/fpl-paddock-league">Lig verileri</a><a href="https://www.planetf1.com/news/f1-results-2025-japanese-grand-prix-suzuka">Suzuka fotoğrafı · PlanetF1</a><a href="https://www.crash.net/f1/news/1078263/1/oscar-piastri-took-some-risks-pull-race-winning-f1-belgian-gp-overtake">Yarış fotoğrafı · XPB</a><a href="https://www.formula1.com/en/latest/article/what-the-teams-said-sprint-day-and-qualifying-in-china-2025.D1nS6GxMaaAFJsaCo859B">Shanghai fotoğrafı · F1</a><a href="https://static.tildacdn.com/tild6438-3138-4030-b331-633261343138/4.png">Pilotlar kupa görseli</a><a href="https://e7.pngegg.com/pngimages/290/145/png-clipart-2017-formula-one-world-championship-2016-formula-one-world-championship-icc-champions-trophy-racing-trophy-glass-vase.png">Takımlar kupa görseli</a><a href="https://github.com/TracingInsights/2025/tree/main/images/cars">2025 araç görselleri</a></div></footer>
 <button id="fpl-update" hidden type="button">Yeni sürüm hazır · Güncelle</button>
-<script type="module" src="updates.js?v=1797123039755"></script>
-<script type="module" src="main.js?v=1797123039755"></script>
+<script type="module" src="updates.js?v=1797123907797"></script>
+<script type="module" src="main.js?v=1797123907797"></script>
 </body></html>

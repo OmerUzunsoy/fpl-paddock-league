@@ -34,5 +34,20 @@ export function applyFirstSeasonFinale(league) {
   ...grid.map((name,i)=>result(name,i,'Sıralama')),
   ...finish.map((name,i)=>result(name,i,'Yarış'))
  ];
+ // The league supplied the pole sitter, not a complete qualifying order, for rounds 1–15.
+ const poleRounds={
+  p1:[1,2,3,4,6,13],p6:[5,8],p3:[7,10,11,16],p26:[9],p30:[12,15],p10:[14]
+ };
+ for(const [id,rounds] of Object.entries(poleRounds)){
+  const {name}=league.pilots.find(p=>p.id===id);
+  for(const number of rounds){
+   const race=league.races.find(r=>r.round===number);
+   race.poleDriver=name;
+   if(league.results.some(r=>r.round===number&&r.session==='Sıralama'&&r.position===1))continue;
+   const start=league.results.find(r=>r.round===number&&r.name===name&&r.session==='Yarış');
+   league.results.push({round:number,gp:race.name,name,team:start?.team,session:'Sıralama',
+    position:1,status:'FIN',points:0,source:'FPL · 1. sezon pole kayıtları'});
+  }
+ }
 }
 
