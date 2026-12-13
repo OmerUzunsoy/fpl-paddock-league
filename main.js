@@ -317,6 +317,16 @@ function academyLabel(p){
  if(!p.academy)return '';
  return `<span class="academy-label"><img src="${esc(currentTeam(p.academy).logo)}" alt="">${esc(p.academy)} Akademisi</span>`;
 }
+function ratingDelta(rating,archive) {
+ const round=(archive?archiveScoredRounds:currentScoredRounds).at(-1);
+ const review=rating?.history.at(-1);
+ if(!review || review.round!==round)return '';
+ const {delta,previous,current,gp}=review;
+ const tone=delta>0?'gain':delta<0?'loss':'flat';
+ const text=delta>0?'+'+delta:delta<0?'−'+Math.abs(delta):'0';
+ const label=esc(gp+' GP · Reyting '+previous+' → '+current+' ('+text+')');
+ return '<span class="rating-delta '+tone+'" title="'+label+'" aria-label="'+label+'">'+text+'</span>';
+}
 function pilotCard(p,archive) {
  const t = archive?team(p.team):currentTeam(p.team);
  const words = nameOf(p.name).split(' ');
@@ -336,7 +346,7 @@ function pilotCard(p,archive) {
      ${academyLabel(p)}
      ${championBadge('driver',p.name)}
      <div class="roster-metrics"><span><b>${p.points}</b><small>PUAN</small></span>
-      <span title="${rating?.reviewCount?rating.reviewCount+' yarış değerlendirildi':'Başlangıç reytingi'}"><b>${rating?.current??'—'}</b><small>REYTİNG</small></span></div>
+      <span title="${rating?.reviewCount?rating.reviewCount+' yarış değerlendirildi':'Başlangıç reytingi'}"><b>${rating?.current??'—'}${ratingDelta(rating,archive)}</b><small>REYTİNG</small></span></div>
    </div>
    ${image}
  </a>`;
@@ -376,7 +386,7 @@ function ratingLeaderboard(rows,ratings,archive) {
    '<td><a class="rated-driver" href="'+url+'">'+portrait(p,'row-portrait')+
    '<span><strong>'+identity+'</strong><small>'+teamName+'</small></span></a></td>'+
    '<td>'+teamLabel(p.team,archive)+'</td><td>'+p.points+'</td>'+
-   '<td><b class="rating-value">'+(score??'—')+'</b></td></tr>';
+   '<td><span class="rating-total"><b class="rating-value">'+(score??'—')+'</b>'+ratingDelta(ratings.get(p.id),archive)+'</span></td></tr>';
  });
  return table(['Sıra','Pilot','Takım','Puan','Reyting ↓'],entries,'rating-board');
 }
@@ -401,7 +411,7 @@ function pilotRoster(seasonKey,sortKey) {
  }).join('');
  return heading('Pilotlar',archive?'1. sezon kadrosu ve reytingleri':'Takım kadroları ve sürücü reytingleri',archive?'1. SEZON':'2. SEZON')+
   sortToolbar+
-  '<p class="note roster-note">'+(byRating?'Reytingi yüksek olan önde. Eşitlikte önce sezon puanına, sonra pilot adına bakılır. Oklar son etaptaki sıra değişimini gösterir.':archive?'Eski sitede yayımlanan yarış değerlendirmeleri.':'Her pilot sezona 65 reytingle başlar.')+'</p>'+cards;
+  '<p class="note roster-note">'+(byRating?'Eşit reytinglerde önce sezon puanı, sonra pilot adı belirleyici. Oklar sıra değişimini, reytingin yanındaki sayı son etaptaki reyting değişimini gösterir.':archive?'Eski sitede yayımlanan yarış değerlendirmeleri.':'Her pilot sezona 65 reytingle başlar.')+'</p>'+cards;
 }
 function transferList(){
  const transfers=currentPilots.filter(p=>p.previousTeam && p.previousTeam!==p.team);
@@ -661,8 +671,8 @@ function penalties(id,seasonKey){
   '<div id="case-list">'+cases(all.filter(p=>!selected || p.round===Number(selected)),archive)+'</div>';
 }
 function statList(entries) {
- return '<dl class="profile-data">' + entries.map(([label,value]) =>
-  '<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>'
+ return '<dl class="profile-data">' + entries.map(([label,value,delta='']) =>
+  '<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+delta+'</dd></div>'
  ).join('')+'</dl>';
 }
 
@@ -683,7 +693,7 @@ function driverSeasonStats(season) {
    ])+'</section>';
  }).join('');
  return '<div class="profile-stats"><div class="stat-summary"><h3>Sezon klasmanı</h3>'+
-  statList([['Sıra',season.rank?'P'+season.rank:'—'],['Şampiyona puanı',season.points],['Reyting',season.rating??'—']])+
+  statList([['Sıra',season.rank?'P'+season.rank:'—'],['Şampiyona puanı',season.points],['Reyting',season.rating?.current??'—',ratingDelta(season.rating,season.key==='1')]])+
   '<a href="#puanlar/pilotlar/'+season.key+'">Sezonun puan tablosu</a></div>'+sessionStats+'</div>'+
   (season.untalliedPoints?'<p class="note">Puan sıfırlamasından önce kazanılan '+season.untalliedPoints+' puan sezon klasmanına dahil edilmedi.</p>':'');
 }
@@ -700,13 +710,13 @@ function driverDetail(id,seasonKey) {
  const seasons=[
   {
    key:'2',label:'2. sezon',entered:Boolean(currentPilot),rank:currentStanding?.rank,points:currentStanding?.points??0,
-   rating:currentRatings.get(p.id)?.current,
+   rating:currentRatings.get(p.id),
    results:seasonTwoResults.filter(row=>row.name===p.name).map(row=>({...row,session:row.session||'Yarış',round:row.event.round,gp:row.event.name})),
    decisions:penaltyCases(false).filter(x=>x.name===p.name)
   },
   {
    key:'1',label:'1. sezon',entered:Boolean(archivePilot||previous.results.length),rank:previousStanding?.rank,points:previous.points,
-   rating:archivedRatings.get(p.id)?.current,results:previous.results,decisions:driverCases(p.archiveName||p.name),untalliedPoints:previous.archivedPoints
+   rating:archivedRatings.get(p.id),results:previous.results,decisions:driverCases(p.archiveName||p.name),untalliedPoints:previous.archivedPoints
   }
  ];
  const profileUrl=href('pilot',p.id);
@@ -719,7 +729,7 @@ function driverDetail(id,seasonKey) {
  })));
  const totalRows=seasons.filter(s=>s.entered).map(s=>
   '<tr><td><a href="'+profileUrl+'/istatistik/'+s.key+'">'+esc(s.label)+'</a></td>'+
-  '<td>'+(s.rank?'P'+s.rank:'—')+'</td><td>'+s.points+'</td><td>'+polesFor(s)+'</td><td class="points">'+(s.rating??'—')+'</td></tr>');
+  '<td>'+(s.rank?'P'+s.rank:'—')+'</td><td>'+s.points+'</td><td>'+polesFor(s)+'</td><td class="points">'+(s.rating?.current??'—')+ratingDelta(s.rating,s.key==='1')+'</td></tr>');
  const statsMarkup=all?table(['Sezon','Sıra','Puan','Pole','Reyting'],totalRows,'profile-season-table'):driverSeasonStats(selected);
  const latestTeam=p.team||previous.results.at(-1)?.team||p.previousTeam;
  const t=currentPilot?currentTeam(latestTeam):team(latestTeam);
