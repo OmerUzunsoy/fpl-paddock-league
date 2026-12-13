@@ -10,8 +10,24 @@
 .fuel-scrub button:disabled{opacity:.5;cursor:default}
 .fuel-scrub button:enabled:hover{background:#484959}
 .fuel-scrub input{accent-color:#ff3730;flex:1;min-width:0;height:30px;cursor:pointer}
-.fuel-head,.fuel-list li{display:grid;grid-template-columns:minmax(278px,1.55fr) 1fr 1.2fr .95fr;align-items:center;gap:0 16px;padding:12px 20px}
-.fuel-head{font:800 .75rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:color-mix(in srgb,var(--ink) 9%,var(--paper))}
+.fuel-guide{margin-top:8px;color:var(--muted);font-size:.95rem}
+.fuel-guide summary{font-weight:700;cursor:pointer;width:fit-content}
+.fuel-guide p{margin-top:6px;max-width:100ch}
+.fuel-head,.fuel-list li{display:grid;grid-template-columns:minmax(263px,1.5fr) 1.15fr 1.18fr .88fr minmax(158px,1fr);align-items:center;gap:0 16px;padding:12px 16px}
+.fuel-head{padding-block:0;color:var(--muted);background:color-mix(in srgb,var(--ink) 9%,var(--paper))}
+.fuel-head>div{display:flex;gap:12px;flex-wrap:wrap}
+.fuel-head button{display:inline-flex;align-items:center;gap:4px;justify-content:start;cursor:pointer;padding:0;min-height:44px;color:inherit;background:none;border:0;font:800 .74rem var(--display);letter-spacing:.035em;text-transform:uppercase;text-align:left}
+.fuel-head button span{font:700 1rem var(--body)}
+.fuel-head button:is([aria-pressed=true],:hover){color:var(--accent-text,#b41811)}
+.fuel-head button[aria-pressed=true]{box-shadow:inset 0 -3px var(--red)}
+.fuel-head button:focus-visible{outline:2px solid #0781be;outline-offset:1px}
+.fuel-loss{grid-area:1/5/3/6;display:grid;gap:3px;font:750 1.05rem var(--display)}
+.fuel-loss small{color:var(--muted);font:600 .85rem var(--body)}
+.fuel-loss>b{white-space:nowrap}
+.fuel-report .slower{color:#b02823}
+.fuel-report .faster{color:#056345}
+[data-theme="dark"] .fuel-report .slower{color:#ffaaa6}
+[data-theme="dark"] .fuel-report .faster{color:#73ecbc}
 .fuel-list{list-style:none;padding:0;margin:0 0 18px}
 .fuel-list li{border-bottom:1px solid var(--line)}
 .fuel-list li:nth-child(even){background:var(--fuel-fill)}
@@ -32,13 +48,20 @@
 .fuel-use>div{height:6px;background:var(--line);margin-top:7px;border-radius:4px;overflow:hidden}
 .fuel-use i{height:100%;display:block;background:color-mix(in srgb,var(--fuel-team) 85%,var(--ink))}
 .fuel-na{color:var(--muted);font-size:.94rem}
-@media(max-width:950px){
- .fuel-head,.fuel-list li{grid-template-columns:minmax(238px,1.6fr) 1fr 1fr .78fr;padding:12px;gap:0 8px}
+@media(max-width:1100px){
+ .fuel-head,.fuel-list li{grid-template-columns:minmax(238px,1.6fr) 1fr minmax(144px,1fr) .8fr minmax(134px,1fr);padding-inline:10px;gap:0 8px}
+ .fuel-head button{font-size:.68rem;letter-spacing:0}
+ .fuel-head>div{gap:8px}
  .fuel-driver{gap:4px}
  .fuel-driver .result-driver{padding-left:5px;gap:6px}
 }
-@media(max-width:730px){
- .fuel-head{display:none}
+@media(max-width:834px){
+ .fuel-head{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between}
+ .fuel-head>div{display:contents}
+ .fuel-head button{font-size:.71rem;min-height:40px}
+ .fuel-loss{grid-area:4/1/5/4;display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.93rem;border-top:1px solid var(--line);margin-top:6px;padding-top:7px}
+ .fuel-loss:before{content:'Tahmini tur kaybı';font:700 .74rem var(--display);color:var(--muted)}
+ .fuel-loss small{margin-left:auto;font-size:.78rem}
  .fuel-list li{grid-template-columns:1fr 1fr .85fr;padding:13px 8px;gap:3px 6px}
  .fuel-driver{grid-column:1/-1;grid-row:1;margin-bottom:6px}
  .fuel-start,.fuel-end,.fuel-use{grid-row:2;grid-column:auto;align-self:start;display:flex;align-items:start;flex-direction:column;gap:5px}

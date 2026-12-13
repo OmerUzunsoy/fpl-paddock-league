@@ -3,7 +3,7 @@ import {calculateRecords} from './records.js';
 import {newSeason,sprintStatus} from './season.js';
 import {L, standings, teamStandings, championshipPoints, team, pilot, gp, raceRows, driverCases, sanction, licence, stats, teamMembers} from './logic.js';
 import {ratingReviews} from './rating-data.js';
-import {buildSeasonRatings} from './driver-ratings.js';
+import {buildSeasonRatings,ratingRows} from './driver-ratings.js';
 import {ratingViews,ratingGuide} from './ratings-view.js';
 import {buildRatingCards} from './overall.js';
 import {rules} from './rules-data.js';
@@ -993,7 +993,7 @@ function render(){
   finally{download.disabled=false;setTimeout(()=>download.textContent=label,3000)}
  };
  const activeTab=main.querySelector('.race-data-tabs [aria-current]');
- mountFuel(main.querySelector('.fuel-report'),event);
+ mountFuel(main.querySelector('.fuel-report'),event,ratingRows.get(event?.id));
  if(activeTab)activeTab.parentNode.scrollLeft=Math.max(0,activeTab.offsetLeft-activeTab.parentNode.clientWidth/2+activeTab.clientWidth/2);
  lapComparison=mountLapComparison(main.querySelector('.lap-comparison'),event.telemetry,{esc,table,nameOf,rows:forms.get(event.id),pilotByName,portrait});
  analysis=mountAnalysis(main.querySelector('.lap-analysis'),event,{esc,nameOf,portrait,pilotByName},seasonKey);
