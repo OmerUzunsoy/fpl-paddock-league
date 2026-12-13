@@ -317,7 +317,7 @@ function academyLabel(p){
  if(!p.academy)return '';
  return `<span class="academy-label"><img src="${esc(currentTeam(p.academy).logo)}" alt="">${esc(p.academy)} Akademisi</span>`;
 }
-function pilotCard(p,archive,placement) {
+function pilotCard(p,archive) {
  const t = archive?team(p.team):currentTeam(p.team);
  const words = nameOf(p.name).split(' ');
  const surname = words.pop();
@@ -330,9 +330,8 @@ function pilotCard(p,archive,placement) {
  return `<a class="roster-card${p.academy?' academy-livery':''}" href="${href('pilot',p.id)+(archive?'/genel/1':'')}" style="--team:${t.color}">
    ${carNumber(p,archive)}
    <div class="roster-info">
-     ${!placement && p.rank?'<span class="roster-place" aria-label="Şampiyonada '+p.rank+'. sıra">P'+p.rank+'</span>':''}
-     <div class="roster-name-row"><h2><span>${esc(words.join(' '))}</span><strong>${esc(surname)}</strong></h2>
-      ${placement?ratingPlaceBadge(placement):''}</div>
+     ${p.rank?'<span class="roster-place" aria-label="Şampiyonada '+p.rank+'. sıra">P'+p.rank+'</span>':''}
+     <div class="roster-name-row"><h2><span>${esc(words.join(' '))}</span><strong>${esc(surname)}</strong></h2></div>
      <span class="roster-team">${teamLogo(t)}${esc(t.name||'Takımsız')}${p.rosterStatus==='event'?' · Etap katılımcısı':p.rosterStatus==='reserve'?' · Yedek pilot':''}</span>
      ${academyLabel(p)}
      ${championBadge('driver',p.name)}
@@ -352,23 +351,34 @@ function seasonPilotRows(archive,throughRound=archive?current:Infinity) {
   return [{...p,team:p.team||snapshot.results.at(-1)?.team,points:scored?.points??championshipPoints(p.name,throughRound),rank:scored?.rank}];
  });
 }
-function rankedRatings(pilots,ratings) {
- const rows=pilots.map(p=>({p,rating:ratings.get(p.id)}));
- const latestRound=Math.max(0,...rows.map(row=>row.rating?.lastRound??0));
- const scored=rows.map(({p,rating})=>({
-  p, score:rating?.current??-1,
-  before:rating?.lastRound===latestRound?rating.history.at(-1).previous:rating?.current??-1
- }));
- return scored.sort((a,b)=>b.score-a.score||nameOf(a.p.name).localeCompare(nameOf(b.p.name),'tr')).map(row=>{
-  const rank=1+scored.filter(other=>other.score>row.score).length;
-  const previous=1+scored.filter(other=>other.before>row.before).length;
-  return {p:row.p,rank,change:latestRound?previous-rank:0};
+function ratingLeaderboard(rows,ratings,archive) {
+ const previousRound=(archive?archiveScoredRounds:currentScoredRounds).at(-2);
+ // Apply the same tie-breaks to both snapshots so arrows reflect the displayed order.
+ function ordered(pilots,round) {
+  return pilots.map(p=>{
+   const rating=ratings.get(p.id);
+   const score=round==null?rating?.current:
+    rating?.history.findLast(entry=>entry.round<=round)?.current??rating?.baseline;
+   return {p,score};
+  }).sort((a,b)=>(b.score??-1)-(a.score??-1)||b.p.points-a.p.points||
+   nameOf(a.p.name).localeCompare(nameOf(b.p.name),'tr'));
+ }
+ const previous=previousRound==null?[]:ordered(seasonPilotRows(archive,previousRound),previousRound);
+ const priorRanks=new Map(previous.map(({p},index)=>[p.id,index+1]));
+ const entries=ordered(rows).map(({p,score},index)=>{
+  const rank=index+1;
+  const change=(priorRanks.get(p.id)??rank)-rank;
+  const t=archive?team(p.team):currentTeam(p.team);
+  const url=href('pilot',p.id)+(archive?'/genel/1':'/genel/2');
+  const identity=withRaceNumber('<span>'+esc(nameOf(p.name))+'</span>',p.raceNumber);
+  const teamName=esc(p.team||'Takımsız');
+  return '<tr style="--team:'+t.color+'"><td>'+rankCell(rank,change)+'</td>'+
+   '<td><a class="rated-driver" href="'+url+'">'+portrait(p,'row-portrait')+
+   '<span><strong>'+identity+'</strong><small>'+teamName+'</small></span></a></td>'+
+   '<td>'+teamLabel(p.team,archive)+'</td><td>'+p.points+'</td>'+
+   '<td><b class="rating-value">'+(score??'—')+'</b></td></tr>';
  });
-}
-function ratingPlaceBadge({rank,change}) {
- const movement=change?'<span class="rating-movement '+(change>0?'up':'down')+'" aria-label="Son değerlendirmede '+Math.abs(change)+' sıra '+(change>0?'yükseldi':'geriledi')+'">'+
-  (change>0?'↑':'↓')+Math.abs(change)+'</span>':'';
- return '<span class="rating-place" title="Reyting sırası"><b aria-label="Reyting sırası '+rank+'">'+rank+'.</b>'+movement+'</span>';
+ return table(['Sıra','Pilot','Takım','Puan','Reyting ↓'],entries,'rating-board');
 }
 function pilotRoster(seasonKey,sortKey) {
  const archive=seasonKey==='1';
@@ -382,8 +392,7 @@ function pilotRoster(seasonKey,sortKey) {
   (!byRating?' aria-current="page"':'')+'>Takıma göre</a><a href="#pilotlar/'+season+'/reyting"'+
   (byRating?' aria-current="page"':'')+'>Reytinge göre</a></nav></div>';
  const teams=archive?L.teams:[...currentTeams,...academyTeams];
- const cards=byRating?'<div class="pilot-group"><div class="roster-grid">'+rankedRatings(rows,ratings)
-  .map(placement=>pilotCard(placement.p,archive,placement)).join('')+'</div></div>':[...teams,{name:null,color:'#8c93a4'}].map(t=>{
+ const cards=byRating?ratingLeaderboard(rows,ratings,archive):[...teams,{name:null,color:'#8c93a4'}].map(t=>{
   const members=rows.filter(p=>(p.team||null)===t.name).sort((a,b)=>(a.seat??99)-(b.seat??99)||nameOf(a.name).localeCompare(nameOf(b.name),'tr'));
   if(!members.length)return '';
   return '<section class="pilot-group" style="--team:'+t.color+'"><div class="pilot-group-heading">'+teamLogo(t)+
@@ -392,7 +401,7 @@ function pilotRoster(seasonKey,sortKey) {
  }).join('');
  return heading('Pilotlar',archive?'1. sezon kadrosu ve reytingleri':'Takım kadroları ve sürücü reytingleri',archive?'1. SEZON':'2. SEZON')+
   sortToolbar+
-  '<p class="note roster-note">'+(archive?'Eski sitede yayımlanan yarış değerlendirmeleri.':'Her pilot sezona 65 reytingle başlar.')+'</p>'+cards;
+  '<p class="note roster-note">'+(byRating?'Reytingi yüksek olan önde. Eşitlikte önce sezon puanına, sonra pilot adına bakılır. Oklar son etaptaki sıra değişimini gösterir.':archive?'Eski sitede yayımlanan yarış değerlendirmeleri.':'Her pilot sezona 65 reytingle başlar.')+'</p>'+cards;
 }
 function transferList(){
  const transfers=currentPilots.filter(p=>p.previousTeam && p.previousTeam!==p.team);
@@ -857,14 +866,11 @@ function teamDetail(n,seasonKey){
 
  if(!t)return missing();
  const members=currentEntry?currentTeamMembers(n):teamMembers(n);
- const hasGamePhoto=currentEntry && ['Haas','Ferrari','Red Bull','Mercedes','Aston Martin'].includes(n);
- const gamePhoto='assets/f125-'+n.toLowerCase().replaceAll(' ','-')+'.webp';
  const memberCards=members.map(p=>'<a class="driver-profile" href="'+href('pilot',p.id)+'"><div class="driver-image">'+portrait(p)+'</div><div class="driver-text"><span class="category">'+(p.rosterStatus==='reserve'?'Yedek pilot':'Pilot')+(currentEntry && p.raceNumber!=null?' · #'+esc(p.raceNumber):'')+'</span><h3>'+esc(nameOf(p.name))+'</h3><b>'+(currentEntry?(seasonStandings('pilotlar').find(x=>x.name===p.name)?.points??0):stats(p.name).points)+' puan</b>'+(!portraitEntry(p)?.leaguePortrait&&p.representative?'<small>F1 temsilcisi · '+esc(p.representative)+'</small>':'')+'</div></a>').join('');
  const nav='<div class="season-toolbar profile-topline"><a class="back" href="#takimlar/'+(currentEntry?'2':'1')+'">Tüm takımlar</a>'+
   (archived && latest?seasonPicker(!currentEntry,href('takim',n)+'/2',href('takim',n)+'/1'):'')+'</div>';
  return nav+'<div class="team-mast team-feature-mast" style="--team:'+t.color+'">'+heading(t.name,(currentEntry?'F1 25 · '+currentEntry.model:'F1 26')+' · '+t.points+' takım puanı',currentEntry?'2. SEZON':'1. SEZON ARŞİVİ')+championBadge('team',n)+'<img class="team-hero-car" src="'+t.car+'" alt="'+esc(t.name)+' aracı"></div><h2 class="subheading">'+(currentEntry?'2. sezon kadrosu':'1. sezon kadrosu')+'</h2>'+
  (members.length?'<div class="driver-grid" style="--team:'+t.color+'">'+memberCards+(currentEntry && members.length<2?'<div class="driver-profile team-vacancy">Boş koltuk</div>':'')+'</div>':'<p class="note">Bu takımın güncel kadrosunda kayıtlı pilot bulunmuyor.</p>')+
- (hasGamePhoto?'<figure class="team-game-photo"><img loading="lazy" src="'+gamePhoto+'" alt="F1 25 oyununda '+esc(n)+' aracı"><figcaption>F1 25 · <a href="https://www.ea.com/sports/news/f1-25-season-three">EA Sports</a></figcaption></figure>':'')+
  teamStagePoints(n,!currentEntry);
 }
 

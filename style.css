@@ -198,7 +198,6 @@ footer{background:#15151e;color:#dadbe1}.small .wordmark{width:65px}footer>.shel
 .result-track{display:inline-flex;align-items:center;gap:8px}.circuit-results{min-width:520px}
 .record{border-top:3px solid var(--red);border-right:1px solid var(--line);padding:13px 13px 13px 0;border-top-right-radius:12px}.record h2{font-size:1.17rem}.record b{display:block;font:800 2rem var(--display);margin:8px 0 2px}.record p{font-size:.95rem;color:var(--muted);margin-top:5px}
 .constructor-car{display:grid;align-items:center;min-height:92px;background:linear-gradient(125deg,#f6f6f7,color-mix(in srgb,var(--team) 20%,#edeef1));margin-bottom:6px}.constructor-car img{width:100%;height:85px;object-fit:contain;padding:8px}.constructor .crew-pair{min-height:0}.constructor .crew-member>.portrait{height:75px}.constructor .unoccupied{min-height:53px;font-size:.92rem}
-.team-game-photo{max-width:750px;margin:24px 0}.team-game-photo img{display:block;width:100%;max-height:350px;object-fit:cover}.team-game-photo figcaption{color:var(--muted);font-size:.9rem}.team-game-photo a{text-decoration:underline}
 @media(max-width:900px){.head{gap:13px}.head nav a{padding-inline:9px}.event-shell{grid-template-columns:1.15fr 1fr}.event-photo{left:48%}.schedule-grid,.records-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.head{position:relative;gap:0}.head nav{order:3}.menu-button{margin-top:6px}.event-shell{display:flex;flex-direction:column;width:100%;min-height:0}.event-photo{position:relative;inset:auto;clip-path:none;height:clamp(180px,48vw,315px)}.event-copy{padding:13px 4vw 17px;max-width:none;width:100%}.event-copy h1{margin:10px 0 12px}.race-rail{width:100%}}
 @media(max-width:490px){.schedule-grid{grid-template-columns:1fr}.records-grid{gap:9px}.record h2{font-size:1rem}.record p{font-size:.86rem}.event-actions a{padding-inline:8px}.event-facts b{font-size:.88rem}}
@@ -472,9 +471,6 @@ footer>.shell{flex-wrap:wrap}
 
 .roster-name-row{display:flex;align-items:center;gap:8px;max-width:100%}
 .roster-name-row h2{min-width:0;overflow-wrap:anywhere}
-.rating-place{display:grid;justify-items:center;align-content:center;gap:2px;flex:none;min-width:34px;padding:4px 5px;border:1px solid #fff7;border-radius:5px;background:#11121ae0;color:#fff;font:700 .88rem/1.05 var(--display);font-variant-numeric:tabular-nums}
-.rating-movement{font:700 .72rem/1 var(--display)}
-.rating-movement.up{color:#85f1aa}.rating-movement.down{color:#ffa1a1}
 .standing-rank{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
 .standing-movement{padding:.2rem .32rem;border-radius:4px;font:700 .75rem/1 var(--display)}
 .standing-movement.up{background:#dff4e7;color:#136137}
@@ -575,8 +571,6 @@ footer>.shell{flex-wrap:wrap}
 }
 @media (max-width:760px){
  .roster-name-row{gap:4px}
- .rating-place{min-width:27px;padding:3px 4px;font-size:.75rem}
- .rating-movement{font-size:.65rem}
 }
 .record-race-note .race-flag{width:16px;height:11px;margin-right:5px}
 
