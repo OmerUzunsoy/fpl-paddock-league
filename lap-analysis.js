@@ -27,6 +27,7 @@ export function mountAnalysis(root,event,ui,phase){
   return `<span class="c${n}">${name(pair[n])}</span> · ${sec(Math.abs(delta))} sn önde`;
  }
  async function load(file){
+  stopPan();
   const id=++revision;
   try{
    root.innerHTML=`<div class="analysis-heading"><h2>Hızlı tur analizi</h2>
@@ -53,6 +54,7 @@ export function mountAnalysis(root,event,ui,phase){
    <div class="trace-laptime"><strong>${clock(d.ms)}</strong><small>Tur ${d.lap}${d.best!==d.ms?' *':''}</small></div></div>`;
  }
  function draw(){
+  stopPan();
   pair=pick.map(i=>run.drivers[i]);
   const [a,b]=pair;
   const notes=pair.flatMap(d=>[d.best!==d.ms?name(d)+' için '+clock(d.best)+' turunun tam kaydı yok. Gösterilen tur, kaydı bulunan en hızlı geçerli tur.':'',
@@ -79,13 +81,18 @@ export function mountAnalysis(root,event,ui,phase){
       <div class="trace-tools"><div><b class="trace-location"></b><span class="trace-gap"></span></div><div>
        <button data-zoom="in" aria-label="Yakınlaştır">+</button><button data-zoom="out" aria-label="Uzaklaştır">−</button><button data-zoom="reset">Tam tur</button>
       </div></div>
+      <div class="trace-nav">
+       <div>${[1,2,3].map(n=>`<button type="button" data-sector="${n}">S${n}</button>`).join('')}</div>
+       <output aria-label="Yakınlaştırma oranı"></output>
+       <div><button data-pan="-1" aria-label="Önceki bölüm">←</button><button data-pan="1" aria-label="Sonraki bölüm">→</button></div>
+      </div>
       <div class="trace-charts">
        <div class="trace-values">${channels.map(([title,unit])=>`<div><b>${title} <small>${unit}</small></b><span class="c0"></span><span class="c1"></span></div>`).join('')}</div>
-       <div class="trace-plot"><svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"></svg><i></i></div>
+       <div class="trace-plot" tabindex="0" role="group" aria-label="Tur grafiği. Artı ve eksi ile yakınlaştır, oklarla kaydır, 0 ile tam tura dön."><svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"></svg><i></i></div>
       </div>
       <div class="trace-axis"></div>
       <input class="trace-range" type="range" aria-label="Pist üzerindeki mesafe" step="1">
-      <p class="trace-tip">Pistte veya grafikte bir nokta seç. Sektöre yakınlaşmak için S1, S2 ya da S3 satırına dokun.</p>
+      <p class="trace-tip">Bir sektör seç veya tekerlekle yakınlaştır. Yakınlaştırınca grafiği basılı tutup sağa sola sürükle. Çift tıklayarak tam tura dön.</p>
      </div>
     </div>
    </div>
@@ -121,6 +128,10 @@ export function mountAnalysis(root,event,ui,phase){
   root.querySelectorAll('[data-sector]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sector===part));
   get('[data-zoom=in]').disabled=hi-lo<=40;
   get('[data-zoom=out]').disabled=hi-lo===last;
+  get('.trace-nav output').textContent=(last/(hi-lo)).toLocaleString('tr-TR',{maximumFractionDigits:1})+'×';
+  get('[data-pan="-1"]').disabled=lo===0;
+  get('[data-pan="1"]').disabled=hi===last;
+  get('.trace-plot').classList.toggle('is-zoomed',hi-lo<last);
   const x=i=>(i-lo)*1000/(hi-lo);
   const splits=bounds();
   const maxGap=Math.max(50,...Array.from({length:hi-lo+1},(_,i)=>Math.abs(gap(i+lo)||0)));
@@ -169,13 +180,31 @@ export function mountAnalysis(root,event,ui,phase){
   if(sector===n)return setRange(0,last,0);
   const b=bounds();at=Math.round((b[n-1]+b[n])/2);setRange(b[n-1],b[n],n);
  }
- function zoom(dir){
+ function zoom(dir,anchor=.5,factor=2){
   if(dir==='reset')return setRange(0,last,0);
-  const size=clamp(Math.round((end-start)*(dir==='in'?.5:2)),40,last);
-  const lo=clamp(at-Math.round(size/2),0,last-size);
+  const size=clamp(Math.round((end-start)*(dir==='in'?1/factor:factor)),40,last);
+  const lo=clamp(at-Math.round(size*anchor),0,last-size);
+  setRange(lo,lo+size,0);
+ }
+ let drag,frame;
+ function stopPan(){
+  if(drag)drag.plot.classList.remove('is-dragging');
+  drag=null;cancelAnimationFrame(frame);
+ }
+ function pan(first){
+  const size=end-start,lo=clamp(Math.round(first),0,last-size);
+  if(lo===start)return;
+  at+=lo-start;
   setRange(lo,lo+size,0);
  }
  function pointer(e){
+  if(drag){
+   if(e.pointerId!==drag.id)return;
+   const step=drag.first-(e.clientX-drag.x)*drag.scale;
+   cancelAnimationFrame(frame);
+   frame=requestAnimationFrame(()=>pan(step));
+   return;
+  }
   if(e.target.closest('.trace-plot')){
    const rect=get('.trace-plot').getBoundingClientRect();
    inspect(clamp(Math.round(start+(end-start)*(e.clientX-rect.left)/rect.width),start,end));
@@ -189,9 +218,39 @@ export function mountAnalysis(root,event,ui,phase){
   }
  }
  root.addEventListener('pointermove',pointer);
- root.addEventListener('pointerdown',pointer);
+ root.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  pointer(e);
+  const plot=e.target.closest('.trace-plot');
+  if(!plot||end-start===last)return;
+  plot.setPointerCapture(e.pointerId);
+  plot.classList.add('is-dragging');
+  drag={id:e.pointerId,x:e.clientX,first:start,scale:(end-start)/plot.getBoundingClientRect().width,plot};
+ });
+ root.addEventListener('pointerup',e=>{
+  if(drag?.id!==e.pointerId)return;
+  pan(drag.first-(e.clientX-drag.x)*drag.scale);stopPan();
+ });
+ for(const type of ['pointercancel','lostpointercapture'])root.addEventListener(type,e=>{if(drag?.id===e.pointerId)stopPan()});
+ root.addEventListener('dblclick',e=>{
+  if(e.target.closest('.trace-plot'))zoom(end-start===last?'in':'reset');
+ });
+ root.addEventListener('keydown',e=>{
+  if(!e.target.matches('.trace-plot'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight')pan(start+(e.key==='ArrowLeft'?-1:1)*(end-start)*.35);
+  else if(['+','=','-','0'].includes(e.key))zoom(e.key==='0'?'reset':e.key==='-'?'out':'in');
+  else return;
+  e.preventDefault();
+ });
  root.addEventListener('wheel',e=>{
-  if(e.target.closest('.trace-plot')&&(e.ctrlKey||e.metaKey)){e.preventDefault();pointer(e);zoom(e.deltaY<0?'in':'out')}
+  const plot=e.target.closest('.trace-plot');
+  if(!plot||drag||!e.deltaY)return;
+  if((e.deltaY>0&&end-start===last)||(e.deltaY<0&&end-start<=40))return;
+  e.preventDefault();
+  pointer(e);
+  const rect=plot.getBoundingClientRect();
+  const amount=Math.min(140,Math.abs(e.deltaY)*(e.deltaMode?30:1));
+  zoom(e.deltaY<0?'in':'out',clamp((e.clientX-rect.left)/rect.width,0,1),Math.exp(amount*.0045));
  },{passive:false});
  root.addEventListener('input',e=>{if(e.target.matches('.trace-range'))inspect(+e.target.value)});
  root.addEventListener('change',e=>{
@@ -204,6 +263,7 @@ export function mountAnalysis(root,event,ui,phase){
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.file!=null){load(files[+d.file]);return}
+  if(d.pan)pan(start+Number(d.pan)*(end-start)*.55);
   if(d.zoom)zoom(d.zoom);
   if(d.sector)chooseSector(+d.sector);
   if(d.leader!=null){
@@ -212,5 +272,5 @@ export function mountAnalysis(root,event,ui,phase){
   }
  });
  load(files.find(f=>label(f)===phase)||files[0]);
- return {dispose(){revision++;controller.abort()}};
+ return {dispose(){stopPan();revision++;controller.abort()}};
 }

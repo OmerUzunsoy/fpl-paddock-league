@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {averages} from '../lap-averages.js';
+import {awards,formFor,forms,rounds,rowsOf} from '../form.js';
+import {currentPilots} from '../roster.js';
+
+let count=0;
+for(const event of rounds){
+ const field=forms.get(event.id);
+ assert.equal(awards(event).length,7);
+ for(const {d,timed,scores} of field){
+  for(const clean of [undefined,timed]){
+   const {sets,total}=averages(d,clean);
+   const laps=d.laps.filter(([n,ms])=>ms>0&&n<=d.lapsCompleted&&(!clean||clean.has(n)));
+   assert.equal(total.count,laps.length);
+   assert.equal(sets.reduce((sum,s)=>sum+s.count,0),total.count);
+   assert.equal(total.ms,laps.length?Math.round(laps.reduce((s,l)=>s+l[1],0)/laps.length):null);
+   assert.equal(sets.at(-1)?.to??0,d.lapsCompleted);
+   assert.ok(sets.every((s,i)=>s.from===(sets[i-1]?.to??0)+1));
+  }
+  assert.ok(scores.every(v=>v===null||Number.isFinite(v)&&v>=0&&v<=100));
+  count++;
+ }
+}
+const china=rounds.find(e=>e.id==='cin');
+const winner=china.telemetry.drivers.find(d=>d.position===1);
+const {total,sets}=averages(winner);
+assert.deepEqual([total.count,total.ms],[56,103868]);
+assert.deepEqual(sets.map(s=>s.count),[17,39]);
+const aus=rounds.find(e=>e.id==='avustralya');
+const dns=currentPilots.find(p=>p.id==='p1');
+assert.equal(rowsOf(aus,'Yarış').find(r=>r.name===dns.name).status,'DNS');
+const scores=formFor(dns,[aus]);
+assert.ok(scores[4]>0&&scores[0]===null);
+assert.deepEqual(averages({lapsCompleted:3,laps:[[1,100],[2,110],[3,90],[4,999]],stints:[{endLap:0},{endLap:null}]}).sets.map(s=>s.ms),[100,100]);
+console.log(count+' pilot starts checked, including retirements and clean-lap filters.');

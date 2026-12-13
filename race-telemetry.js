@@ -1,3 +1,4 @@
+import {averages} from './lap-averages.js';
 import {analysisShell} from './lap-analysis.js';
 const TABS = [
  ['sonuc','Yarış sonucu'],['siralama','Sıralama'],['turlar','Tur karşılaştırması'],['lastikler','Lastik karşılaştırması'],
@@ -107,12 +108,15 @@ function comparisonView(data,{esc,nameOf},tyres=false){
  const options=data.drivers.filter(row=>row.laps.length).map(row=>
   `<option value="${esc(row.pilotId)}">${esc(nameOf(row.name))}</option>`).join('');
  return `<section class="race-report lap-comparison" data-tyres="${tyres}"><h2>${tyres?'Lastik karşılaştırması':'Tur karşılaştırması'}</h2>
+  ${tyres?'':'<div class="pace-switch"><button data-view="summary" aria-pressed="true">Ortalamalar</button><button data-view="laps" aria-pressed="false">Tur tur</button></div>'}
   <div class="filters lap-controls">
    <label>Birinci pilot<select id="lap-driver-a">${options}</select></label>
    <label>İkinci pilot<select id="lap-driver-b">${options}</select></label>
    ${tyres?'':'<label>Grafik<select id="lap-metric"><option value="time">Tur zamanı</option><option value="position">Pist sırası</option></select></label>'}
    <label>İncelenen tur<select id="lap-number">${Array.from({length:data.totalLaps},(_,i)=>`<option value="${i+1}">Tur ${i+1}</option>`).join('')}</select></label>
   </div>
+  ${tyres?'':`<div class="pace-summary"><label><input type="checkbox" data-pace-clean> Yalnızca temiz turlar</label><div data-pace-output aria-live="polite"></div></div>`}
+  <div class="lap-deep">
   <div class="lap-legend" data-lap-legend></div>
   <div class="lap-chart-toolbar">
    <span data-lap-range></span>
@@ -132,6 +136,7 @@ function comparisonView(data,{esc,nameOf},tyres=false){
   <div class="lap-driver-metrics" data-lap-metrics></div>
   <div class="lap-sectors" data-lap-sectors aria-live="polite"></div>
   <div data-lap-grid></div>
+  </div>
  </section>`;
 }
 
@@ -266,7 +271,7 @@ function drawChart(canvas,series,range,mode,active){
  return {x,lapAt,width};
 }
 
-export function mountLapComparison(root,data,{esc,table,nameOf}){
+export function mountLapComparison(root,data,{esc,table,nameOf,rows}){
  if(!root||!data)return;
  const {drivers,totalLaps}=data;
  const one=root.querySelector('#lap-driver-a');
@@ -308,6 +313,7 @@ export function mountLapComparison(root,data,{esc,table,nameOf}){
  }
 
  function redraw(){
+  if(details.hidden)return;
   geometry=drawChart(canvas,series,range,mode(),inspected??Number(lapNumber.value));
   toolbar.querySelector('[data-lap-range]').textContent=`Tur ${range[0]}–${range[1]} / ${totalLaps}`;
   const full=range[0]===1&&range[1]===totalLaps;
@@ -375,6 +381,34 @@ export function mountLapComparison(root,data,{esc,table,nameOf}){
     '<p>Aynı hamur ve lastik yaşı için yeterli ortak ölçüm yok.</p>'}</article>`;
  }
 
+ const clean=root.querySelector('[data-pace-clean]');
+ const details=root.querySelector('.lap-deep'),overview=root.querySelector('.pace-summary');
+ if(clean&&!rows)clean.parentElement.hidden=true;
+ function summary(){
+  const reports=selected.map(d=>averages(d,clean.checked?rows?.find(x=>x.d===d)?.timed:null));
+  const diff=reports.every(x=>x.total.ms!=null)?reports[0].total.ms-reports[1].total.ms:null;
+  const lead=diff===null?'':!diff?'İki pilotun ortalaması eşit.':esc(names[diff<0?0:1])+' tur başına '+seconds(Math.abs(diff))+' daha hızlı.';
+  root.querySelector('[data-pace-output]').innerHTML=`
+   <div class="pace-cards">${reports.map(({total,sets},i)=>`<article>
+    <h3 class="lap-series lap-series-${i}">${esc(names[i])}</h3>
+    <div class="pace-head"><span>${clean.checked?'Temiz tur':'Yarış'} ortalaması · ${total.count} tur</span><b>${lapTime(total.ms)}</b></div>
+    <ol>${sets.map(({from,to,visual,ms,count},j)=>`<li>
+     <i data-compound="${visual}">${j+1}</i><div><b>${tyreName(visual)}</b><small>${from===to?from:from+'–'+to}. tur</small></div>
+     <div><b>${lapTime(ms)}</b><small>${count} tur</small></div>
+    </li>`).join('')}</ol></article>`).join('')}</div>
+   <strong>${lead}</strong><p class="note">${clean.checked?'İlk tur, geçersiz turlar, pit ve güvenlik aracı turları hariçtir.':'Pit ve güvenlik aracı turları dahil, süresi kaydedilmiş tüm tamamlanan turlar sayılır.'} Her satır bir lastik setini gösterir. Ortalama her pilotun kendi tur sürelerinden hesaplanır. Tur sayıları farklı olabilir.</p>`;
+ }
+ function changeView(brief){
+  for(const b of root.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',(b.dataset.view==='summary')===brief);
+  for(const field of [metric,lapNumber])field.parentElement.hidden=brief;
+  overview.hidden=!brief;details.hidden=brief;
+  if(!brief)update();
+ }
+ if(!tyres){
+  changeView(true);
+  clean.onchange=summary;
+  for(const b of root.querySelectorAll('[data-view]'))b.onclick=()=>changeView(b.dataset.view==='summary');
+ }
  function update(event){
   if(event?.target===lapNumber){chooseLap(Number(lapNumber.value));return;}
   if(one.value===two.value){
@@ -384,6 +418,7 @@ export function mountLapComparison(root,data,{esc,table,nameOf}){
   }
   selected=[roster.get(one.value),roster.get(two.value)];
   names=selected.map(driver=>nameOf(driver.name));
+  if(!tyres&&details.hidden){summary();return}
   const type=mode();
   const col=type==='position'?6:1;
   series=selected.map(driver=>tyres?tyreSamples(driver):new Map(driver.laps.filter(row=>row[col]!=null)

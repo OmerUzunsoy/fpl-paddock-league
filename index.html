@@ -5,27 +5,33 @@
 <title>FPL Paddock League | Lig merkezi</title>
 <meta name="description" content="FPL Paddock League pilot ve takım klasmanları, yarış sonuçları ve hakem kararları.">
 <meta name="theme-color" content="#e10600">
-<meta name="fpl-release" content="1797163101543">
+<meta name="fpl-release" content="1797192702154">
 <script type="importmap">{
   "imports": {
-    "./updates.js": "./updates.js?v=1797163101543",
-    "./main.js": "./main.js?v=1797163101543",
-    "./roster.js": "./roster.js?v=1797163101543",
-    "./logic.js": "./logic.js?v=1797163101543",
-    "./data.js": "./data.js?v=1797163101543",
-    "./finale.js": "./finale.js?v=1797163101543",
-    "./records.js": "./records.js?v=1797163101543",
-    "./season.js": "./season.js?v=1797163101543",
-    "./australia-weekend.js": "./australia-weekend.js?v=1797163101543",
-    "./australia-data.js": "./australia-data.js?v=1797163101543",
-    "./china.js": "./china.js?v=1797163101543",
-    "./china-data.js": "./china-data.js?v=1797163101543",
-    "./race-telemetry.js": "./race-telemetry.js?v=1797163101543",
-    "./lap-analysis.js": "./lap-analysis.js?v=1797163101543",
-    "./power.js": "./power.js?v=1797163101543",
-    "./rating-data.js": "./rating-data.js?v=1797163101543",
-    "./overall.js": "./overall.js?v=1797163101543",
-    "./rules-data.js": "./rules-data.js?v=1797163101543"
+    "./updates.js": "./updates.js?v=1797192702154",
+    "./main.js": "./main.js?v=1797192702154",
+    "./roster.js": "./roster.js?v=1797192702154",
+    "./logic.js": "./logic.js?v=1797192702154",
+    "./data.js": "./data.js?v=1797192702154",
+    "./finale.js": "./finale.js?v=1797192702154",
+    "./records.js": "./records.js?v=1797192702154",
+    "./season.js": "./season.js?v=1797192702154",
+    "./australia-weekend.js": "./australia-weekend.js?v=1797192702154",
+    "./australia-data.js": "./australia-data.js?v=1797192702154",
+    "./china.js": "./china.js?v=1797192702154",
+    "./china-data.js": "./china-data.js?v=1797192702154",
+    "./race-telemetry.js": "./race-telemetry.js?v=1797192702154",
+    "./lap-averages.js": "./lap-averages.js?v=1797192702154",
+    "./lap-analysis.js": "./lap-analysis.js?v=1797192702154",
+    "./power.js": "./power.js?v=1797192702154",
+    "./rating-data.js": "./rating-data.js?v=1797192702154",
+    "./overall.js": "./overall.js?v=1797192702154",
+    "./rules-data.js": "./rules-data.js?v=1797192702154",
+    "./form.js": "./form.js?v=1797192702154",
+    "./battle-data.js": "./battle-data.js?v=1797192702154",
+    "./paddock.js": "./paddock.js?v=1797192702154",
+    "./title-race.js": "./title-race.js?v=1797192702154",
+    "./poster.js": "./poster.js?v=1797192702154"
   }
 }</script>
 <script>
@@ -33,9 +39,10 @@ try {
   if (localStorage.getItem('fpl-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
 } catch {}
 </script>
-<link rel="icon" href="assets/fpl-icon.svg"><link rel="stylesheet" href="fonts.css?v=1797163101543"><link rel="stylesheet" href="style.css?v=1797163101543">
-<link rel="stylesheet" href="lap-analysis.css?v=1797163101543">
-<link rel="stylesheet" href="grid.css?v=1797163101543">
+<link rel="icon" href="assets/fpl-icon.svg"><link rel="stylesheet" href="fonts.css?v=1797192702154"><link rel="stylesheet" href="style.css?v=1797192702154">
+<link rel="stylesheet" href="lap-analysis.css?v=1797192702154">
+<link rel="stylesheet" href="extra.css?v=1797192702154">
+<link rel="stylesheet" href="grid.css?v=1797192702154">
 </head>
 <body>
 <script>
@@ -82,13 +89,16 @@ try {
  <div class="drawer-top"><b id="menu-title">FPL Paddock League</b><form method="dialog"><button class="drawer-close" aria-label="Menüyü kapat">×</button></form></div>
  <div class="drawer-links" aria-label="Site menüsü">
   <a href="#anasayfa" data-icon="home">Ana sayfa</a><a href="#takvim" data-icon="calendar">Yarış takvimi</a><a href="#sonuclar" data-icon="results">Yarış sonuçları</a>
-  <a href="#puanlar" data-icon="standings">Puan tablosu</a><a href="#pilotlar" data-icon="helmet">Pilotlar</a><a href="#takimlar" data-icon="car">Takımlar</a><a href="#cezalar" data-icon="flag">Cezalar</a><a href="#power-ranking" data-icon="standings">Power Ranking</a><a href="#rekorlar" data-icon="record">Rekorlar kitabı</a>
+  <a href="#puanlar" data-icon="standings">Puan tablosu</a><a href="#pilotlar" data-icon="helmet">Pilotlar</a><a href="#takimlar" data-icon="car">Takımlar</a><a href="#cezalar" data-icon="flag">Cezalar</a><a href="#power-ranking" data-icon="standings">Power Ranking</a>
+  <a href="#karsilastir" data-icon="helmet">Pilot karşılaştırması</a><a href="#sampiyona" data-icon="standings">Şampiyonluk yarışı</a>
+  <a href="#oduller" data-icon="flag">Yarış ödülleri</a><a href="#sampiyonlar" data-icon="record">Şampiyonlar duvarı</a>
+  <a href="#rekorlar" data-icon="record">Rekorlar kitabı</a>
   <a href="#kurallar" data-icon="book">Kural kitapçığı</a>
  </div>
 </dialog>
 <main id="icerik" tabindex="-1"></main>
 <footer><div class="shell"><a class="brand small" href="#anasayfa"><img class="league-mark" src="assets/fpl-league.png" width="144" height="48" alt="Formula Paddock League"></a><span>2. sezon</span><a href="https://github.com/OmerUzunsoy/fpl-paddock-league">Lig verileri</a><a href="https://www.planetf1.com/news/f1-results-2025-japanese-grand-prix-suzuka">Suzuka fotoğrafı · PlanetF1</a><a href="https://www.crash.net/f1/news/1078263/1/oscar-piastri-took-some-risks-pull-race-winning-f1-belgian-gp-overtake">Yarış fotoğrafı · XPB</a><a href="https://www.formula1.com/en/latest/article/what-the-teams-said-sprint-day-and-qualifying-in-china-2025.D1nS6GxMaaAFJsaCo859B">Shanghai fotoğrafı · F1</a><a href="https://static.tildacdn.com/tild6438-3138-4030-b331-633261343138/4.png">Pilotlar kupa görseli</a><a href="https://e7.pngegg.com/pngimages/290/145/png-clipart-2017-formula-one-world-championship-2016-formula-one-world-championship-icc-champions-trophy-racing-trophy-glass-vase.png">Takımlar kupa görseli</a><a href="https://github.com/TracingInsights/2025/tree/main/images/cars">2025 araç görselleri</a></div></footer>
 <button id="fpl-update" hidden type="button">Yeni sürüm hazır · Güncelle</button>
-<script type="module" src="updates.js?v=1797163101543"></script>
-<script type="module" src="main.js?v=1797163101543"></script>
+<script type="module" src="updates.js?v=1797192702154"></script>
+<script type="module" src="main.js?v=1797192702154"></script>
 </body></html>
