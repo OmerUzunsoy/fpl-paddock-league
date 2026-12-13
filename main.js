@@ -3,7 +3,9 @@ import {calculateRecords} from './records.js';
 import {newSeason,sprintStatus} from './season.js';
 import {L, standings, teamStandings, championshipPoints, team, pilot, gp, raceRows, driverCases, sanction, licence, stats, teamMembers} from './logic.js';
 import {ratingReviews} from './rating-data.js';
-import {buildRatingCards,ratingPolicy} from './overall.js';
+import {buildSeasonRatings} from './driver-ratings.js';
+import {ratingViews,ratingGuide} from './ratings-view.js';
+import {buildRatingCards} from './overall.js';
 import {rules} from './rules-data.js';
 import {renderRaceTelemetry,mountLapComparison} from './race-telemetry.js';
 import {analysisShell,mountAnalysis} from './lap-analysis.js';
@@ -33,10 +35,7 @@ const seasonDrivers=[...currentPilots,...seasonGuestDrivers.values()];
 const archiveScoredRounds = [...new Set(L.results.filter(row=>isPointsSession(row)&&row.round<=current).map(row=>row.round))].sort((a,b)=>a-b);
 const currentScoredRounds = [...new Set(currentScoringResults.map(row=>row.event.round))].sort((a,b)=>a-b);
 const archivedRatings = new Map(buildRatingCards(L.pilots,ratingReviews,current).map(card=>[card.pilotId,card]));
-const currentReviews = newSeason.races.flatMap(event=>event.ratingAssessments?.length?
- [{round:event.round,gp:event.name,assessments:event.ratingAssessments}]:[]);
-const currentRatings = new Map(buildRatingCards(seasonDrivers.filter(p=>p.id),currentReviews,Infinity,{...ratingPolicy,baseline:65})
- .map(card=>[card.pilotId,card]));
+const currentRatings=buildSeasonRatings(seasonDrivers.filter(p=>p.id),newSeason.races);
 function rankedPoints(rows) {
  rows.sort((a,b)=>b.points-a.points||nameOf(a.name).localeCompare(nameOf(b.name),'tr'));
  return rows.map(row=>({...row,rank:rows.findIndex(other=>other.points===row.points)+1}));
@@ -368,7 +367,7 @@ function seasonPilotRows(archive,throughRound=archive?current:Infinity) {
   return [{...p,team:p.team||snapshot.results.at(-1)?.team,points:scored?.points??championshipPoints(p.name,throughRound),rank:scored?.rank}];
  });
 }
-function ratingLeaderboard(rows,ratings,archive) {
+function ratingLeaderboard(rows,ratings,archive,showCards) {
  const previousRound=(archive?archiveScoredRounds:currentScoredRounds).at(-2);
  // Apply the same tie-breaks to both snapshots so arrows reflect the displayed order.
  function ordered(pilots,round) {
@@ -382,11 +381,13 @@ function ratingLeaderboard(rows,ratings,archive) {
  }
  const previous=previousRound==null?[]:ordered(seasonPilotRows(archive,previousRound),previousRound);
  const priorRanks=new Map(previous.map(({p},index)=>[p.id,index+1]));
- const entries=ordered(rows).map(({p,score},index)=>{
+ const ranked=ordered(rows);
+ if(showCards)return cardsUI.collection(ranked,currentScoredRounds.at(-1));
+ const entries=ranked.map(({p,score},index)=>{
   const rank=index+1;
   const change=(priorRanks.get(p.id)??rank)-rank;
   const t=archive?team(p.team):currentTeam(p.team);
-  const url=href('pilot',p.id)+(archive?'/genel/1':'/genel/2');
+  const url=href('pilot',p.id)+(archive?'/genel/1':'/reyting/2');
   const identity=withRaceNumber('<span>'+esc(nameOf(p.name))+'</span>',p.raceNumber);
   const teamName=esc(p.team||'Takımsız');
   return '<tr style="--team:'+t.color+'"><td>'+rankCell(rank,change)+'</td>'+
@@ -399,7 +400,8 @@ function ratingLeaderboard(rows,ratings,archive) {
 }
 function pilotRoster(seasonKey,sortKey) {
  const archive=seasonKey==='1';
- const byRating=sortKey==='reyting';
+ const showCards=!archive&&sortKey==='kartlar';
+ const byRating=sortKey==='reyting'||showCards;
  const season=archive?'1':'2';
  const rows=seasonPilotRows(archive);
  const ratings=archive?archivedRatings:currentRatings;
@@ -410,7 +412,7 @@ function pilotRoster(seasonKey,sortKey) {
   (!byRating?' aria-current="page"':'')+'>Takıma göre</a><a href="#pilotlar/'+season+'/reyting"'+
   (byRating?' aria-current="page"':'')+'>Reytinge göre</a></nav></div>';
  const teams=archive?L.teams:[...currentTeams,...academyTeams];
- const cards=byRating?ratingLeaderboard(rows,ratings,archive):[...teams,{name:null,color:'#8c93a4'}].map(t=>{
+ const cards=byRating?ratingLeaderboard(rows,ratings,archive,showCards):[...teams,{name:null,color:'#8c93a4'}].map(t=>{
   const members=rows.filter(p=>(p.team||null)===t.name).sort((a,b)=>(a.seat??99)-(b.seat??99)||nameOf(a.name).localeCompare(nameOf(b.name),'tr'));
   if(!members.length)return '';
   return '<section class="pilot-group" style="--team:'+t.color+'"><div class="pilot-group-heading">'+teamLogo(t)+
@@ -419,7 +421,9 @@ function pilotRoster(seasonKey,sortKey) {
  }).join('');
  return heading('Pilotlar',archive?'1. sezon kadrosu ve reytingleri':'Takım kadroları ve sürücü reytingleri',archive?'1. SEZON':'2. SEZON')+
   sortToolbar+
-  '<p class="note roster-note">'+(byRating?'Eşit reytinglerde önce sezon puanı, sonra pilot adı belirleyici. Oklar sıra değişimini, reytingin yanındaki sayı son etaptaki reyting değişimini gösterir.':archive?'Eski sitede yayımlanan yarış değerlendirmeleri.':'Her pilot sezona 65 reytingle başlar.')+'</p>'+cards;
+  (archive?'':'<div class="ovr-tools">'+(byRating?'<a href="#pilotlar/2/reyting" '+(!showCards?'aria-current="page"':'')+'>Liste</a>':'')+'<a href="#pilotlar/2/kartlar" '+(showCards?'aria-current="page"':'')+'>Pilot kartları</a></div>')+
+  (archive?'':ratingGuide)+
+  '<p class="note roster-note">'+(showCards?'Kartlar genel reytinge göre sıralanır. Etap notlarını görmek için bir pilot seç.':byRating?'Eşit reytinglerde önce sezon puanı, sonra pilot adı belirleyici. Oklar sıra değişimini, reytingin yanındaki sayı son etaptaki reyting değişimini gösterir.':archive?'Eski sitede yayımlanan yarış değerlendirmeleri.':'Her pilot sezona 65 reytingle başlar.')+'</p>'+cards;
 }
 function transferList(){
  const transfers=currentPilots.filter(p=>p.previousTeam && p.previousTeam!==p.team);
@@ -782,7 +786,7 @@ function driverDetail(id,seasonKey) {
     ${p.portrait?'<img class="profile-driver'+(p.leaguePortrait?' league-driver':'')+'" src="'+esc(p.portrait)+'" data-alternate="'+esc(portraitUrl(p)||'')+'" alt="'+esc(portraitAlt(p))+'">':t.car?'<img class="profile-car" src="'+esc(t.car)+'" alt="'+esc(t.name)+' aracı">':''}
    </div>
  </section>
- <div class="profile-jumps" aria-label="Profil bölümleri">${[['istatistik','İstatistikler'],['sonuclar','Yarış geçmişi'],['kararlar','Hakem kararları'],['bilgiler','Pilot bilgileri']].map(([key,label])=>'<a href="'+profileUrl+'/'+key+'/'+activeKey+'">'+label+'</a>').join('')}</div>
+ <div class="profile-jumps" aria-label="Profil bölümleri">${[['istatistik','İstatistikler'],...(currentPilot&&activeKey!=='1'?[['reyting','Pilot kartı']]:[]),['sonuclar','Yarış geçmişi'],['kararlar','Hakem kararları'],['bilgiler','Pilot bilgileri']].map(([key,label])=>'<a href="'+profileUrl+'/'+key+'/'+activeKey+'">'+label+'</a>').join('')}</div>
  <section id="profil-istatistik" class="profile-section"><div class="profile-season-heading"><h2>İstatistikler</h2>${picker}</div>${statsMarkup}${studio.profile(p,seasons,activeKey)}</section>
  <section id="profil-sonuclar" class="profile-section"><h2>Yarış geçmişi</h2>${history.length?table([all?'Grand Prix ve sezon':'Grand Prix','Oturum','Sonuç','Puan'],history):'<p class="note">Seçili sezonda kayıtlı yarış sonucu yok.</p>'}</section>
  <section id="profil-kararlar" class="profile-section"><div class="profile-section-heading"><h2>Hakem kararları</h2>${!all&&selected.key==='1'&&selected.entered?'<p>1. sezon sonundaki disiplin puanı · '+licence(p.name).points+'</p>':''}</div>
@@ -935,7 +939,8 @@ function animatePilotCards() {
  main.querySelectorAll('.roster-card').forEach(card=>pilotCardObserver.observe(card));
 }
 const insightsUI={champion:L.championship.driver,drivers:seasonDrivers,byName:pilotByName,esc,nameOf,portrait,teamLogo,heading,raceFlag,ratings:currentRatings,standings:seasonStandings,currentTeam,team};
-const studio=paddock(insightsUI);
+const cardsUI=ratingViews(insightsUI);
+const studio=paddock({...insightsUI,cardsUI});
 const titleStudio=titleRace(insightsUI);
 function raceTools(event,tab){
  const sprint=['sprint','Sprint'].includes(tab);

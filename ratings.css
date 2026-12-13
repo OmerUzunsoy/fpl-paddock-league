@@ -1,0 +1,75 @@
+/* Driver ratings */
+.ovr-tools,.ovr-title,.ovr-rank{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ovr-tools{justify-content:flex-end;gap:0;margin:18px 0}
+.ovr-tools a,.ovr-title a{font:700 .97rem var(--display);padding:10px 16px;border:1px solid var(--line);border-radius:4px}
+.ovr-tools [aria-current],.ovr-tools a:hover,.ovr-title a:hover{color:var(--paper);background:var(--ink)}
+.ovr-method li{margin:.65rem 0;max-width:92ch}
+.ovr-set{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding:22px 0}
+.ovr-set>a,.ovr-showcase{border-radius:6px 20px 6px 6px;background:repeating-linear-gradient(125deg,transparent 0 33px,#ffffff06 33px 36px),radial-gradient(ellipse at 50% 25%,#373948,#12131b 82%);padding:16px;color:white;min-width:0}
+.ovr-set>a{border:1px solid #ffffff21;transition:border-color .2s}
+.ovr-set>a:hover{border-color:#f43b2c}
+.ovr-rank{font:700 .92rem var(--display);margin-bottom:14px;color:#f0eef5}
+.ovr-rank span{font:600 .88rem var(--body);color:#dedfeb}
+.ovr-card{--base:#99a5b2;--shine:#f4f9ff;--shade:#657583;--plate:polygon(0 10%,11% 3%,38% 3%,50% 0,62% 3%,89% 3%,100% 10%,100% 87%,90% 93%,50% 100%,10% 93%,0 87%);width:100%;max-width:350px;margin:auto;container-type:inline-size;clip-path:var(--plate);padding:3px;background:linear-gradient(125deg,var(--shade),var(--shine) 20%,var(--base) 47%,var(--shade) 72%,var(--shine));color:#15141c;isolation:isolate}
+.ovr-card.gold{--base:#e2b859;--shine:#fff6c0;--shade:#986120}
+.ovr-card.bronze{--base:#cd9063;--shine:#ffe1bd;--shade:#915434}
+.ovr-inlay{clip-path:var(--plate);position:relative;overflow:hidden;background:linear-gradient(104deg,var(--base),var(--shine) 37%,var(--base) 88%,var(--shade));font-family:var(--display)}
+.ovr-photo{height:74cqw;position:relative;isolation:isolate;display:flex;align-items:center;overflow:hidden;background:repeating-linear-gradient(125deg,#fff0 0 16px,#ffffff22 16px 18px),linear-gradient(115deg,transparent 41%,color-mix(in srgb,var(--team) 58%,#181925) 41%,#171825 90%)}
+.ovr-photo>div{position:relative;z-index:2;display:flex;align-items:center;flex-direction:column;margin-left:7cqw;gap:1cqw}
+.ovr-photo>div>b{font-size:17cqw;font-weight:900;line-height:.95;letter-spacing:-.08em}
+.ovr-photo>div>small{font-size:4.6cqw;font-weight:800;letter-spacing:.08em}
+.ovr-photo .team-emblem{--emblem-width:14cqw;--emblem-height:10cqw;margin-top:2cqw}
+.ovr-photo>em{position:absolute;top:8cqw;right:5cqw;color:#fff;font:italic 850 5.5cqw var(--display);text-shadow:0 1px 4px #171724}
+.ovr-photo .ovr-face{position:absolute;right:1%;bottom:0;width:74%;height:92%;object-fit:contain;object-position:bottom center;background:transparent;border:0;border-radius:0;z-index:1}
+.ovr-photo .monogram{display:grid;place-items:center;color:white;font:bold italic 19cqw var(--display)}
+.ovr-name{display:grid;place-items:center;background:#151620;border-top:1.6cqw solid var(--team);color:white;padding:3cqw 0;gap:.4cqw;text-align:center}
+.ovr-name strong{font:800 7cqw/1.1 var(--display);letter-spacing:-.04em}
+.ovr-name small{font:600 4.6cqw var(--body);color:#e2e4ec}
+.ovr-attributes{display:grid;grid-template-columns:repeat(3,1fr);padding:4.6cqw 1cqw 3.2cqw;row-gap:3cqw}
+.ovr-attributes span{display:grid;justify-items:center;font:700 4.1cqw/1.15 var(--body);gap:1cqw}
+.ovr-attributes span:not(:nth-child(3n)){border-right:1px solid #17172235}
+.ovr-attributes b{font:900 8cqw/1 var(--display);font-variant-numeric:tabular-nums}
+.ovr-series{width:58%;margin:auto;border-top:1px solid #15162255;display:flex;align-items:center;justify-content:center;gap:2cqw;font-size:3.65cqw;font-weight:800;letter-spacing:.08em;padding:2.5cqw 0 8cqw}
+.ovr-series i{width:2.8cqw;height:2.8cqw;background:#171826;transform:skew(-20deg)}
+.ovr-panel{border-top:3px solid var(--ink);margin-top:32px;padding-top:21px;scroll-margin:24px}
+.ovr-title{margin-bottom:19px}
+.ovr-title h2{margin:0}
+.ovr-profile{display:grid;grid-template-columns:minmax(0, .88fr) minmax(0,1.35fr);gap:clamp(20px,3vw,42px)}
+.ovr-showcase{background:repeating-linear-gradient(125deg,transparent 0 33px,#ffffff07 33px 36px),radial-gradient(ellipse at 80% 6%,color-mix(in srgb,var(--team) 50%,#171821),#12131b 77%);display:grid;align-items:center;padding:26px}
+.ovr-details h3,.ovr-events h3{font-size:clamp(1.15rem,2.1vw,1.6rem);margin:0 0 13px}
+.ovr-details .skill-bars{margin-bottom:22px}
+.ovr-details .skill-bars>div{grid-template-columns:minmax(164px,34%) 1fr 32px}
+.ovr-details .skill-bars small{color:var(--muted);margin-left:3px}
+.ovr-details .insight-dark{overflow-x:auto}
+.ovr-details .season-plot{height:185px}
+.overall-diff{display:inline-block;font:800 .88rem/1.5 var(--display);border-radius:4px;padding:0 6px;vertical-align:middle;text-align:center;background:#e5e6ec;color:#454953}
+.overall-diff.positive{background:#c7f8dc;color:#035532}
+.overall-diff.negative{background:#ffe1dd;color:#ad1515}
+.ovr-events{margin-top:30px}
+.ovr-events details{border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.ovr-events summary{font:750 1.08rem var(--display);cursor:pointer;padding:17px 0}
+.ovr-events summary span{float:right;font-size:1rem}
+.ovr-evidence{display:grid;grid-template-columns:minmax(0,1fr) 100px 165px;gap:16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ovr-evidence small{color:var(--muted);display:block;font-size:.95rem}
+.ovr-evidence>*:last-child{text-align:right}
+.ovr-evidence .overall-diff{width:37px;margin-left:8px}
+.ovr-head{background:var(--surface,#f2f3f7);color:var(--muted);font-weight:700;font-size:.92rem}
+@media(max-width:1110px){.ovr-set{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(max-width:820px){
+ .ovr-set{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ovr-profile{grid-template-columns:1fr}
+ .ovr-showcase{padding:16px}
+ .ovr-showcase .ovr-card{max-width:295px}
+ .ovr-evidence{grid-template-columns:minmax(0,1fr) 75px 130px;padding-inline:5px}
+}
+@media(max-width:560px){
+ .ovr-set{grid-template-columns:1fr;max-width:390px;margin:auto}
+ .ovr-set .ovr-card{max-width:286px}
+ .ovr-details .skill-bars>div{grid-template-columns:minmax(140px,47%) 1fr 28px;gap:5px;font-size:.94rem}
+ .ovr-evidence{grid-template-columns:minmax(0,1fr) 60px 102px;gap:6px;padding-inline:0;font-size:.9rem}
+ .ovr-evidence small,.ovr-head{font-size:.79rem}
+ .ovr-evidence .overall-diff{width:28px;margin-left:0;font-size:.76rem;padding:0 3px}
+ .ovr-events summary,.ovr-events summary span{font-size:.95rem}
+ .ovr-details .plot-tick:first-of-type{font-size:.72rem}
+ .ovr-title h2{margin:0}
+}

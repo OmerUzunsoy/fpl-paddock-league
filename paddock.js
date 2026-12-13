@@ -1,14 +1,11 @@
-import {forms,formFor,awards,rounds,at,earned,finished,qualified,skills,mean} from './form.js';
+import {ratingRows} from './driver-ratings.js';
+import {ratingGuide} from './ratings-view.js';
+import {forms,awards,rounds,at,earned,finished,qualified,skills,mean} from './form.js';
 import {currentTeam} from './roster.js';
 import {traceColors} from './lap-analysis.js';
 const fmt=(v,digits=0)=>Number.isFinite(v)?v.toLocaleString('tr-TR',{maximumFractionDigits:digits,minimumFractionDigits:digits}):'—';
 const clock=ms=>ms==null?'—':Math.floor(Math.round(ms)/60000)+':'+((Math.round(ms)%60000)/1000).toFixed(3).padStart(6,'0');
 const axes=['Hız','Yarış zekâsı','İstikrar','Lastik','Sıralama','Temiz sürüş'];
-const skillHelp=`<details class="insight-help"><summary>Altı özellik nasıl hesaplanıyor?</summary>
-<p>Her ölçüt 100 üzerinden hesaplanır. Sezon değeri, o pilot için ölçülebilen etapların ortalamasıdır. Çizgi, yeterli veri olmadığını gösterir. Genel reyting mevcut Power Ranking yöntemiyle güncellenir.</p>
-<p><b>Hız</b> en az üç karşılaştırılabilir turdaki tempo yüzdeliğinin yarısına 50 eklenerek bulunur. <b>Yarış zekâsı</b> için bitirenlere 75 taban üzerinden net sıra başına 3, ilk turdaki sıra başına 1,5 puan eklenir veya düşülür. Her oyun cezası saniyesi 0,5 puan götürür. Bu, yarış yönetimi için yaklaşık bir ölçüdür.</p>
-<p><b>İstikrar</b> için ardışık geçerli turların ortanca mutlak farkında her 25 ms için 100’den 1 puan düşülür. En az beş çift gerekir. <b>Lastik</b> için aynı yarışta aynı hamur ve beş turluk yaş grubundaki diğer pilotların ortanca aşınması referanstır. Referans 80 puandır. Her %10 daha az aşınma 6 puan ekler. En az iki rakip ve altı örnek gerekir. Pit ve güvenlik aracı turları dışarıda tutulur.</p>
-<p><b>Sıralama</b> geçerli derecesi olan pilotlara sıralama sonucuna göre 100 ile 50 arasında puan verir. <b>Temiz sürüş</b> 100’den başlar. Oyun cezası saniyesi başına 1,6 ve pist sınırı uyarısı başına 2 puan düşülür. Kesinti tam yarış mesafesine oranlanır. En az beş tur gerekir. Temas kayıtlarından kusur çıkarılmaz.</p></details>`;
 function radar(series,colors){
  const point=(i,r)=>[180+Math.sin(i*Math.PI/3)*r,146-Math.cos(i*Math.PI/3)*r];
  const loop=r=>axes.map((_,i)=>point(i,r).join(',')).join(' ');
@@ -83,7 +80,11 @@ export function paddock(ui){
     ${portrait(p,'duel-photo')}<div><small>${teamLogo(t)} ${esc(t.name)}</small><a href="#pilot/${p.id}">${display(p)}</a><strong>#${p.raceNumber} · ${ratings.get(p.id)?.current??'—'} OVR</strong></div></div>`;
   });
   const data=pair.map(p=>events.flatMap(e=>forms.get(e.id).filter(r=>r.d.pilotId===p.id)));
-  const profiles=pair.map(p=>formFor(p,events));
+  const profiles=pair.map(p=>{
+   const card=ratings.get(p.id);
+   if(!event)return card.attributes;
+   return card.history.find(h=>h.id===event.id)?.marks.map(m=>m.value)??skills.map(()=>null);
+  });
   const row=(label,values,render=fmt,low=false)=>{
    const [a,b]=values;
    const lead=values.every(Number.isFinite)&&a!==b?Number(low?a>b:a<b):-1;
@@ -105,7 +106,7 @@ export function paddock(ui){
    return row(kind+' düellosu',wins);
   }).join('');
   const shared=events.map(e=>{
-   const [a,b]=pair.map(p=>forms.get(e.id).find(r=>r.d.pilotId===p.id));
+   const [a,b]=pair.map(p=>ratingRows.get(e.id).find(r=>r.d.pilotId===p.id));
    const common=a&&b?[...a.timed.keys()].filter(n=>b.timed.has(n)):[];
    return row(raceFlag(e)+e.name+' · '+common.length+' ortak tur',[a,b].map(r=>mean(common.map(n=>r.timed.get(n)))),clock,true);
   }).join('');
@@ -123,7 +124,7 @@ export function paddock(ui){
    ${row('En yüksek hız',data.map(rr=>rr.length?Math.max(...rr.map(r=>r.d.topSpeedKph)):null),v=>v+' km/sa')}
    <h3>Ortak turlarda ortalama süre</h3>${shared}
    <p class="note">Düellolar sadece iki pilotun da finiş gördüğü yarışları ve süre kaydettiği sıralamaları sayar. Net sıra, bitirilen yarışlarda starttan finişe değişimdir. Tempo, ortak geçerli turlardan hesaplanır. İlk tur, pit ve güvenlik aracı turları hariçtir.</p></section>
-   <section><h2>Pilot özellikleri</h2><div class="insight-dark">${legend(pair.map(display),colors)}${radar(profiles,colors)}</div>${metrics}</section></div>${skillHelp}`;
+   <section><h2>${event?'Etap notları':'Kart özellikleri'}</h2><div class="insight-dark">${legend(pair.map(display),colors)}${radar(profiles,colors)}</div>${metrics}<p class="note">${event?'Bu etapta ölçülen performans. Çizgi, yeterli ölçüm olmadığını gösterir.':'Sezonun başından itibaren ölçülen altı özellik genel reytingi belirler.'}</p></section></div>${ratingGuide}`;
  }
 
  function profile(p,seasons,key){
@@ -137,15 +138,12 @@ export function paddock(ui){
   const honours=rounds.flatMap(e=>awardMap.get(e.id).filter(a=>a.winners.some(w=>w.id===p.id)).map(a=>'<a href="#oduller/'+e.id+'">'+raceFlag(e)+esc(e.name)+' · '+a.label+'</a>'));
   const career=badges.some(([n])=>n)||honours.length?'<h3 class="insight-sub">Kariyer başarıları</h3><div class="honours">'+badges.filter(([n])=>n).map(([n,label])=>'<span><b>'+n+'</b> '+label+'</span>').join('')+honours.join('')+'</div>':'';
   if(!card||!selected.entered)return career;
-  const scores=formFor(p);
-  const hasForm=selected===second&&scores.some(Number.isFinite);
   const points=[card.baseline,...card.history.map(h=>h.current)];
   const graph=card.history.length?trend(['Başlangıç',...card.history.map(h=>'E'+h.round)],[{name:display(p),values:points}],Math.min(...points)-1):'<p>İlk değerlendirme bekleniyor.</p>';
+  if(selected===second)return ui.cardsUI.profile(p,graph,duelLink)+career;
   return career+`<div class="insight-columns profile-form"><section><h3>${selected.label} · Reyting gelişimi</h3>
    <div class="insight-dark">${graph}</div>
-   <div class="history-pills">${card.history.map(h=>'<span>'+esc(h.gp)+' <b>'+h.current+'</b></span>').join('')}</div>
-   ${selected===second?'<a class="pit-link" href="'+duelLink(p)+'">Pilotu karşılaştır ↗</a>':''}</section>
-   ${hasForm?'<section><h3>Yarış profili · 100 üzerinden</h3><div class="skill-bars">'+skills.map((label,i)=>'<div><span>'+label+'</span><meter min="0" max="100" value="'+(scores[i]||0)+'" aria-label="'+label+'"></meter><b>'+fmt(scores[i])+'</b></div>').join('')+'</div>'+skillHelp+'</section>':''}</div>`;
+   <div class="history-pills">${card.history.map(h=>'<span>'+esc(h.gp)+' <b>'+h.current+'</b></span>').join('')}</div></section></div>`;
  }
  function bind(root){
   const a=root.querySelector('#duel-a'),b=root.querySelector('#duel-b'),stage=root.querySelector('#duel-event');

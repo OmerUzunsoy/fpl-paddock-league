@@ -98,6 +98,7 @@ function performanceView(data,ui){
    <div><h3>${esc(nameOf(day.name))} · P${day.grid} → P${day.position}</h3>
     <p>FPL’nin günün sürücüsü seçimi. ${gained>0?gained+' sıra kazandı. ':''}En iyi turu ${lapTime(day.bestLapMs)}.</p>
     <p>FPL puanı yarış temposu, bitiş sırası, grid değişimi ve geçerli tur oranından hesaplanır. Tempo hesabında pit, güvenlik aracı ve oyunun yapay zekâ kontrolünde bildirdiği turlar dışarıda bırakılır.</p>
+    <p>Genel reyting altı özellikten hesaplanır. <a class="text-link" href="#pilotlar/2/kartlar">Pilot kartlarını incele ↗</a></p>
    </div>
   </div>
   ${table(['Sıra','Pilot','Performans','Kıyaslanan tur','Grid → Bitiş','Sezon reytingi'],rows,'race-power-table')}

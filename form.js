@@ -21,10 +21,10 @@ function qualiScore(e,p){
  const q=rowsOf(e,'Sıralama'),r=at(e,p,'Sıralama');
  return qualified(r)?clamp(100-50*(r.position-1)/Math.max(1,q.length-1)):null;
 }
-function raceForm(e){
+export function raceForm(e,excluded={}){
  const data=battles[e.id]||{};
  const field=e.telemetry.drivers.map(d=>{
-  const raw=data[d.pilotId],skip=new Set(raw?.excluded);
+  const raw=data[d.pilotId],skip=new Set([...(raw?.excluded||[]),...(excluded[d.pilotId]||[])]);
   const cleanLap=n=>n>1&&!skip.has(n);
   const laps=d.laps.filter(([lap,ms,ok])=>ok&&ms>0&&cleanLap(lap));
   const timed=new Map(laps.map(([lap,ms])=>[lap,ms]));
