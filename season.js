@@ -40,7 +40,7 @@ export const newSeason = {
  label:'2. sezon',
  races:rounds.map(([id,name,circuit,code,photo,qualifyingDay,raceDay,sprint],i)=>({
   id, name, circuit, round:i+1, ...asset(code,photo),
-  ...(id==='japonya'?{photo:'assets/suzuka-grid.jpg'}:{}),
+  ...(id==='japonya'?{photo:'assets/suzuka-grid.jpg',traces:['japonya-q3.json','japonya-q2.json','japonya-q1.json']}:{}),
   ...(id==='cin'?{photo:'assets/shanghai-sprint.webp'}:{}),
   startsAt:time(raceDay,'20:00'), completed:i<2, hasSprint:Boolean(sprint),
   sessions:[

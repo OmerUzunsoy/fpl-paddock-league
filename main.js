@@ -1,3 +1,4 @@
+import {suzukaReport} from './suzuka.js';
 import {seasonRoster,currentPilots,currentTeams,currentTeam,currentTeamMembers,academyTeams,academyPilots} from './roster.js';
 import {calculateRecords} from './records.js';
 import {newSeason,sprintStatus} from './season.js';
@@ -15,7 +16,7 @@ import {paddock,outline} from './paddock.js';
 import {titleRace} from './title-race.js';
 import {protectImages} from './media.js';
 import {poster} from './poster.js';
-import {chinaReport,sessionTable} from './china.js';
+import {chinaReport} from './china.js';
 
 protectImages();
 const main = document.querySelector('main');
@@ -539,6 +540,12 @@ function newEventDetail(event,tab,fromResults=false){
     rating:id=>currentRatings.get(id)?.history.find(review=>review.round===event.round),
    });
  }
+ if(event.id==='japonya'){
+  const url=href(fromResults?'sonuclar':'yaris',event.id);
+  return (fromResults?resultsFilter(false,event.id):'<a class="back" href="#takvim/2">Yarış takvimi</a>')+
+   heading('Japonya Grand Prix','Suzuka · 15–16 Aralık 2026','2. SEZON · ETAP 03',event)+
+   suzukaReport(event,tab,url,{table,rankCell,resultDriver,resultTeam,esc,nameOf,phase:location.hash.split('/')[3],date:raceDateLabel(event)+' · '+raceTimeLabel(event)});
+ }
  const sprint=sprintStatus(event);
  const sessions=event.sessions??[];
  const qualifiers=sprint && !sessions.some(s=>s.name==='Sprint sıralaması')
@@ -549,14 +556,6 @@ function newEventDetail(event,tab,fromResults=false){
   (fromResults?resultsFilter(false,event.id):'')+
   (event.traces?'<nav class="race-data-tabs" aria-label="Etap verileri"><a href="'+url+'"'+(tab==='analiz'?'':' aria-current="page"')+'>Program ve sonuçlar</a><a href="'+url+'/analiz"'+(tab==='analiz'?' aria-current="page"':'')+'>Hızlı tur analizi</a></nav>':'');
  if(tab==='analiz'&&event.traces)return head+analysisShell();
- const quali=event.results.filter(r=>r.session==='Sıralama');
- if(quali.length&&!event.completed){
-  const gap=((quali[1].times[2]-quali[0].times[2])/1000).toFixed(3).replace('.',',');
-  const info='15 Aralık 2026 · '+esc(nameOf(quali[0].name))+' pole pozisyonunda. İlk iki pilot arasındaki fark '+gap+' sn. Bu tablo sıralama sonucunu gösterir. Start dizilişi cezalarla değişebilir.';
-  return head+sessionTable(quali,'Sıralama','Q',false,info,null,{table,rankCell,resultDriver,resultTeam})+
-   '<p class="note">Süresiz = oturumda geçerli derece yok. Çizgi = o aşamaya katılmadı.</p>'+
-   '<section class="profile-section"><h2>Yarış</h2><p>'+raceDateLabel(event)+' · '+raceTimeLabel(event)+'</p></section>';
- }
  return head+
   '<section class="profile-section"><h2>Oturum programı</h2>'+table(['Oturum','Türkiye saati'],program.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.label||raceDateLabel(s)+' · '+raceTimeLabel(s))+'</td></tr>'))+
   '<p class="note">'+(sprint===true?'Sprint programı':sprint===false?'Sprint yapılmıyor':'Sprint durumu pist ve sezon seçimiyle belli olacak')+'</p></section>'+
