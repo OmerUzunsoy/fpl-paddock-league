@@ -1,4 +1,5 @@
 import australia from './australia-weekend.js';
+import {japanQualifying} from './japan.js';
 import {china} from './china.js';
 
 const asset = (code, photo) => ({
@@ -44,11 +45,11 @@ export const newSeason = {
   startsAt:time(raceDay,'20:00'), completed:i<2, hasSprint:Boolean(sprint),
   sessions:[
    ...(id==='cin'?[{name:'Sprint sıralaması',label:'11 Aralık · Tamamlandı'},{name:'Sprint',label:'11 Aralık · Tamamlandı'}]:[]),
-   {name:'Sıralama',startsAt:time(qualifyingDay,'21:00')},
+   {name:'Sıralama',startsAt:time(qualifyingDay,'21:00'),...(id==='japonya'?{label:'15 Aralık · Tamamlandı'}:{})},
    ...(sprint&&id!=='cin'?[{name:'Sprint sıralaması',startsAt:time(raceDay,'19:00')}]:[]),
    {name:'Yarış',startsAt:time(raceDay,'20:00')}
   ],
-  results:[],
+  results:id==='japonya'?japanQualifying:[],
   ...(id==='cin'?china:{}),
   ...(id==='avustralya'?{
    telemetry:australia,

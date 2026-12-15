@@ -1,4 +1,4 @@
-import {currentPilots} from './roster.js';
+import {seasonRoster} from './roster.js';
 import telemetry from './china-data.js';
 import {raceBody} from './race-telemetry.js';
 import {fuelView} from './fuel.js';
@@ -9,7 +9,7 @@ import {analysisShell} from './lap-analysis.js';
 function entrant(id){
  if(id==='p8')return {name:'Miras Old',team:'Williams',pilotId:id};
  if(id==='36')return {name:'Araç #36',team:'Kick Sauber'};
- const {name,team}=currentPilots.find(p=>p.id===id);
+ const {name,team}=seasonRoster.find(p=>p.id===id);
  return {name,team,pilotId:id};
 }
 // Final classification packets per phase. SQ3 has no final packet, so use
@@ -55,9 +55,13 @@ export function chinaReport(event,tab,url,ui){
  const rows=event.results.filter(r=>r.session===label);
 
  const race=key==='sprint',prefix=key==='siralama'?'Q':'SQ';
- const best=[0,1,2].map(i=>Math.min(...rows.map(r=>r.times?.[i]||Infinity)));
+
  const info=race?'11 Aralık · Güncellenen sprint klasmanında Ege Tuna 6. (3 puan), Yusuf Aksu 7. (2 puan).':prefix==='Q'?'11 Aralık · Q3’te ilk iki pilot arasındaki fark 0,027 sn.':'11 Aralık · SQ1 ve SQ2 oyun klasmanından, SQ3 son zamanlama kaydından alındı. SQ2’de bazı turlar son klasmanda yer almıyor.';
- return nav+`<section class="race-report"><div class="analysis-heading"><h2>${label}</h2>${race?'':`<a class="text-link" href="${url}/analiz/${prefix}3">Hızlı turları karşılaştır</a>`}</div><p class="note">${info}</p>`+
+ return nav+sessionTable(rows,label,prefix,race,info,url,ui);
+}
+export function sessionTable(rows,label,prefix,race,info,url,{table,rankCell,resultDriver,resultTeam}){
+ const best=[0,1,2].map(i=>Math.min(...rows.map(r=>r.times?.[i]||Infinity)));
+ return `<section class="race-report"><div class="analysis-heading"><h2>${label}</h2>${race||!url?'':`<a class="text-link" href="${url}/analiz/${prefix}3">Hızlı turları karşılaştır</a>`}</div><p class="note">${info}</p>`+
  table(['Sıra','Pilot','Takım',...race?['Puan']:[prefix+'1',prefix+'2',prefix+'3','Final farkı']],rows.map(r=>
   `<tr><td>${rankCell(r.position)}</td><td>${resultDriver(r.name,false,r.team)}</td><td>${resultTeam(r.team,false)}</td>`+
   (race?`<td class="points">${r.points}</td>`:best.map((v,i)=>`<td class="${r.times[i]===v?'q-best':''}">${r.times[i]===null?'Süresiz':time(r.times[i])}</td>`).join('')+

@@ -72,7 +72,7 @@ export const academyPilots=[{
  team:'Rodin Motorsport',academy:'McLaren',rosterStatus:'academy'
 }];
 export const currentTeam = name => currentTeams.find(t=>t.name===name) || academyTeams.find(t=>t.name===name) || team(name);
-export const currentPilots = drivers.flatMap(([teamName,entries])=>entries.map(([id,displayName,raceNumber],i)=>{
+export const seasonRoster = drivers.flatMap(([teamName,entries])=>entries.map(([id,displayName,raceNumber],i)=>{
  const archive=L.pilots.find(p=>p.id===id);
  return {
   ...archive,
@@ -85,5 +85,7 @@ export const currentPilots = drivers.flatMap(([teamName,entries])=>entries.map((
   ...(id==='efe-candan'?{gameName:'dacci06',archiveName:'dacci06'}:{})
  };
 }));
+// Kick Sauber's original entry remains in the first two rounds.
+export const currentPilots=seasonRoster.filter(p=>p.id!=='umut-kaan-cin');
 export const currentTeamMembers = name => currentPilots.filter(p=>p.team===name);
 
