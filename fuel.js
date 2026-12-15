@@ -19,6 +19,7 @@ export function fuelSample(event,d,lap){
  else if(beyond)label=retired?'Yarış dışı':'Yarış bitti';
  else if(!end)label='Veri yok';
  else if(lap==null&&retired)label='Son ölçüm · '+index+'. tur';
+ else if(lap==null&&d.status==='DSQ')label='DSQ · Son ölçüm · '+index+'. tur';
  else if(lap==null)label='Finiş · '+d.lapsCompleted+' tur';
  else label=lap+'. tur sonu';
  return {start,end,used,label};

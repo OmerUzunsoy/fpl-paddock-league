@@ -688,7 +688,7 @@ function penalties(id,seasonKey){
   '<div class="season-toolbar">'+seasonPicker(archive,'#cezalar/sezon/2','#cezalar/sezon/1')+'</div>';
  if(!all.length){
   const gameRows=newSeason.races.filter(e=>e.telemetry).reverse().flatMap(e=>e.telemetry.drivers.filter(d=>d.gamePenaltySeconds).map(d=>
-   `<tr><td><a class="result-track" href="${href('sonuclar',e.id)}">${raceFlag(e)}${esc(e.name)}</a></td><td>${resultDriver(d.name,false,d.team)}</td><td>${resultTeam(d.team,false)}</td><td>${d.gamePenaltySeconds} sn</td><td>${d.status==='DNF'?'DNF':'P'+d.position}</td></tr>`));
+   `<tr><td><a class="result-track" href="${href('sonuclar',e.id)}">${raceFlag(e)}${esc(e.name)}</a></td><td>${resultDriver(d.name,false,d.team)}</td><td>${resultTeam(d.team,false)}</td><td>${d.gamePenaltySeconds} sn</td><td>${d.status==='FIN'?'P'+d.position:esc(d.status)}</td></tr>`));
   return top+'<p class="note">Bu sezon için henüz hakem kararı yayımlanmadı.</p>'+
    (gameRows.length?'<section class="race-report"><h2>Oyun cezaları</h2><p class="note">Telemetride görünen süre cezaları sonuçlara dahildir. Bu kayıtlardan disiplin puanı kesilmez.</p>'+table(['Etap','Pilot','Takım','Süre','Sonuç'],gameRows)+'</section>':'');
  }

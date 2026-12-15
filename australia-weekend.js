@@ -30,4 +30,10 @@ const nonStarters=[{
  name:'Ömer Uzunsoy',pilotId:'p1',team:'Red Bull',status:'DNS',position:null,grid:null,points:0,session:'Yarış',
 }];
 
-export default {...capture,qualifying,nonStarters,driverOfTheDay:'Mehmet A. Kılıç'};
+// FPL's final classification supersedes the last recorded running order.
+const drivers=capture.drivers.filter(d=>d.pilotId!=='efe-candan')
+ .map((d,i)=>({...d,position:i+1,points:d.pilotId==='asim-cakir'?4:d.points}));
+const excluded=capture.drivers.find(d=>d.pilotId==='efe-candan');
+drivers.push({...excluded,status:'DSQ',position:null,points:0});
+
+export default {...capture,drivers,finishSource:'league',qualifying,nonStarters,driverOfTheDay:'Mehmet A. Kılıç'};

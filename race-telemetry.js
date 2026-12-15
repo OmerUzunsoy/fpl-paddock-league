@@ -47,7 +47,7 @@ function resultView(data,ui){
    ${driverFeature(fastest,'En hızlı geçerli tur',`${lapTime(fastest.bestLapMs)} · Tur ${fastest.bestLapNumber}`,ui)}
    ${ui.weekLeader && winner===day?driverFeature(ui.weekLeader,'Haftanın pilotu',ui.weekLeader.score.toFixed(2).replace('.',',')+' / 10',ui):driverFeature(day,'Günün sürücüsü',decimal(day.performance.score)+' / 10',ui)}
   </div>
-  <h2>Yarış sonucu</h2><p class="note">${data.totalLaps} tur · ${timed?'Süre ve farklara cezalar dahildir. Talha Aydınlık’ın farkı telemetriden, diğer süreler lig listesinden alındı.':'Bitiş sırası oyunun son tur verisinden alınmıştır. Ceza sütunu oyunun bildirdiği süreyi gösterir.'}</p>
+  <h2>Yarış sonucu</h2><p class="note">${data.totalLaps} tur · ${timed?'Süre ve farklara cezalar dahildir. Talha Aydınlık’ın farkı telemetriden, diğer süreler lig listesinden alındı.':data.finishSource==='league'?'FPL’nin kesin klasmanında Efe Candan diskalifiye edildi (DSQ). Asım Çakır 8. sırada 4 puan aldı. Oyun cezası sütunu yalnızca oyundaki süre cezalarını gösterir.':'Bitiş sırası oyunun son tur verisinden alınmıştır. Ceza sütunu oyunun bildirdiği süreyi gösterir.'}</p>
   ${table(['Sıra','Pilot',...(timed?['Süre / Fark']:[]),'Takım','Grid','Değişim','Tur','En iyi tur','Pit','Oyun cezası',...(timed?[]:['Durum']),'Puan'],rows,'race-report-table')}
  </section>`;
 }
@@ -90,7 +90,7 @@ function performanceView(data,ui){
   const review=rating(row.pilotId);
   return `<tr><td>${rankCell(index+1)}</td><td>${resultDriver(row.name,false,row.team)}</td>
    <td><strong class="race-power-score">${decimal(row.performance.score)}<small> / 10</small></strong></td>
-   <td>${row.performance.comparedLaps}</td><td>P${row.grid} → P${row.position}</td>
+   <td>${row.performance.comparedLaps}</td><td>P${row.grid} → ${row.position==null?esc(row.status):'P'+row.position}</td>
    <td>${review?`<strong>${review.current}</strong> <small class="${gainClass(review.delta)}">(${rankDiff(review.delta)})</small>`:'—'}</td></tr>`;
  });
  return `<section class="race-report"><h2>Performans puanları</h2>
