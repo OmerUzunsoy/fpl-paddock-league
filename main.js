@@ -544,7 +544,7 @@ function newEventDetail(event,tab,fromResults=false){
   const url=href(fromResults?'sonuclar':'yaris',event.id);
   return (fromResults?resultsFilter(false,event.id):'<a class="back" href="#takvim/2">Yarış takvimi</a>')+
    heading('Japonya Grand Prix','Suzuka · 15–16 Aralık 2026','2. SEZON · ETAP 03',event)+
-   suzukaReport(event,tab,url,{table,rankCell,resultDriver,resultTeam,esc,nameOf,phase:location.hash.split('/')[3],date:raceDateLabel(event)+' · '+raceTimeLabel(event)});
+   suzukaReport(event,tab,url,{table,rankCell,resultDriver,resultTeam});
  }
  const sprint=sprintStatus(event);
  const sessions=event.sessions??[];
