@@ -1,13 +1,13 @@
-import {ratingRows} from './driver-ratings.js';
+import {ratingRows,skills} from './driver-ratings.js';
 import {ratingGuide} from './ratings-view.js';
-import {forms,awards,rounds,at,earned,finished,qualified,skills,mean} from './form.js';
+import {forms,awards,rounds,at,earned,finished,qualified,mean} from './form.js';
 import {currentTeam} from './roster.js';
 import {traceColors} from './lap-analysis.js';
 const fmt=(v,digits=0)=>Number.isFinite(v)?v.toLocaleString('tr-TR',{maximumFractionDigits:digits,minimumFractionDigits:digits}):'—';
-const clock=ms=>ms==null?'—':Math.floor(Math.round(ms)/60000)+':'+((Math.round(ms)%60000)/1000).toFixed(3).padStart(6,'0');
-const axes=['Hız','Yarış zekâsı','İstikrar','Lastik','Sıralama','Temiz sürüş'];
+const clock=ms=>ms==null?'—':Math.floor(Math.round(ms)/60000)+':'+((Math.round(ms)%axes.length0000)/1000).toFixed(3).padStart(6,'0');
+const axes=['Hız','Yarış','İstikrar','Lastik','Sıralama','Disiplin','Start','ERS'];
 function radar(series,colors){
- const point=(i,r)=>[180+Math.sin(i*Math.PI/3)*r,146-Math.cos(i*Math.PI/3)*r];
+ const point=(i,r)=>[180+Math.sin(i*Math.PI*2/axes.length)*r,146-Math.cos(i*Math.PI*2/axes.length)*r];
  const loop=r=>axes.map((_,i)=>point(i,r).join(',')).join(' ');
  return `<svg class="form-radar" viewBox="0 0 360 292" aria-label="Pilot özellikleri, 100 üzerinden" role="img">
  ${[22,44,66,88,110].map(r=>'<polygon points="'+loop(r)+'" stroke="#ffffff38" fill="none"/>').join('')}
@@ -16,7 +16,7 @@ function radar(series,colors){
   const xy=values.map((v,i)=>v==null?null:point(i,v*1.1).join(','));
   return '<g stroke="'+colors[j]+'" stroke-width="2.5" fill="'+colors[j]+'">'+
    (xy.every(Boolean)?'<polygon points="'+xy.join(' ')+'" fill-opacity=".14"/>':'')+
-   xy.map((p,i)=>p?(!xy.every(Boolean)&&xy[(i+1)%6]?'<path d="M'+p+'L'+xy[(i+1)%6]+'"/>':'')+'<circle cx="'+p.split(',')[0]+'" cy="'+p.split(',')[1]+'" r="3" stroke="#11121d" stroke-width="1"/>':'').join('')+'</g>';
+   xy.map((p,i)=>p?(!xy.every(Boolean)&&xy[(i+1)%axes.length]?'<path d="M'+p+'L'+xy[(i+1)%axes.length]+'"/>':'')+'<circle cx="'+p.split(',')[0]+'" cy="'+p.split(',')[1]+'" r="3" stroke="#11121d" stroke-width="1"/>':'').join('')+'</g>';
  }).join('')}</svg>`;
 }
 export function trend(labels,series,minimum=0,colors=['#ff524b','#27dcdd']){
@@ -124,7 +124,7 @@ export function paddock(ui){
    ${row('En yüksek hız',data.map(rr=>rr.length?Math.max(...rr.map(r=>r.d.topSpeedKph)):null),v=>v+' km/sa')}
    <h3>Ortak turlarda ortalama süre</h3>${shared}
    <p class="note">Düellolar sadece iki pilotun da finiş gördüğü yarışları ve süre kaydettiği sıralamaları sayar. Net sıra, bitirilen yarışlarda starttan finişe değişimdir. Tempo, ortak geçerli turlardan hesaplanır. İlk tur, pit ve güvenlik aracı turları hariçtir.</p></section>
-   <section><h2>${event?'Etap notları':'Kart özellikleri'}</h2><div class="insight-dark">${legend(pair.map(display),colors)}${radar(profiles,colors)}</div>${metrics}<p class="note">${event?'Bu etapta ölçülen performans. Çizgi, yeterli ölçüm olmadığını gösterir.':'Sezonun başından itibaren ölçülen altı özellik genel reytingi belirler.'}</p></section></div>${ratingGuide}`;
+   <section><h2>${event?'Etap notları':'Kart özellikleri'}</h2><div class="insight-dark">${legend(pair.map(display),colors)}${radar(profiles,colors)}</div>${metrics}<p class="note">${event?'Bu etapta ölçülen performans. Çizgi, yeterli ölçüm olmadığını gösterir.':'Sezonun başından itibaren ölçülen sekiz özellik genel reytingi belirler.'}</p></section></div>${ratingGuide}`;
  }
 
  function profile(p,seasons,key){
