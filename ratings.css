@@ -81,10 +81,12 @@
 .ovr-metric small{font:inherit}
 .ovr-metric b{position:relative}
 .ovr-metric:hover,.ovr-metric:focus-visible{background:#fff5;border-radius:5px;outline:1px solid #17172255}
-.ovr-arrow{position:absolute;top:50%;left:calc(100% + .55cqw);transform:translateY(-50%);width:3.65cqw;display:grid}
-.ovr-photo .ovr-arrow{width:5.5cqw;left:calc(100% + 1.25cqw)}
-.ovr-arrow svg{width:100%;fill:#00743c;filter:drop-shadow(0 1px 1px #ffffff9c)}
-.ovr-arrow.down svg{transform:rotate(180deg);fill:#bf1022}
+.ovr-attributes .ovr-metric b{display:flex;align-items:center;gap:.6cqw}
+.ovr-arrow{display:inline-flex;align-items:center;color:#006133;font:900 4.1cqw/1 var(--body);letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ovr-arrow svg{width:.72em;fill:currentColor}
+.ovr-arrow.down{color:#a20e20}
+.ovr-arrow.down svg{transform:rotate(180deg)}
+.ovr-photo .ovr-arrow{position:absolute;top:50%;left:calc(100% + 1.3cqw);transform:translateY(-50%);font-size:5.2cqw;background:#ffffffe8;border-radius:1.4cqw;padding:.75cqw 1cqw}
 .ovr-help{position:fixed;z-index:10000;pointer-events:none;display:grid;gap:5px;padding:13px 16px;width:min(264px,calc(100vw - 16px));box-sizing:border-box;border:1px solid #ffffff30;background:#171822;color:white;border-radius:9px;box-shadow:0 6px 24px #0004;font:500 .96rem/1.35 var(--body)}
 .ovr-help small{color:#ffd88a;font-size:.88rem}
 .ovr-summary.strengths>div{background:none;padding-block:3px}

@@ -40,7 +40,7 @@ export function ratingViews(ui){
    const desc=overall?'Sekiz özelliğin ağırlıklı ortalaması.':help[i]+' Ağırlığı %'+weights[i];
    const data=overall?h:rating.history.findLast(e=>e.marks[i].weight);
    const note=!data?'İlk ölçüm bekleniyor':data.gp+' GP · '+(data===h&&diff?old+' → '+value+' ('+signed(diff)+')':data===h?'Değişmedi':'Son ölçüm');
-   const arrow=diff?`<i aria-hidden="true" class="ovr-arrow ${diff>0?'up':'down'}"><svg viewBox="0 0 16 18"><path d="M8 1 15 9H10V17H6V9H1Z"/></svg></i>`:'';
+   const arrow=diff?`<i aria-hidden="true" class="ovr-arrow ${diff>0?'up':'down'}"><svg viewBox="0 0 16 18"><path d="M8 1 15 9H10V17H6V9H1Z"/></svg>${signed(diff)}</i>`:'';
    return `<button type="button" class="ovr-metric" aria-label="${esc(name+' '+value+'. '+desc+'. '+note)}" data-label="${name}" data-description="${esc(desc)}" data-note="${esc(note)}"><b>${value}${arrow}</b><small>${label}</small></button>`;
   }
   const metal=rating.current>=75?'gold':rating.current>=65?'silver':'bronze';
