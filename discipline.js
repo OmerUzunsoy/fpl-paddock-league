@@ -56,7 +56,7 @@ export function licenceState(rows,completed){
  return {points,ban,active,ledger,status:ban?'1 yarış men':points>=9?'Son uyarı':points>=6?'Disiplin takibi':points?'Normal':'Puan yok'};
 }
 const completed=Math.max(0,...newSeason.races.filter(e=>e.completed).map(e=>e.round),...decisions.filter(d=>d.session.startsWith('Yarış')).map(d=>d.round));
-const standing=pilots.map(p=>({...p,...licenceState(decisions.filter(d=>d.pilotId===p.id),completed)}))
+const standing=pilots.filter(p=>p.rosterStatus!=='former').map(p=>({...p,...licenceState(decisions.filter(d=>d.pilotId===p.id),completed)}))
  .sort((a,b)=>b.points-a.points||a.displayName.localeCompare(b.displayName,'tr'));
 const eventName=n=>gp(n)?gp(n)+' GP':n+'. yarış';
 const mark=d=>d.assessment?'*':'';
@@ -71,7 +71,7 @@ export function pointsView(){
   const ticks=Array.from({length:12},(_,i)=>`<i class="${i<p.points?'filled':''}"></i>`).join('');
   return `<li class="licence" style="--team:${team.color}">
    <a class="licence-driver" href="#pilot/${p.id}/kararlar/2">
-    <div>${driver}</div><div><small>#${p.raceNumber} · ${p.team}</small><strong>${p.displayName}</strong>${p.id==='umut-kaan-cin'?'<small>Ayrıldı</small>':''}</div>
+    <div>${driver}</div><div><small>#${p.raceNumber} · ${p.team}</small><strong>${p.displayName}</strong></div>
    </a>
    <div class="licence-score"><b>${p.points}<small> / 12</small></b><span class="${p.points>=6?'warn':''}">${p.status}${p.ban?' · '+eventName(p.ban):''}</span></div>
    <div class="licence-meter" aria-hidden="true">${ticks}</div>
@@ -84,7 +84,7 @@ export function pointsView(){
 }
 export function decisionView(rows){
  const item=d=>`<details class="fia-decision"><summary><span>${d.gp} GP <small>· ${d.session}</small></span><strong>#${d.no} ${d.driver}</strong><b>${d.action}${d.points?' · +'+d.points+' puan'+mark(d):''}</b></summary>
- <p>Karar #${d.number} · ${d.reason} ${d.assessment?'<br><b>* Puan gerekçesi</b> · '+d.assessment+' Bu puan karar belgesinde yer almıyor. ':''}${d.points?'<a href="#cezalar/puanlar">Ceza puanını gör ↗</a>':''}</p></details>`;
+ <p>Karar #${d.number} · ${d.reason} ${d.assessment?'<br><b>* Puan gerekçesi</b> · '+d.assessment+' Bu puan karar belgesinde yer almıyor. ':''}${d.points&&standing.some(p=>p.id===d.pilotId)?'<a href="#cezalar/puanlar">Ceza puanını gör ↗</a>':''}</p></details>`;
  const other=rows.filter(x=>x.review);
  return rows.length?rows.filter(x=>!x.review).map(item).join('')+(other.length?`<details class="fia-other" ${other.length===rows.length?'open':''}><summary>İptaller ve ek yaptırım verilmeyen kararlar (${other.length})</summary>${other.map(item).join('')}</details>`:''):'<p class="empty">Bu seçim için karar yok.</p>';
 }

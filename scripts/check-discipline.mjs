@@ -7,7 +7,8 @@ assert.deepEqual(decisions.filter(d=>d.assessment).map(d=>[d.pilotId,d.points]),
  ['p2',1],['efe-candan',2],['p10',2],['p7',3],['p4',1],['asim-cakir',2]
 ]);
 assert.ok(decisions.filter(d=>d.review).every(d=>!d.points&&!d.assessment));
-for(const [name,count] of [['Avusturya',2],['Büyük Britanya',3],['Belçika',3]]){
+assert.doesNotMatch(pointsView(),/umut-kaan-cin|Umut Kaan Cin/);
+for(const [name,count] of [['Avusturya',2],['Büyük Britanya',2],['Belçika',3]]){
  assert.equal(pointsView().split(name+' GP sonunda silinir').length-1,count);
 }
 const award=(round,points)=>({round,points});

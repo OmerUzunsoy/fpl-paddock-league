@@ -44,3 +44,14 @@ const scores=formFor(dns,[aus]);
 assert.ok(scores[4]>0&&scores[0]===null);
 assert.deepEqual(averages({lapsCompleted:3,laps:[[1,100],[2,110],[3,90],[4,999]],stints:[{endLap:0},{endLap:null}]}).sets.map(s=>s.ms),[100,100]);
 console.log(count+' pilot starts checked, including retirements and clean-lap filters.');
+
+import {paddock} from '../paddock.js';
+import {buildSeasonRatings} from '../driver-ratings.js';
+const pair=currentPilots.filter(p=>['p1','p3'].includes(p.id));
+const stub=()=>'';
+const studio=paddock({drivers:pair,ratings:buildSeasonRatings(pair,rounds),nameOf:n=>n,esc:n=>n,portrait:stub,teamLogo:stub,heading:stub,raceFlag:stub});
+const comparison=studio.compare('p1','p3');
+assert.doesNotMatch(comparison,/NaN|Infinity/);
+assert.match(comparison,/1:33\.266<\/strong><span>Japonya · 40 ortak tur<\/span><strong class="ahead">1:32\.487/);
+assert.match(comparison,/1:38\.018<\/strong><span>Çin · 39 ortak tur<\/span><strong class="ahead">1:37\.889/);
+assert.match(comparison,/—<\/strong><span>Avustralya · 0 ortak tur<\/span><strong class="">—/);

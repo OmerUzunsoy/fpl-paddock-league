@@ -4,7 +4,11 @@ import {forms,awards,rounds,at,earned,finished,qualified,mean} from './form.js';
 import {currentTeam} from './roster.js';
 import {traceColors} from './lap-analysis.js';
 const fmt=(v,digits=0)=>Number.isFinite(v)?v.toLocaleString('tr-TR',{maximumFractionDigits:digits,minimumFractionDigits:digits}):'—';
-const clock=ms=>ms==null?'—':Math.floor(Math.round(ms)/60000)+':'+((Math.round(ms)%axes.length0000)/1000).toFixed(3).padStart(6,'0');
+function clock(ms){
+ if(!Number.isFinite(ms))return '—';
+ const total=Math.round(ms);
+ return Math.floor(total/60000)+':'+String(Math.floor(total/1000)%60).padStart(2,'0')+'.'+String(total%1000).padStart(3,'0');
+}
 const axes=['Hız','Yarış','İstikrar','Lastik','Sıralama','Disiplin','Start','ERS'];
 function radar(series,colors){
  const point=(i,r)=>[180+Math.sin(i*Math.PI*2/axes.length)*r,146-Math.cos(i*Math.PI*2/axes.length)*r];
@@ -50,7 +54,7 @@ export function paddock(ui){
  function awardPage(id){
   const e=rounds.find(e=>e.id===id)||rounds.at(-1);
   if(!e)return heading('Yarış ödülleri','Telemetri kaydı bekleniyor.');
-  const cards=awardMap.get(e.id).map(({label,winners},i)=>`<article><h2><i>0${i+1}</i> ${label}</h2>${winners.map(w=>{
+  const cards=awardMap.get(e.id).filter(a=>!a.winners.length||a.winners.some(w=>byId(w.id))).map(({label,winners},i)=>`<article><h2><i>0${i+1}</i> ${label}</h2>${winners.map(w=>{
    const p=byId(w.id);if(!p)return '';
    const t=currentTeam(p.team),other=byId(w.rival);
    const duel=other&&ratings.has(p.id)&&ratings.has(other.id)?`<a class="award-duel" href="${duelLink(p,other)}/${e.id}">İki pilotu karşılaştır ↗</a>`:'';

@@ -74,10 +74,11 @@ export const academyPilots=[{
 export const currentTeam = name => currentTeams.find(t=>t.name===name) || academyTeams.find(t=>t.name===name) || team(name);
 export const seasonRoster = drivers.flatMap(([teamName,entries])=>entries.map(([id,displayName,raceNumber],i)=>{
  const archive=L.pilots.find(p=>p.id===id);
+ const former=id==='umut-kaan-cin';
  return {
   ...archive,
   id, name:archive?.name||displayName, displayName, team:teamName,
-  seat:i+1, raceNumber, active:true, rosterStatus:'confirmed',
+  seat:i+1, raceNumber, active:!former, rosterStatus:former?'former':'confirmed',
   previousTeam:archive?.team ?? null,
   portrait:`assets/drivers/${id}.webp`,
   thumbnail:`assets/drivers/${id}-thumb.webp`,
@@ -86,6 +87,6 @@ export const seasonRoster = drivers.flatMap(([teamName,entries])=>entries.map(([
  };
 }));
 // Kick Sauber's original entry remains in the first two rounds.
-export const currentPilots=seasonRoster.filter(p=>p.id!=='umut-kaan-cin');
+export const currentPilots=seasonRoster.filter(p=>p.active);
 export const currentTeamMembers = name => currentPilots.filter(p=>p.team===name);
 

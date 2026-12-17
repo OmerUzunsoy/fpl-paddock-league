@@ -6,7 +6,7 @@ export async function poster(event,results,session,ui){
  const win=entrants[0],champ=byName(win.name);
  const [logo,photo,flag,face]=await Promise.all([
   posterImage('assets/fpl-league.png'),posterImage(event.photo),posterImage(event.flag),
-  champ?.leaguePortrait?posterImage(champ.portrait,champ.thumbnail):null
+  champ?.leaguePortrait&&champ.rosterStatus!=='former'?posterImage(champ.portrait,champ.thumbnail):null
  ]);
  const canvas=document.createElement('canvas');
  canvas.width=1080;canvas.height=1920;

@@ -17,6 +17,7 @@ const raceStatus = status => status==='FIN'?'Finiş':status;
 
 function driverFeature(driver,label,metric,{esc,nameOf,pilotByName,portrait,currentTeam}){
  const pilot=pilotByName(driver.name);
+ if(pilot?.rosterStatus==='former')return '';
  const car=currentTeam(driver.team).car;
  const art=pilot?.portrait?portrait(pilot,'race-feature-portrait')
   :label==='Kazanan'&&car?`<img class="race-feature-car" src="${esc(car)}" alt="">`:'';
