@@ -43,8 +43,8 @@ export function paddock(ui){
  const {drivers,byName,esc,nameOf,portrait,teamLogo,heading,raceFlag,ratings}=ui;
  const byId=id=>drivers.find(p=>p.id===id);
  const display=p=>esc(nameOf(p.name));
- const sorted=drivers.slice().sort((a,b)=>nameOf(a.name).localeCompare(nameOf(b.name),'tr'));
- const mate=p=>drivers.find(x=>x.team===p.team&&x.id!==p.id);
+ const sorted=drivers.filter(p=>ratings.has(p.id)).sort((a,b)=>nameOf(a.name).localeCompare(nameOf(b.name),'tr'));
+ const mate=p=>sorted.find(x=>x.team===p.team&&x.id!==p.id);
  const duelLink=(p,q)=>'#karsilastir/'+p.id+'/'+(q||mate(p)||sorted.find(x=>x!==p)).id;
  const awardMap=new Map(rounds.map(e=>[e.id,awards(e,nameOf)]));
  function awardPage(id){
@@ -53,7 +53,7 @@ export function paddock(ui){
   const cards=awardMap.get(e.id).map(({label,winners},i)=>`<article><h2><i>0${i+1}</i> ${label}</h2>${winners.map(w=>{
    const p=byId(w.id);if(!p)return '';
    const t=currentTeam(p.team),other=byId(w.rival);
-   const duel=other?`<a class="award-duel" href="${duelLink(p,other)}/${e.id}">İki pilotu karşılaştır ↗</a>`:'';
+   const duel=other&&ratings.has(p.id)&&ratings.has(other.id)?`<a class="award-duel" href="${duelLink(p,other)}/${e.id}">İki pilotu karşılaştır ↗</a>`:'';
    return `<a class="award-winner" href="#pilot/${p.id}" style="--team:${t.color}"><div><small>${esc(t.name)} · #${p.raceNumber}</small><h3>${display(p)}</h3><strong>${esc(w.detail)}</strong></div>${portrait(p,'award-photo')}</a>
     <div class="award-reason"><p>${esc(w.reason)}</p>${duel}</div>`;
   }).join('')||'<p>Yeterli ölçüm yok</p>'}</article>`).join('');
@@ -70,7 +70,7 @@ export function paddock(ui){
    </details>`;
  }
  function compare(a,b,stage){
-  const left=byId(a)||byId('p1')||sorted[0], right=b!==left.id&&byId(b)||mate(left)||sorted.find(x=>x!==left);
+  const left=sorted.find(p=>p.id===a)||byId('p1')||sorted[0], right=b!==left.id&&sorted.find(p=>p.id===b)||mate(left)||sorted.find(x=>x!==left);
   const pair=[left,right],event=rounds.find(e=>e.id===stage),events=event?[event]:rounds;
   const colors=traceColors(pair);
   const opts=(p,other)=>sorted.map(d=>'<option value="'+d.id+'" '+(p===d?'selected':other===d?'disabled':'')+'>'+display(d)+'</option>').join('');

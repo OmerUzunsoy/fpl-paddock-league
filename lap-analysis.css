@@ -98,3 +98,36 @@
  .trace-driver select{padding-right:1.2rem;background-position:right center}
 }
 @media(max-width:380px){.trace-pilot{gap:.33rem;padding-inline:.33rem}.trace-pilot .trace-face{width:35px}.trace-key{font-size:.87rem}.trace-tools>div:first-child{display:grid;gap:.1rem}}
+.ghost-bar{margin:.85rem 0 .4rem}
+.ghost-title,.ghost-buttons,.ghost-distance,.ers-duo>div>div:first-child{display:flex;align-items:center;gap:.45rem}
+.ghost-title{font:800 1rem var(--display);margin-bottom:.55rem}
+.ghost-title small{color:#9ff2dc;font:800 .65rem var(--body);letter-spacing:.09em;border:1px solid #469d89;border-radius:4px;padding:.12rem .32rem}
+.ghost-buttons{flex-wrap:wrap}
+.ghost-buttons button,.ghost-buttons select{padding:.36rem .48rem;font:700 .92rem var(--body);background:#282a38;border-radius:5px;border:1px solid #484a58;color:white;cursor:pointer}
+.ghost-buttons [data-play]{background:white;color:#15151e;min-width:6.3rem}
+.ghost-buttons output,.ghost-distance strong{margin-left:auto;font-weight:700}
+.ghost-distance{border-bottom:1px solid var(--line);padding-bottom:.4rem;margin-bottom:.5rem;font-size:.93rem}
+.ghost-car{pointer-events:none}
+.trace-map svg{touch-action:manipulation}
+.trace-plot.locked i{width:2px;background:white}
+.trace-plot.locked i:before{content:"";display:block;background:white;width:9px;height:9px;border-radius:50%;transform:translate(-50%,0)}
+.trace-charts{height:calc(var(--rows)*96px);grid-template-rows:minmax(0,1fr)}
+.trace-values{grid-template-rows:repeat(var(--rows),minmax(0,1fr));min-height:0}
+.trace-plot{background-size:100% calc(100% / var(--rows)),10% 100%}
+.ers-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#20212e}
+.ers-duo>div{padding:.6rem 1.2rem .8rem;border-top:1px solid var(--line)}
+.ers-duo>div+div{border-left:1px solid var(--line)}
+.ers-duo strong{margin-left:auto}
+.ers-duo small{font-size:.88rem}
+.ers-meter{height:6px;border-radius:2px;background:#404252;margin:.35rem 0;overflow:hidden}
+.ers-meter i{display:block;height:100%;background:currentColor}
+@media(max-width:800px){
+ .trace-charts{height:calc(var(--rows)*80px)}
+ .trace-values small:empty{display:none}
+ .trace-values>div{line-height:1.18}
+ .ghost-distance{font-size:.82rem}
+ .ghost-buttons{gap:.3rem}
+ .ers-duo>div{padding:.55rem .65rem}
+ .ers-duo small{font-size:.78rem}
+ .trace-values>div:last-child span{font-size:.78rem}
+}

@@ -38,7 +38,8 @@ const seasonDrivers=[...currentPilots,...seasonGuestDrivers.values()];
 const archiveScoredRounds = [...new Set(L.results.filter(row=>isPointsSession(row)&&row.round<=current).map(row=>row.round))].sort((a,b)=>a-b);
 const currentScoredRounds = [...new Set(currentScoringResults.map(row=>row.event.round))].sort((a,b)=>a-b);
 const archivedRatings = new Map(buildRatingCards(L.pilots,ratingReviews,current).map(card=>[card.pilotId,card]));
-const currentRatings=buildSeasonRatings(seasonDrivers.filter(p=>p.id),newSeason.races);
+const rankedDrivers=seasonDrivers.filter(p=>p.id&&p.rosterStatus!=='former');
+const currentRatings=buildSeasonRatings(rankedDrivers,newSeason.races);
 function rankedPoints(rows) {
  rows.sort((a,b)=>b.points-a.points||nameOf(a.name).localeCompare(nameOf(b.name),'tr'));
  return rows.map(row=>({...row,rank:rows.findIndex(other=>other.points===row.points)+1}));
@@ -55,7 +56,7 @@ function seasonStandings(kind, archive=false, throughRound=archive?current:Infin
   return rankedPoints(rows);
  }
  const results=currentScoringResults.filter(row=>row.event.round<=throughRound);
- const entrants=drivers?[...currentPilots,...[...seasonGuestDrivers.values()].filter(p=>results.some(row=>row.name===p.name))]:currentTeams;
+ const entrants=drivers?[...currentPilots,...[...seasonGuestDrivers.values()].filter(p=>p.rosterStatus!=='former'&&results.some(row=>row.name===p.name))]:currentTeams;
  const rows=entrants.map(item=>({...item,points:results.filter(row=>(drivers?row.name:row.team)===item.name)
   .reduce((sum,row)=>sum+(row.points??0),0)}));
  return rankedPoints(rows).map(row=>({...row,rank:results.length?row.rank:null}));
@@ -362,7 +363,7 @@ function pilotCard(p,archive) {
 }
 function seasonPilotRows(archive,throughRound=archive?current:Infinity) {
  const standingsRows=seasonStandings('pilotlar',archive,throughRound);
- if(!archive)return standingsRows.filter(p=>p.rosterStatus!=='former');
+ if(!archive)return standingsRows;
  return L.pilots.flatMap(p=>{
   const scored=standingsRows.find(item=>item.id===p.id);
   const snapshot=stats(p.name);
@@ -591,7 +592,7 @@ function rankingPage(seasonKey,round){
  const events=archive?archiveEvents:newSeason.races;
  const choices=events.map(event=>{
   const scores=archive?ratingReviews.find(r=>r.round===event.round)?.assessments:event.ratingAssessments;
-  const list=(scores||[]).filter(a=>Number.isFinite(a.score)).slice().sort((a,b)=>b.score-a.score);
+  const list=(scores||[]).filter(a=>Number.isFinite(a.score)&&(archive||currentRatings.has(a.pilotId))).slice().sort((a,b)=>b.score-a.score);
   const url=archive?'#power-ranking/1/'+event.round:href('sonuclar',event.id)+'/performans';
   return {event,list,url};
  }).filter(item=>item.list.length).reverse();
@@ -748,7 +749,7 @@ function driverDetail(id,seasonKey) {
   :standings().find(row=>row.id===p.id);
  const seasons=[
   {
-   key:'2',label:'2. sezon',entered:Boolean(currentPilot),rank:currentStanding?.rank,points:currentStanding?.points??0,
+   key:'2',label:'2. sezon',entered:Boolean(currentPilot),rank:currentStanding?.rank,points:currentPilot?.rosterStatus==='former'?'—':currentStanding?.points??0,
    rating:currentRatings.get(p.id),
    results:seasonTwoResults.filter(row=>row.name===p.name).map(row=>({...row,session:row.session||'Yarış',round:row.event.round,gp:row.event.name})),
    decisions:penaltyCases(false).filter(x=>x.name===p.name)
@@ -769,7 +770,7 @@ function driverDetail(id,seasonKey) {
  const totalRows=seasons.filter(s=>s.entered).map(s=>
   '<tr><td><a href="'+profileUrl+'/istatistik/'+s.key+'">'+esc(s.label)+'</a></td>'+
   '<td>'+(s.rank?'P'+s.rank:'—')+'</td><td>'+s.points+'</td><td>'+polesFor(s)+'</td><td class="points">'+(s.rating?.current??'—')+ratingDelta(s.rating,s.key==='1')+'</td></tr>');
- const statsMarkup=all?table(['Sezon','Sıra','Puan','Pole','Reyting'],totalRows,'profile-season-table'):driverSeasonStats(selected);
+ const statsMarkup=p.rosterStatus==='former'?'':all?table(['Sezon','Sıra','Puan','Pole','Reyting'],totalRows,'profile-season-table'):driverSeasonStats(selected);
  const latestTeam=p.team||previous.results.at(-1)?.team||p.previousTeam;
  const t=currentPilot?currentTeam(latestTeam):team(latestTeam);
  const names=nameOf(p.name).split(' ');
@@ -795,7 +796,7 @@ function driverDetail(id,seasonKey) {
     ${p.portrait?'<img class="profile-driver'+(p.leaguePortrait?' league-driver':'')+'" src="'+esc(p.portrait)+'" data-alternate="'+esc(portraitUrl(p)||'')+'" alt="'+esc(portraitAlt(p))+'">':t.car?'<img class="profile-car" src="'+esc(t.car)+'" alt="'+esc(t.name)+' aracı">':''}
    </div>
  </section>
- <div class="profile-jumps" aria-label="Profil bölümleri">${[['istatistik','İstatistikler'],...(currentPilot&&activeKey!=='1'?[['reyting','Pilot kartı']]:[]),['sonuclar','Yarış geçmişi'],['kararlar','Hakem kararları'],['bilgiler','Pilot bilgileri']].map(([key,label])=>'<a href="'+profileUrl+'/'+key+'/'+activeKey+'">'+label+'</a>').join('')}</div>
+ <div class="profile-jumps" aria-label="Profil bölümleri">${[['istatistik','İstatistikler'],...(currentRatings.has(p.id)&&activeKey!=='1'?[['reyting','Pilot kartı']]:[]),['sonuclar','Yarış geçmişi'],['kararlar','Hakem kararları'],['bilgiler','Pilot bilgileri']].map(([key,label])=>'<a href="'+profileUrl+'/'+key+'/'+activeKey+'">'+label+'</a>').join('')}</div>
  <section id="profil-istatistik" class="profile-section"><div class="profile-season-heading"><h2>İstatistikler</h2>${picker}</div>${statsMarkup}${studio.profile(p,seasons,activeKey)}</section>
  <section id="profil-sonuclar" class="profile-section"><h2>Yarış geçmişi</h2>${history.length?table([all?'Grand Prix ve sezon':'Grand Prix','Oturum','Sonuç','Puan'],history):'<p class="note">Seçili sezonda kayıtlı yarış sonucu yok.</p>'}</section>
  <section id="profil-kararlar" class="profile-section"><div class="profile-section-heading"><h2>Hakem kararları</h2>${!all&&selected.key==='1'&&selected.entered?'<p>1. sezon sonundaki disiplin puanı · '+licence(p.name).points+'</p>':''}</div>

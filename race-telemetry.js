@@ -82,7 +82,7 @@ function timelineView(data,{esc,nameOf}){
 
 function performanceView(data,ui){
  const {esc,table,nameOf,resultDriver,rankCell,rating}=ui;
- const scored=data.drivers.filter(row=>row.performance).sort((a,b)=>
+ const scored=data.drivers.filter(row=>row.performance&&ui.pilotByName(row.name)?.rosterStatus!=='former').sort((a,b)=>
   b.performance.score-a.performance.score || (b.grid-b.position)-(a.grid-a.position) || a.position-b.position);
  const day=data.drivers.find(row=>row.name===data.driverOfTheDay);
  const gained=day.grid-day.position;
@@ -114,7 +114,7 @@ function comparisonView(data,{esc,nameOf},tyres=false){
   <div class="filters lap-controls">
    <label>Birinci pilot<select id="lap-driver-a">${options}</select></label>
    <label>İkinci pilot<select id="lap-driver-b">${options}</select></label>
-   ${tyres?'':'<label>Grafik<select id="lap-metric"><option value="time">Tur zamanı</option><option value="position">Pist sırası</option></select></label>'}
+   ${tyres?'':'<label>Grafik<select id="lap-metric"><option value="time">Tur zamanı</option><option value="position">Pist sırası</option><option value="ers">ERS harcaması (%)</option></select></label>'}
    <label>İncelenen tur<select id="lap-number">${Array.from({length:data.totalLaps},(_,i)=>`<option value="${i+1}">Tur ${i+1}</option>`).join('')}</select></label>
   </div>
   ${tyres?'':`<div class="pace-summary"><label><input type="checkbox" data-pace-clean> Yalnızca temiz turlar</label><div data-pace-output aria-live="polite"></div></div>`}
@@ -123,6 +123,7 @@ function comparisonView(data,{esc,nameOf},tyres=false){
   <div class="lap-chart-toolbar">
    <span data-lap-range></span>
    <div class="lap-zoom" aria-label="Grafik yakınlaştırma">
+    <button type="button" data-lap-play>▶ Oynat</button>
     <button type="button" data-lap-zoom="out" aria-label="Uzaklaştır">−</button>
     <button type="button" data-lap-zoom="in" aria-label="Yakınlaştır">+</button>
     <button type="button" data-lap-zoom="prev" aria-label="Önceki turlara kaydır">Önceki</button>
@@ -157,8 +158,8 @@ export function raceBody(telemetry,selected,ui){
 
 const tyreName=code=>({7:'Geçiş',8:'Yağmur',16:'Yumuşak',17:'Orta',18:'Sert'})[code]||'Bilinmiyor';
 const wearText=value=>'%'+decimal(value);
-const valueText=(value,mode)=>value==null?'—':mode==='position'?'P'+value:mode==='wear'?wearText(value):lapTime(value);
-const diffText=(value,mode)=>mode==='position'?rankDiff(value):mode==='wear'?
+const valueText=(value,mode)=>value==null?'—':mode==='ers'?'%'+(value/40).toFixed(1).replace('.',','):mode==='position'?'P'+value:mode==='wear'?wearText(value):lapTime(value);
+const diffText=(value,mode)=>mode==='ers'?(value>0?'+':'')+(value/40).toFixed(1).replace('.',',')+' yp':mode==='position'?rankDiff(value):mode==='wear'?
  (value>0?'+':value<0?'−':'')+decimal(Math.abs(value))+' yp':timeDiff(value);
 
 function tyreSamples(driver){
@@ -200,7 +201,7 @@ function drawChart(canvas,series,range,mode,active){
  ctx.scale(ratio,ratio);
  const theme=getComputedStyle(canvas);
  const colors=['--lap-a','--lap-b'].map(key=>theme.getPropertyValue(key).trim());
- const padding={top:17,left:width<420?53:67,right:16,bottom:35};
+ const padding={top:17,left:mode==='ers'?81:width<420?53:67,right:16,bottom:35};
  const plotWidth=width-padding.left-padding.right;
  const plotHeight=height-padding.top-padding.bottom;
  const [first,last]=range;
@@ -295,13 +296,30 @@ export function mountLapComparison(root,data,{esc,table,nameOf,rows,pilotByName,
  let selected=[roster.get(one.value),roster.get(two.value)];
  let names,series,geometry,inspected;
  let range=[1,totalLaps];
+ const play=toolbar.querySelector('[data-lap-play]');
+ let timer;
+ function pause(){
+  clearInterval(timer);timer=null;
+  play.textContent='▶ Oynat';
+ }
+ play.onclick=()=>{
+  if(timer)return pause();
+  const lap=Number(lapNumber.value);
+  if(lap<range[0]||lap>=range[1])chooseLap(range[0]);
+  play.textContent='Ⅱ Duraklat';
+  timer=setInterval(()=>{
+   const next=Number(lapNumber.value)+1;
+   if(next<=range[1])chooseLap(next);
+   if(next>=range[1])pause();
+  },850);
+ };
  const mode=()=>tyres?'wear':metric.value;
 
  function renderInspector(){
   const active=inspected??Number(lapNumber.value);
   grid.querySelector('.lap-inspected')?.classList.remove('lap-inspected');
   grid.querySelector(`[data-lap="${active}"]`)?.classList.add('lap-inspected');
-  tooltip.hidden=inspected==null||!geometry;
+  tooltip.hidden=inspected==null||!geometry||inspected<range[0]||inspected>range[1];
   if(tooltip.hidden)return;
   const values=series.map(points=>points.get(inspected)?.value);
   const [a,b]=values;
@@ -342,8 +360,9 @@ export function mountLapComparison(root,data,{esc,table,nameOf,rows,pilotByName,
  }
 
  function setInspection(lap){
-  if(lap===inspected)return;
+  if(timer||lap===inspected)return;
   inspected=lap;
+  if(lap!=null){lapNumber.value=String(lap);showLapDetail()}
   redraw();
  }
 
@@ -360,12 +379,13 @@ export function mountLapComparison(root,data,{esc,table,nameOf,rows,pilotByName,
   }
   const laps=selected.map(driver=>driver.laps.find(row=>row[0]===at));
   sectors.innerHTML=`<h3>Tur ${at} · Sektör süreleri</h3>`+table(
-   ['Pilot','Sektör 1','Sektör 2','Sektör 3','Tur zamanı'],
+   ['Pilot','Sektör 1','Sektör 2','Sektör 3','Tur zamanı','ERS harcaması'],
    laps.map((lap,i)=>`<tr><td>${esc(names[i])}</td>${[3,4,5].map(index=>`<td>${lap?.[index]?seconds(lap[index]):'—'}</td>`).join('')}
-    <td>${lapTime(lap?.[1])}</td></tr>`),'lap-sector-table');
+    <td>${lapTime(lap?.[1])}</td><td>${valueText(selected[i].ersByLapKJ?.[at],'ers')+(selected[i].ersByLapKJ?.[at]!=null?' · '+(selected[i].ersByLapKJ[at]/1000).toFixed(3).replace('.',',')+' MJ':'')}</td></tr>`),'lap-sector-table');
  }
 
  function chooseLap(lap){
+  inspected=lap;
   lapNumber.value=String(lap);
   showLapDetail();
   redraw();
@@ -401,6 +421,7 @@ export function mountLapComparison(root,data,{esc,table,nameOf,rows,pilotByName,
    <strong>${lead}</strong><p class="note">${clean.checked?'İlk tur, geçersiz turlar, pit ve güvenlik aracı turları hariçtir.':'Pit ve güvenlik aracı turları dahil, süresi kaydedilmiş tüm tamamlanan turlar sayılır.'} Her satır bir lastik setini gösterir. Ortalama her pilotun kendi tur sürelerinden hesaplanır. Tur sayıları farklı olabilir.</p>`;
  }
  function changeView(brief){
+  pause();
   for(const b of root.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',(b.dataset.view==='summary')===brief);
   for(const field of [metric,lapNumber])field.parentElement.hidden=brief;
   overview.hidden=!brief;details.hidden=brief;
@@ -412,6 +433,7 @@ export function mountLapComparison(root,data,{esc,table,nameOf,rows,pilotByName,
   for(const b of root.querySelectorAll('[data-view]'))b.onclick=()=>changeView(b.dataset.view==='summary');
  }
  function update(event){
+  pause();
   if(event?.target===lapNumber){chooseLap(Number(lapNumber.value));return;}
   if(one.value===two.value){
    const other=event?.target===two?one:two;
@@ -426,7 +448,8 @@ export function mountLapComparison(root,data,{esc,table,nameOf,rows,pilotByName,
   if(!tyres&&details.hidden){summary();return}
   const type=mode();
   const col=type==='position'?6:1;
-  series=selected.map(driver=>tyres?tyreSamples(driver):new Map(driver.laps.filter(row=>row[col]!=null)
+  series=selected.map(driver=>tyres?tyreSamples(driver):type==='ers'?
+   new Map(Object.entries(driver.ersByLapKJ||{}).filter(([,v])=>Number.isFinite(v)).map(([lap,value])=>[+lap,{value}])):new Map(driver.laps.filter(row=>row[col]!=null)
    .map(row=>[row[0],{value:row[col],valid:row[2]}])));
   legend.innerHTML=selected.map((driver,i)=>{
    const p=pilotByName(driver.name);
@@ -443,6 +466,7 @@ export function mountLapComparison(root,data,{esc,table,nameOf,rows,pilotByName,
     <div><dt>Kaydedilen en yüksek hız</dt><dd>${driver.topSpeedKph?driver.topSpeedKph+' km/sa':'—'}</dd></div></dl>
   </article>`).join('');
   note.textContent=(tyres?'Her çizgi, tur sonunda dört lastiğin ortalama aşınmasını gösterir. Çizgi ne kadar aşağıdaysa lastikler o kadar az aşınmıştır. Yeni lastik setinde çizgi baştan başlar. Boşluklar ölçüm alınmayan turlardır.':
+   type==='ers'?(series.some(s=>s.size)?'Tur başına harcama, 4 MJ pil kapasitesinin yüzdesi olarak gösterilir. Ölçümü olmayan turlar boş bırakılır.':'Bu pilotlar için tur bazında ERS kaydı yok.'):
    type==='position'?'Sıra, her pilotun tur başındaki konumudur.':'Grafiğin veya tablonun üstüne gelerek turu incele. Ctrl + tekerlek ile yakınlaştır.');
   if(selected[0].team===selected[1].team)note.textContent+=' Takım arkadaşlarını ayırmak için aynı rengin iki tonunu kullandık.';
   showLapDetail();
@@ -456,9 +480,9 @@ export function mountLapComparison(root,data,{esc,table,nameOf,rows,pilotByName,
     ${entries.map(point=>`<td>${valueText(point?.value,type)}
     ${point&&type==='time'&&point.valid===false?' <small class="loss">Geçersiz</small>':''}
     ${point&&tyres?`<small>${tyreName(point.visual)} · ${point.age} tur</small>`:''}</td>`).join('')}
-    <td class="${diff==null||tyres?'':gainClass(-diff)}">${diff==null?'—':diffText(diff,type)}</td></tr>`);
+    <td class="${diff==null||tyres||type==='ers'?'':gainClass(-diff)}">${diff==null?'—':diffText(diff,type)}</td></tr>`);
   }
-  grid.innerHTML=table(['Tur',...names.map(esc),'Fark (1 − 2)'],rows,'lap-detail-table');
+  grid.innerHTML=type==='ers'&&!rows.length?'':table(['Tur',...names.map(esc),'Fark (1 − 2)'],rows,'lap-detail-table');
   redraw();
  }
 
@@ -466,8 +490,9 @@ export function mountLapComparison(root,data,{esc,table,nameOf,rows,pilotByName,
   return geometry?.lapAt(event.clientX-canvas.getBoundingClientRect().left);
  }
  canvas.addEventListener('pointermove',event=>setInspection(lapFromPointer(event)));
- canvas.addEventListener('pointerleave',()=>setInspection(undefined));
+
  canvas.addEventListener('click',event=>{
+  pause();
   const lap=lapFromPointer(event);
   if(lap!=null)chooseLap(lap);
  });
@@ -479,16 +504,19 @@ export function mountLapComparison(root,data,{esc,table,nameOf,rows,pilotByName,
   setInspection(lap);
   chooseLap(lap);
  });
- canvas.addEventListener('blur',()=>setInspection(undefined));
+
  canvas.addEventListener('wheel',event=>{
   if(!(event.ctrlKey||event.metaKey)||!geometry)return;
   event.preventDefault();
+  pause();
   const lap=lapFromPointer(event);
-  inspected=lap;
+  chooseLap(lap);
   zoom(event.deltaY<0,lap);
  },{passive:false});
  toolbar.addEventListener('click',event=>{
   const command=event.target.closest('button')?.dataset.lapZoom;
+  if(!command)return;
+  pause();
   const span=range[1]-range[0]+1;
   const middle=(range[0]+range[1])/2;
   if(command==='in'||command==='out')zoom(command==='in',middle);
@@ -499,7 +527,7 @@ export function mountLapComparison(root,data,{esc,table,nameOf,rows,pilotByName,
   const row=event.target.closest('[data-lap]');
   if(row)setInspection(Number(row.dataset.lap));
  });
- grid.addEventListener('pointerleave',()=>setInspection(undefined));
+
  grid.addEventListener('click',event=>{
   const row=event.target.closest('[data-lap]');
   if(row)chooseLap(Number(row.dataset.lap));
@@ -508,5 +536,5 @@ export function mountLapComparison(root,data,{esc,table,nameOf,rows,pilotByName,
  root.querySelector('.lap-controls').addEventListener('change',update);
  update();
  observer.observe(canvas);
- return {redraw,dispose:()=>observer.disconnect()};
+ return {redraw,dispose:()=>{pause();observer.disconnect()}};
 }
