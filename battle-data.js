@@ -1,5 +1,7 @@
 // Offline summaries keyed by race and driver. Durations in seconds.
+import suzuka from './suzuka-battles.js';
 export const battles={
+ japonya:suzuka,
  "avustralya": {
   "p2": {"first":3,"excluded":[7,18,19,23,24,25,26,34],"defense":[81.57,"p9",6,6]},
   "p5": {"first":5,"excluded":[7,18,19,23,24,25,26,39,40,41,42],"defense":[164.73,"p2",16,17]},

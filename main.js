@@ -530,10 +530,11 @@ function calendar(seasonKey){
 }
 function newEventDetail(event,tab,fromResults=false){
  const rankings=tab==='performans'?'<a class="back" href="#power-ranking">Power Ranking · Yarış seç</a>':'';
- if(event.id==='cin'){
+ if(event.id==='cin'||event.id==='japonya'){
+  const japan=event.id==='japonya';
   const nav=rankings||(fromResults?resultsFilter(false,event.id):'<a class="back" href="#takvim/2">Yarış takvimi</a>');
-  return nav+heading('Çin Grand Prix','Shanghai · 11–12 Aralık 2026','2. SEZON · ETAP 02',event)+
-   raceTools(event,tab)+chinaReport(event,tab,href(fromResults?'sonuclar':'yaris',event.id),{table,rankCell,resultDriver,resultTeam,esc,nameOf,pilotByName,portrait,currentTeam,rating:id=>currentRatings.get(id)?.history.find(r=>r.round===event.round)});
+  return nav+heading(event.name+' Grand Prix',japan?'Suzuka · 15–16 Aralık 2026':'Shanghai · 11–12 Aralık 2026','2. SEZON · ETAP '+pad(event.round),event)+
+   raceTools(event,tab)+(japan?suzukaReport:chinaReport)(event,tab,href(fromResults?'sonuclar':'yaris',event.id),{table,rankCell,resultDriver,resultTeam,esc,nameOf,pilotByName,portrait,currentTeam,rating:id=>currentRatings.get(id)?.history.find(r=>r.round===event.round)});
  }
  if(event.telemetry){
   const nav=rankings||(fromResults?resultsFilter(false,event.id):'<a class="back" href="'+href('sonuclar',event.id)+'">Yarış sonuçları</a>');
@@ -543,12 +544,6 @@ function newEventDetail(event,tab,fromResults=false){
     url:href(fromResults?'sonuclar':'yaris',event.id),
     rating:id=>currentRatings.get(id)?.history.find(review=>review.round===event.round),
    });
- }
- if(event.id==='japonya'){
-  const url=href(fromResults?'sonuclar':'yaris',event.id);
-  return (fromResults?resultsFilter(false,event.id):'<a class="back" href="#takvim/2">Yarış takvimi</a>')+
-   heading('Japonya Grand Prix','Suzuka · 15–16 Aralık 2026','2. SEZON · ETAP 03',event)+
-   suzukaReport(event,tab,url,{table,rankCell,resultDriver,resultTeam});
  }
  const sprint=sprintStatus(event);
  const sessions=event.sessions??[];

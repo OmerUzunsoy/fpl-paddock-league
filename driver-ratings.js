@@ -55,7 +55,7 @@ function analyse(p,e,field,previous){
   if(tyre!=null)add(3,80+60*(1-tyre),Math.min(1,wearSamples/12),
    'Benzer lastiklere göre '+(Math.abs(tyre-1)<.00005?'aynı aşınma':'%'+dec(Math.abs(1-tyre)*100)+(tyre<1?' daha az':' daha fazla')+' aşınma'));
   if(clean!=null)add(5,clean,Math.min(1,d.lapsCompleted/e.telemetry.totalLaps),
-   !d.gamePenaltySeconds&&!d.trackLimitWarnings?'Ceza veya pist sınırı uyarısı almadı':d.gamePenaltySeconds+' sn ceza · '+d.trackLimitWarnings+' pist sınırı uyarısı');
+   !row.penaltySeconds&&!d.trackLimitWarnings?'Ceza veya pist sınırı uyarısı almadı':row.penaltySeconds+' sn ceza · '+d.trackLimitWarnings+' pist sınırı uyarısı');
  }
  if(positioned(race)&&finished(race)){
   const grid=row?.d.grid||race.grid;

@@ -63,7 +63,7 @@ export function fuelView(event,{resultDriver,currentTeam,esc,nameOf}){
   <p class="note">Tahmini tur kaybı, referans pilota göre yakıt ağırlığının etkisidir. <b class="slower">+ süre</b> kaybı, <b class="faster">− süre</b> avantajı gösterir. Yarış sonunda ortak temiz turların ortalamasını görürsün.</p>
   <details class="fuel-guide"><summary>Yakıt ve süre farkı nasıl okunur?</summary>
    <p>Oyunda +1,00 tur, finiş için gerekenden bir tur fazla yakıt demek. −1,00 tur ise mevcut tüketimle bir tur eksik kalacağı anlamına gelir.</p>
-   <p>Her pilotun tur başı ve tur sonu yakıtının ortalamasını alıp referans pilotunkiyle karşılaştırıyoruz. Çin GP verilerine dayanarak her iki pistte de 1 kg fazla yakıt başına 0,033 saniye kayıp varsayıyoruz. Örneğin 10 kg fark bir turda yaklaşık +0,330 saniye eder.</p>
+   <p>Her pilotun tur başı ve tur sonu yakıtının ortalamasını alıp referans pilotunkiyle karşılaştırıyoruz. Çin GP verilerine dayanarak tüm pistlerde 1 kg fazla yakıt başına 0,033 saniye kayıp varsayıyoruz. Örneğin 10 kg fark bir turda yaklaşık +0,330 saniye eder.</p>
    <p>Tur seçildiğinde tahmin tam yarış temposu içindir. Trafik, lastik, pit ve güvenlik aracı etkileri hesaba katılmaz. Yarış ortalaması için iki pilotun da geçerli, temiz ve yakıt ölçümü tam olan turlarını kullanıyoruz. Ortak veri yoksa çizgi gösterilir.</p>
   </details>
   <div class="fuel-scrub">

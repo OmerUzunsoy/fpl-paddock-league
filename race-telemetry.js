@@ -29,12 +29,13 @@ function driverFeature(driver,label,metric,{esc,nameOf,pilotByName,portrait,curr
 function resultView(data,ui){
  const {esc,table,resultDriver,resultTeam,rankCell}=ui;
  const timed=data.drivers[0].finishTime;
+ const suzuka=data.finishSource==='suzuka';
  const winner=data.drivers[0];
  const fastest=data.drivers.find(row=>row.name===data.fastestDriver);
  const day=data.drivers.find(row=>row.name===data.driverOfTheDay);
  const rows=[...data.drivers,...(data.nonStarters||[])].map(row=>{
   const gained=row.grid!=null&&row.position!=null?row.grid-row.position:null;
-  return `<tr><td>${rankCell(row.position)}</td><td>${resultDriver(row.name,false,row.team)}</td>
+  return `<tr><td>${rankCell(row.position)}</td><td>${resultDriver(row.name,false,row.team)}${row.fiaSeconds||row.gridPenalty?`<a class="race-fia" href="#cezalar">FIA · ${row.gridPenalty?'Sonraki yarış +'+row.gridPenalty+' sıra':'+'+row.fiaSeconds+' sn'}</a>`:''}</td>
    ${timed?`<td class="gap-time ${row.status==='DNF'?'loss':''}">${esc(row.finishTime)}</td>`:''}<td>${resultTeam(row.team,false)}</td><td>${row.grid?'P'+row.grid:'—'}</td><td class="${gainClass(gained)}">${gained==null?'—':rankDiff(gained)}</td>
    <td>${row.lapsCompleted??'—'}</td><td>${lapTime(row.bestLapMs)}</td><td>${row.pitStops??'—'}</td>
    <td>${row.gamePenaltySeconds?row.gamePenaltySeconds+' sn':'—'}</td>
@@ -47,7 +48,7 @@ function resultView(data,ui){
    ${driverFeature(fastest,'En hızlı geçerli tur',`${lapTime(fastest.bestLapMs)} · Tur ${fastest.bestLapNumber}`,ui)}
    ${ui.weekLeader && winner===day?driverFeature(ui.weekLeader,'Haftanın pilotu',ui.weekLeader.score.toFixed(2).replace('.',',')+' / 10',ui):driverFeature(day,'Günün sürücüsü',decimal(day.performance.score)+' / 10',ui)}
   </div>
-  <h2>Yarış sonucu</h2><p class="note">${data.totalLaps} tur · ${timed?'Süre ve farklara cezalar dahildir. Talha Aydınlık’ın farkı telemetriden, diğer süreler lig listesinden alındı.':data.finishSource==='league'?'FPL’nin kesin klasmanında Efe Candan diskalifiye edildi (DSQ). Asım Çakır 8. sırada 4 puan aldı. Oyun cezası sütunu yalnızca oyundaki süre cezalarını gösterir.':'Bitiş sırası oyunun son tur verisinden alınmıştır. Ceza sütunu oyunun bildirdiği süreyi gösterir.'}</p>
+  <h2>Yarış sonucu</h2><p class="note">${data.totalLaps} tur · ${suzuka?'Süre ve farklara oyun cezaları ile FIA kararları dahildir. Efe Candan’ın 5 sıra cezası katılacağı ilk ana yarışta uygulanacak.':timed?'Süre ve farklara cezalar dahildir. Talha Aydınlık’ın farkı telemetriden, diğer süreler lig listesinden alındı.':data.finishSource==='league'?'FPL’nin kesin klasmanında Efe Candan diskalifiye edildi (DSQ). Asım Çakır 8. sırada 4 puan aldı. Oyun cezası sütunu yalnızca oyundaki süre cezalarını gösterir.':'Bitiş sırası oyunun son tur verisinden alınmıştır. Ceza sütunu oyunun bildirdiği süreyi gösterir.'}</p>
   ${table(['Sıra','Pilot',...(timed?['Süre / Fark']:[]),'Takım','Grid','Değişim','Tur','En iyi tur','Pit','Oyun cezası',...(timed?[]:['Durum']),'Puan'],rows,'race-report-table')}
  </section>`;
 }
@@ -99,7 +100,7 @@ function performanceView(data,ui){
    <div><h3>${esc(nameOf(day.name))} · P${day.grid} → P${day.position}</h3>
     <p>FPL’nin günün sürücüsü seçimi. ${gained>0?gained+' sıra kazandı. ':''}En iyi turu ${lapTime(day.bestLapMs)}.</p>
     <p>FPL puanı yarış temposu, bitiş sırası, grid değişimi ve geçerli tur oranından hesaplanır. Tempo hesabında pit, güvenlik aracı ve oyunun yapay zekâ kontrolünde bildirdiği turlar dışarıda bırakılır.</p>
-    <p>Genel reyting altı özellikten hesaplanır. <a class="text-link" href="#pilotlar/2/kartlar">Pilot kartlarını incele ↗</a></p>
+    <p>Genel reyting sekiz özellikten hesaplanır. <a class="text-link" href="#pilotlar/2/kartlar">Pilot kartlarını incele ↗</a></p>
    </div>
   </div>
   ${table(['Sıra','Pilot','Performans','Kıyaslanan tur','Grid → Bitiş','Sezon reytingi'],rows,'race-power-table')}

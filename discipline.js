@@ -1,4 +1,4 @@
-import {seasonRoster,academyPilots} from './roster.js';
+import {seasonRoster,academyPilots,currentTeam} from './roster.js';
 import {newSeason} from './season.js';
 
 // FPL Hakemler Kurulu, 2. sezon, belgeler 1–10. İptaller yeni ceza oluşturmaz.
@@ -59,26 +59,32 @@ const completed=Math.max(0,...newSeason.races.filter(e=>e.completed).map(e=>e.ro
 const standing=pilots.map(p=>({...p,...licenceState(decisions.filter(d=>d.pilotId===p.id),completed)}))
  .sort((a,b)=>b.points-a.points||a.displayName.localeCompare(b.displayName,'tr'));
 const eventName=n=>gp(n)?gp(n)+' GP':n+'. yarış';
-const origin=d=>d.assessment?'Site değerlendirmesi':'Hakem kararı';
+const mark=d=>d.assessment?'*':'';
 export function pointsView(){
  const rows=standing.map(p=>{
   const expiry=p.ledger.map(e=>{
    const end=e.reset??e.expiry;
-   return `<div><b>${e.gp} GP · +${e.points}</b> · ${origin(e)}<br> ${eventName(end)} sonunda ${e.reset?'sıfırlandı':end<=completed?'silindi':'silinir'}</div>`;
+   return `<div><b>${e.gp} GP · +${e.points}${mark(e)}</b><br>${eventName(end)} sonunda ${e.reset?'sıfırlandı':end<=completed?'silindi':'silinir'}</div>`;
   }).join('');
-  return `<li class="fia-pilot"><a href="#pilot/${p.id}/kararlar/2"><small>#${p.raceNumber}</small> ${p.displayName}${p.id==='umut-kaan-cin'?' <small>· Ayrıldı</small>':''}</a>
-   <div><strong>${p.points} / 12</strong><meter min="0" max="12" value="${Math.min(12,p.points)}" aria-label="Ceza puanı"></meter></div>
-   <b class="${p.points>=6?'fia-alert':''}">${p.status}${p.ban?' · '+eventName(p.ban):''}</b>
-   <div class="fia-expiry" ${expiry?'':'hidden'}>${expiry||'—'}</div></li>`;
+  const team=currentTeam(p.team);
+  const driver=p.thumbnail?`<img src="${p.thumbnail}" alt="" loading="lazy">`:`<i>#${p.raceNumber}</i>`;
+  const ticks=Array.from({length:12},(_,i)=>`<i class="${i<p.points?'filled':''}"></i>`).join('');
+  return `<li class="licence" style="--team:${team.color}">
+   <a class="licence-driver" href="#pilot/${p.id}/kararlar/2">
+    <div>${driver}</div><div><small>#${p.raceNumber} · ${p.team}</small><strong>${p.displayName}</strong>${p.id==='umut-kaan-cin'?'<small>Ayrıldı</small>':''}</div>
+   </a>
+   <div class="licence-score"><b>${p.points}<small> / 12</small></b><span class="${p.points>=6?'warn':''}">${p.status}${p.ban?' · '+eventName(p.ban):''}</span></div>
+   <div class="licence-meter" aria-hidden="true">${ticks}</div>
+   <div class="licence-dates">${expiry||'Aktif ceza puanı yok.'}</div></li>`;
  }).join('');
- return `<div class="fia-levels"><span><b>6</b> Disiplin takibi</span><span><b>9</b> Son uyarı</span><span><b>12</b> Sonraki GP’den men</span></div>
- <p class="note">Toplam, hakemlerin belirttiği puanları ve puanı belirtilmeyen cezalar için sitede yapılan değerlendirmeleri içerir.</p>
- <p class="note">Her puan, verildiği etaptan sonraki 10. GP sonunda silinir. Men tamamlanınca bakiye sıfırlanır. <a href="#kurallar">Madde 15 ve 21 ↗</a></p>
- <ul class="fia-board"><li class="fia-pilot fia-head"><span>Pilot</span><span>Ceza puanı</span><span>Durum</span><span>Alındığı ve silineceği yarış</span></li>${rows}</ul>`;
+ return `<div class="licence-banner"><h2>Ceza puanları</h2><div class="licence-key"><span><b>6</b> Disiplin takibi</span><span><b>9</b> Son uyarı</span><span><b>12</b> Bir yarış men</span></div></div>
+ <p class="note">Puanlar sonraki 10. GP sonunda silinir. Men tamamlanınca bakiye sıfırlanır. <a class="text-link" href="#kurallar">Madde 15 ve 21 ↗</a></p>
+ <ul class="licences">${rows}</ul>
+ <p class="note">* Hakem belgesinde puan belirtilmediği için sonradan eklenen disiplin puanı.</p>`;
 }
 export function decisionView(rows){
- const item=d=>`<details class="fia-decision"><summary><span>${d.gp} GP <small>· ${d.session}</small></span><strong>#${d.no} ${d.driver}</strong><b>${d.action}${d.points?' · +'+d.points+' puan<small class="fia-origin">'+origin(d)+'</small>':''}</b></summary>
- <p>Karar #${d.number} · ${d.reason} ${d.assessment?'<br><b>Site değerlendirmesi</b> · '+d.assessment+' ':''}${d.points?'<a href="#cezalar/puanlar">Ceza puanını gör ↗</a>':''}</p></details>`;
+ const item=d=>`<details class="fia-decision"><summary><span>${d.gp} GP <small>· ${d.session}</small></span><strong>#${d.no} ${d.driver}</strong><b>${d.action}${d.points?' · +'+d.points+' puan'+mark(d):''}</b></summary>
+ <p>Karar #${d.number} · ${d.reason} ${d.assessment?'<br><b>* Puan gerekçesi</b> · '+d.assessment+' Bu puan karar belgesinde yer almıyor. ':''}${d.points?'<a href="#cezalar/puanlar">Ceza puanını gör ↗</a>':''}</p></details>`;
  const other=rows.filter(x=>x.review);
  return rows.length?rows.filter(x=>!x.review).map(item).join('')+(other.length?`<details class="fia-other" ${other.length===rows.length?'open':''}><summary>İptaller ve ek yaptırım verilmeyen kararlar (${other.length})</summary>${other.map(item).join('')}</details>`:''):'<p class="empty">Bu seçim için karar yok.</p>';
 }

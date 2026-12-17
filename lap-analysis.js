@@ -133,7 +133,7 @@ export function mountAnalysis(root,event,ui,phase){
    <p class="note">${run.label} · ${run.drivers.length} pilotun karşılaştırmaya uygun en hızlı geçerli turları. Sektör liderleri bu turlardan hesaplandı. Bir lideri seçerek o sektörü karşılaştırabilirsin.</p>
    <details class="trace-method"><summary>Veriler nasıl okunur?</summary>
    <p>Tur ve sektör süreleri oyunun zamanlama kaydından gelir. Ara değerler 5 metrede bir örneklenir. Grafiklerdeki anlık süre farkı, hız ve sektör sürelerine göre hesaplanan bir tahmindir. Fark çizgisi öndeki pilotun rengini alır. Ortanın üstünde A, altında B öndedir. Diğer grafiklerde düz çizgi A, kesik çizgi B pilotunu gösterir. Eksik kayıtlarda çizgiler boş bırakılır.</p>
-   <p>${event.id==='cin'?'Q, Grand Prix sıralamasını, SQ ise sprint sıralamasını gösterir. Bazı oturumlarda kayıt geç başladığı veya kesildiği için tam turu bulunmayan pilotlar listede görünmeyebilir. Sprint yarışının telemetrisi yok.':event.id==='japonya'?'Q1, Q2 ve Q3 listelerinde yalnızca o bölümde geçerli turu olan pilotlar yer alır.':'Avustralya için yalnızca yarış telemetrisi mevcut.'}</p></details>`;
+   <p>${event.id==='cin'?'Q, Grand Prix sıralamasını, SQ ise sprint sıralamasını gösterir. Bazı oturumlarda kayıt geç başladığı veya kesildiği için tam turu bulunmayan pilotlar listede görünmeyebilir. Sprint yarışının telemetrisi yok.':event.id==='japonya'?'Yarışta Ömer Asarkaya’nın en iyi derecesi start turunda geldiği için tam tur çizgisi bulunmuyor. Q1, Q2 ve Q3 listelerinde yalnızca o bölümde geçerli turu olan pilotlar yer alır.':'Avustralya için yalnızca yarış telemetrisi mevcut.'}</p></details>`;
   drawMap();
   pinned=false;
   replay=chartPlayer(get('.trace-board'),run,pair,inspect,()=>[start,end]);

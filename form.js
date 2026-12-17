@@ -58,8 +58,10 @@ export function raceForm(e,excluded={}){
   const tyre=ratios.length>=6?mean(ratios):null;
   const gain=finished(d)&&d.grid?d.grid-d.position:null;
   const pace=d.performance?.comparedLaps>=3?d.performance.pacePercent:null;
+  const penaltySeconds=d.gamePenaltySeconds+(d.fiaSeconds||0);
+  row.penaltySeconds=penaltySeconds;
   const clean=valid(d.gamePenaltySeconds)&&valid(d.trackLimitWarnings)&&d.lapsCompleted>=5?
-   clamp(100-(d.gamePenaltySeconds*1.6+d.trackLimitWarnings*2)*e.telemetry.totalLaps/d.lapsCompleted):null;
+   clamp(100-(penaltySeconds*1.6+d.trackLimitWarnings*2)*e.telemetry.totalLaps/d.lapsCompleted):null;
   row.start=raw?.first&&d.grid?d.grid-raw.first:null;
   row.defense=raw?.defense;
   row.gain=gain;
@@ -72,7 +74,7 @@ export function raceForm(e,excluded={}){
   row.clean=clean;
   row.scores=[
    valid(pace)?clamp(50+pace*.5):null,
-   valid(gain)?clamp(75+gain*3+(row.start??0)*1.5-d.gamePenaltySeconds*.5):null,
+   valid(gain)?clamp(75+gain*3+(row.start??0)*1.5-penaltySeconds*.5):null,
    valid(spread)?clamp(100-spread/25):null,
    valid(tyre)?clamp(80+60*(1-tyre)):null,
    qualiScore(e,{id:d.pilotId,name:d.name}),
@@ -121,9 +123,9 @@ export function awards(e,nameOf=name=>name){
    reason:`${title(r)} temposunu en iyi koruyan pilottu. Art arda attığı geçerli turları ${r.pairs} kez karşılaştırdık. Bunların ${r.closePairs} tanesinde süre farkı ${seconds(v)} saniyeyi geçmedi.`};
  }
  function clean(_,r){
-  const d=r.d,penalty=d.gamePenaltySeconds,warnings=d.trackLimitWarnings;
+  const d=r.d,penalty=r.penaltySeconds,warnings=d.trackLimitWarnings;
   return {detail:penalty+' sn ceza · '+warnings+' uyarı',
-   reason:!penalty&&!warnings?`${title(r)} tüm ${d.lapsCompleted} turu oyun içi zaman cezası veya pist sınırı uyarısı almadan tamamladı.`:
+   reason:!penalty&&!warnings?`${title(r)} tüm ${d.lapsCompleted} turu zaman cezası veya pist sınırı uyarısı almadan tamamladı.`:
     `${title(r)} ${d.lapsCompleted} turda ${penalty} saniye oyun cezası ve ${warnings} pist sınırı uyarısıyla finiş gördü. Tur başına en az puan kaybeden pilot oldu.`};
  }
  const podium=[

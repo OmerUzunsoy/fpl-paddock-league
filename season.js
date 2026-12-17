@@ -1,7 +1,12 @@
 import australia from './australia-weekend.js';
+import suzukaRace from './suzuka-race.js';
+import {weekendRanking} from './power.js';
 import {japanQualifying} from './japan.js';
 import {china} from './china.js';
 
+const suzukaResults=[...japanQualifying,...suzukaRace.drivers.map(({name,pilotId,team,position,grid,status,points})=>
+ ({name,pilotId,team,position,grid,status,points,session:'Yarış'}))];
+const suzukaPower=weekendRanking(suzukaResults,suzukaRace.drivers);
 const asset = (code, photo) => ({
  flag: 'assets/flag-'+code+'.png',
  photo: 'assets/gp-'+String(photo).padStart(2,'0')+'.webp'
@@ -40,16 +45,18 @@ export const newSeason = {
  label:'2. sezon',
  races:rounds.map(([id,name,circuit,code,photo,qualifyingDay,raceDay,sprint],i)=>({
   id, name, circuit, round:i+1, ...asset(code,photo),
-  ...(id==='japonya'?{photo:'assets/suzuka-grid.jpg',traces:['japonya-q3.json','japonya-q2.json','japonya-q1.json']}:{}),
+  ...(id==='japonya'?{photo:'assets/suzuka-grid.jpg',telemetry:suzukaRace,power:suzukaPower,
+   ratingAssessments:suzukaPower.map(({pilotId,score})=>({pilotId,score})),
+   traces:['japonya-yaris.json','japonya-q3.json','japonya-q2.json','japonya-q1.json']}:{}),
   ...(id==='cin'?{photo:'assets/shanghai-sprint.webp'}:{}),
-  startsAt:time(raceDay,'20:00'), completed:i<2, hasSprint:Boolean(sprint),
+  startsAt:time(raceDay,'20:00'), completed:i<3, hasSprint:Boolean(sprint),
   sessions:[
    ...(id==='cin'?[{name:'Sprint sıralaması',label:'11 Aralık · Tamamlandı'},{name:'Sprint',label:'11 Aralık · Tamamlandı'}]:[]),
    {name:'Sıralama',startsAt:time(qualifyingDay,'21:00'),...(id==='japonya'?{label:'15 Aralık · Tamamlandı'}:{})},
    ...(sprint&&id!=='cin'?[{name:'Sprint sıralaması',startsAt:time(raceDay,'19:00')}]:[]),
    {name:'Yarış',startsAt:time(raceDay,'20:00')}
   ],
-  results:id==='japonya'?japanQualifying:[],
+  results:id==='japonya'?suzukaResults:[],
   ...(id==='cin'?china:{}),
   ...(id==='avustralya'?{
    telemetry:australia,

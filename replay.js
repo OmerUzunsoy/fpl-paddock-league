@@ -24,9 +24,9 @@ export function mountReplay(root,event,session,selection,{esc,nameOf,events}){
   return response.json();
  };
  async function load(){
-  const [view,run,coords]=await Promise.all([import('./circuit-view.js'+version),data(file),event.id==='japonya'?data('suzuka-xyz.json'):null]);
+  const [view,run,coords]=await Promise.all([import('./circuit-view.js'+version),data(file),event.id==='japonya'?data(phase(file)==='Yarış'?'suzuka-race-xyz.json':'suzuka-xyz.json'):null]);
   if(disposed)return;
-  const xyz=coords?.[run.label.slice(1)];
+  const xyz=run.label==='Yarış'?coords:coords?.[run.label.slice(1)];
   const id=d=>event.results.find(r=>r.name===d.name&&r.pilotId)?.pilotId;
   const drivers=run.drivers,last=run.map.length-1;
   let pick=(selection||'').split('-').map(Number);
