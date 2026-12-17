@@ -635,3 +635,32 @@ footer>.shell{flex-wrap:wrap}
 [data-theme="dark"] .result-silver { --finish-bg:#323d4f; --finish-ink:#e2ebf9; --finish-line:#8391a6; }
 [data-theme="dark"] .result-bronze { --finish-bg:#483227; --finish-ink:#ffd1b4; --finish-line:#aa775d; }
 [data-theme="dark"] .result-retired { --finish-bg:#502b34; --finish-ink:#ffd5da; --finish-line:#b96974; }
+.fia-board{padding:0;margin:20px 0;list-style:none}
+.fia-pilot,.fia-decision>summary{display:grid;gap:12px;align-items:center;padding:15px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.fia-pilot{grid-template-columns:1.35fr .85fr 1fr 2.3fr}
+.fia-pilot a,.fia-pilot strong,.fia-decision strong{font:750 1.04rem var(--display)}
+.fia-pilot small,.fia-expiry,.fia-decision small{color:var(--muted)}
+.fia-pilot meter{display:block;width:84px;accent-color:#eb442c}
+.fia-pilot a:hover,.fia-decision a,.fia-other>summary{text-decoration:underline}
+.fia-head,.fia-pilot:nth-child(odd),.fia-decision[open]{background:#858da411}
+.fia-head{font-weight:750}
+.fia-levels{display:flex;gap:10px;flex-wrap:wrap}
+.fia-levels span{background:#858da416;padding:9px 12px;border-radius:6px}
+.fia-levels b{padding-right:6px}
+.fia-alert,.fia-levels span:last-child b{color:#ec4636}
+.fia-decision>summary{cursor:pointer;grid-template-columns:1.2fr 1fr 1fr auto}
+.fia-decision>summary:after{content:'+';font-size:1.3rem}
+.fia-decision[open]>summary:after{content:'−'}
+.fia-decision b{text-align:right}
+.fia-decision p,.fia-other>summary{padding:16px 12px;margin:0;line-height:1.5}
+.fia-other>summary{cursor:pointer;font-weight:700}
+@media(max-width:760px){
+ .fia-head{display:none}
+ .fia-pilot{grid-template-columns:1fr auto;gap:6px}
+ .fia-pilot>div:last-child{grid-column:1/-1;font-size:.92rem}
+ .fia-pilot>b{font-size:.86rem;color:var(--muted)}
+ .fia-decision>summary{grid-template-columns:1fr auto auto;gap:6px;padding-inline:5px}
+ .fia-decision>summary span{grid-column:1/-1;font-size:.92rem}
+ .fia-decision b{font-size:.9rem;max-width:35vw}
+ .fia-levels{gap:5px;font-size:.88rem}
+}

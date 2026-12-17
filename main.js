@@ -1,3 +1,4 @@
+import {decisions as fiaDecisions,decisionView,pointsView} from './discipline.js';
 import {replayPage,mountReplay} from './replay.js';
 import {suzukaReport} from './suzuka.js';
 import {seasonRoster,currentPilots,currentTeams,currentTeam,currentTeamMembers,academyTeams,academyPilots} from './roster.js';
@@ -685,24 +686,22 @@ function filterSelect(id,label,choices){
  return '<label>'+label+'<select id="'+id+'"><option value="">Tümü</option>'+choices.map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('')+'</select></label>';
 }
 function cases(rows,archive=true){
+ if(!archive)return decisionView(rows);
  const rounds=archive?L.races:newSeason.races;
  return rows.length ? rows.map(p=>'<details class="case"><summary><span class="round">'+pad(p.round)+'. AYAK</span><strong>'+esc(nameOf(p.name))+'</strong><span class="case-race">'+raceFlag(rounds.find(r=>r.round===p.round))+esc(p.gp)+' GP</span><b>'+esc(sanction(p))+'</b></summary><div><p>'+esc(p.reason||'Gerekçe paylaşılmadı.')+'</p><small>'+esc(p.id)+' · '+esc(p.session)+(p.points!=null?' · '+p.points+' disiplin puanı':'')+'</small></div></details>').join(''):'<p class="empty">Seçilen filtrelerle eşleşen karar bulunamadı.</p>';
 }
 function penaltyCases(archive){
- return archive?driverCases():[...(newSeason.penalties??[])].sort((a,b)=>b.round-a.round);
+ return archive?driverCases():fiaDecisions;
 }
 function penalties(id,seasonKey){
  const roundId=/^\d+$/.test(id??'')?id:'';
  const archive=Boolean(roundId || seasonKey==='1');
  const all=penaltyCases(archive);
- const top=heading('Cezalar','Yarış hakemlerinin kararları ve disiplin puanları',archive?'1. SEZON':'2. SEZON')+
-  '<div class="season-toolbar">'+seasonPicker(archive,'#cezalar/sezon/2','#cezalar/sezon/1')+'</div>';
- if(!all.length){
-  const gameRows=newSeason.races.filter(e=>e.telemetry).reverse().flatMap(e=>e.telemetry.drivers.filter(d=>d.gamePenaltySeconds).map(d=>
-   `<tr><td><a class="result-track" href="${href('sonuclar',e.id)}">${raceFlag(e)}${esc(e.name)}</a></td><td>${resultDriver(d.name,false,d.team)}</td><td>${resultTeam(d.team,false)}</td><td>${d.gamePenaltySeconds} sn</td><td>${d.status==='FIN'?'P'+d.position:esc(d.status)}</td></tr>`));
-  return top+'<p class="note">Bu sezon için henüz hakem kararı yayımlanmadı.</p>'+
-   (gameRows.length?'<section class="race-report"><h2>Oyun cezaları</h2><p class="note">Telemetride görünen süre cezaları sonuçlara dahildir. Bu kayıtlardan disiplin puanı kesilmez.</p>'+table(['Etap','Pilot','Takım','Süre','Sonuç'],gameRows)+'</section>':'');
- }
+ const points=id==='puanlar';
+ const top=heading('Cezalar',archive?'Yarış hakemlerinin kararları':'FPL Hakemler Kurulu · FIA kararları',archive?'1. SEZON':'2. SEZON')+
+  '<div class="season-toolbar">'+seasonPicker(archive,'#cezalar/sezon/2','#cezalar/sezon/1')+'</div>'+
+  (archive?'':`<nav class="insight-tabs" aria-label="Cezalar"><a href="#cezalar" ${points?'':'aria-current="page"'}>Verilen cezalar</a><a href="#cezalar/puanlar" ${points?'aria-current="page"':''}>Ceza puanları</a></nav>`);
+ if(points&&!archive)return top+pointsView();
  const rounds=archive?L.races:newSeason.races;
  const names=[...new Set(all.map(x=>x.name))].sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'tr'));
  const selected=rounds.some(r=>String(r.round)===roundId && all.some(p=>p.round===r.round))?roundId:'';
@@ -754,7 +753,7 @@ function driverDetail(id,seasonKey) {
    key:'2',label:'2. sezon',entered:Boolean(currentPilot),rank:currentStanding?.rank,points:currentPilot?.rosterStatus==='former'?'—':currentStanding?.points??0,
    rating:currentRatings.get(p.id),
    results:seasonTwoResults.filter(row=>row.name===p.name).map(row=>({...row,session:row.session||'Yarış',round:row.event.round,gp:row.event.name})),
-   decisions:penaltyCases(false).filter(x=>x.name===p.name)
+   decisions:penaltyCases(false).filter(x=>x.pilotId===p.id)
   },
   {
    key:'1',label:'1. sezon',entered:Boolean(archivePilot||previous.results.length),rank:previousStanding?.rank,points:previous.points,

@@ -19,7 +19,8 @@
 .ovr-photo .ovr-metric>b{font-size:17cqw;font-weight:900;line-height:.95;letter-spacing:-.08em}
 .ovr-photo .ovr-metric>small{font-size:4.6cqw;font-weight:800;letter-spacing:.08em}
 .ovr-photo .team-emblem{--emblem-width:14cqw;--emblem-height:10cqw;margin-top:2cqw}
-.ovr-photo>em{position:absolute;top:8cqw;right:5cqw;color:#fff;font:italic 850 5.5cqw var(--display);text-shadow:0 1px 4px #171724}
+.ovr-photo>em{position:absolute;z-index:3;top:10cqw;right:5cqw;padding:1.2cqw 3cqw 1.6cqw 2cqw;border-radius:1cqw 2cqw 1cqw 3cqw;background:#10111af2;border-bottom:1cqw solid var(--team);color:white;font:italic 900 9cqw/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pilot-group .roster-card .car-number{font-size:clamp(1.15rem,2vw,1.7rem);padding:4px 8px;border-bottom-width:3px}
 .ovr-photo .ovr-face{position:absolute;right:1%;bottom:0;width:74%;height:92%;object-fit:contain;object-position:bottom center;background:transparent;border:0;border-radius:0;z-index:1}
 .ovr-photo .monogram{display:grid;place-items:center;color:white;font:bold italic 19cqw var(--display)}
 .ovr-name{display:grid;place-items:center;background:#151620;border-top:1.6cqw solid var(--team);color:white;padding:3cqw 0;gap:.4cqw;text-align:center}
