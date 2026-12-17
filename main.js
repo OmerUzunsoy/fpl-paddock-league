@@ -400,7 +400,7 @@ function ratingLeaderboard(rows,ratings,archive,showCards) {
    '<td><a class="rated-driver" href="'+url+'">'+portrait(p,'row-portrait')+
    '<span><strong>'+identity+'</strong><small>'+teamName+'</small></span></a></td>'+
    '<td>'+teamLabel(p.team,archive)+'</td><td>'+p.points+'</td>'+
-   '<td><a href="'+url+'" class="rating-total"><b class="rating-value">'+(score??'—')+'</b>'+ratingDelta(ratings.get(p.id),archive)+(archive?'':'<small> Neden?</small>')+'</a></td></tr>';
+   '<td><a href="'+url+'" class="rating-total"><b class="rating-value">'+(score??'—')+'</b>'+ratingDelta(ratings.get(p.id),archive)+'</a></td></tr>';
  });
  return table(['Sıra','Pilot','Takım','Puan','Reyting ↓'],entries,'rating-board');
 }

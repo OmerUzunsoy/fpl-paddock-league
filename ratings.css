@@ -5,9 +5,9 @@
 .ovr-tools [aria-current],.ovr-tools a:hover,.ovr-title a:hover{color:var(--paper);background:var(--ink)}
 .ovr-method li{margin:.65rem 0;max-width:92ch}
 .ovr-set{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding:22px 0}
-.ovr-set>a,.ovr-showcase{border-radius:6px 20px 6px 6px;background:repeating-linear-gradient(125deg,transparent 0 33px,#ffffff06 33px 36px),radial-gradient(ellipse at 50% 25%,#373948,#12131b 82%);padding:16px;color:white;min-width:0}
-.ovr-set>a{border:1px solid #ffffff21;transition:border-color .2s}
-.ovr-set>a:hover{border-color:#f43b2c}
+.ovr-set>article,.ovr-showcase{border-radius:6px 20px 6px 6px;background:repeating-linear-gradient(125deg,transparent 0 33px,#ffffff06 33px 36px),radial-gradient(ellipse at 50% 25%,#373948,#12131b 82%);padding:16px;color:white;min-width:0}
+.ovr-set>article{border:1px solid #ffffff21;transition:border-color .2s}
+.ovr-set>article:hover{border-color:#f43b2c}
 .ovr-rank{font:700 .92rem var(--display);margin-bottom:14px;color:#f0eef5}
 .ovr-rank span{font:600 .88rem var(--body);color:#dedfeb}
 .ovr-card{--base:#99a5b2;--shine:#f4f9ff;--shade:#657583;--plate:polygon(0 10%,11% 3%,38% 3%,50% 0,62% 3%,89% 3%,100% 10%,100% 87%,90% 93%,50% 100%,10% 93%,0 87%);width:100%;max-width:350px;margin:auto;container-type:inline-size;clip-path:var(--plate);padding:3px;background:linear-gradient(125deg,var(--shade),var(--shine) 20%,var(--base) 47%,var(--shade) 72%,var(--shine));color:#15141c;isolation:isolate}
@@ -16,8 +16,8 @@
 .ovr-inlay{clip-path:var(--plate);position:relative;overflow:hidden;background:linear-gradient(104deg,var(--base),var(--shine) 37%,var(--base) 88%,var(--shade));font-family:var(--display)}
 .ovr-photo{height:74cqw;position:relative;isolation:isolate;display:flex;align-items:center;overflow:hidden;background:repeating-linear-gradient(125deg,#fff0 0 16px,#ffffff22 16px 18px),linear-gradient(115deg,transparent 41%,color-mix(in srgb,var(--team) 58%,#181925) 41%,#171825 90%)}
 .ovr-photo>div{position:relative;z-index:2;display:flex;align-items:center;flex-direction:column;margin-left:7cqw;gap:1cqw}
-.ovr-photo>div>b{font-size:17cqw;font-weight:900;line-height:.95;letter-spacing:-.08em}
-.ovr-photo>div>small{font-size:4.6cqw;font-weight:800;letter-spacing:.08em}
+.ovr-photo .ovr-metric>b{font-size:17cqw;font-weight:900;line-height:.95;letter-spacing:-.08em}
+.ovr-photo .ovr-metric>small{font-size:4.6cqw;font-weight:800;letter-spacing:.08em}
 .ovr-photo .team-emblem{--emblem-width:14cqw;--emblem-height:10cqw;margin-top:2cqw}
 .ovr-photo>em{position:absolute;top:8cqw;right:5cqw;color:#fff;font:italic 850 5.5cqw var(--display);text-shadow:0 1px 4px #171724}
 .ovr-photo .ovr-face{position:absolute;right:1%;bottom:0;width:74%;height:92%;object-fit:contain;object-position:bottom center;background:transparent;border:0;border-radius:0;z-index:1}
@@ -26,8 +26,8 @@
 .ovr-name strong{font:800 7cqw/1.1 var(--display);letter-spacing:-.04em}
 .ovr-name small{font:600 4.6cqw var(--body);color:#e2e4ec}
 .ovr-attributes{display:grid;grid-template-columns:repeat(4,1fr);padding:4.6cqw 1cqw 3.2cqw;row-gap:3cqw}
-.ovr-attributes span{display:grid;justify-items:center;font:700 3.9cqw/1.15 var(--body);gap:1cqw}
-.ovr-attributes span:not(:nth-child(4n)){border-right:1px solid #17172235}
+.ovr-attributes .ovr-metric{display:grid;justify-items:center;font:700 3.9cqw/1.15 var(--body);gap:1cqw}
+.ovr-attributes .ovr-metric:not(:nth-child(4n)){border-right:1px solid #17172235}
 .ovr-attributes b{font:900 8cqw/1 var(--display);font-variant-numeric:tabular-nums}
 .ovr-series{width:75%;margin:auto;border-top:1px solid #15162255;display:flex;align-items:center;justify-content:center;gap:2cqw;font-size:3.65cqw;font-weight:800;letter-spacing:.08em;padding:2.5cqw 0 8cqw}
 .ovr-series i{width:2.8cqw;height:2.8cqw;background:#171826;transform:skew(-20deg)}
@@ -60,8 +60,6 @@
  .ovr-details .plot-tick:first-of-type{font-size:.72rem}
  .ovr-title h2{margin:0}
 }
-.rating-total small{text-decoration:underline}
-@media(max-width:650px){.rating-total small{display:none}}
 .ovr-details{min-width:0;align-self:center}
 .ovr-caption{font:700 1rem var(--display);color:var(--muted);margin-bottom:8px}
 .ovr-details h3{font-size:clamp(1.45rem,3vw,2.1rem)}
@@ -74,6 +72,24 @@
 .ovr-summary,.ovr-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
 .ovr-summary>div,.ovr-guide>div{padding:12px;background:#8191a414;border-radius:6px}
 .ovr-summary b{font:750 1.12rem var(--display)}
-.ovr-tip{border-left:3px solid #ed3038;padding-left:12px;line-height:1.5;margin:18px 0}
 .ovr-events .insight-dark{overflow:auto}
 @media(max-width:560px){.ovr-guide{grid-template-columns:1fr;gap:4px}.ovr-summary{gap:6px}.ovr-summary>div{padding:8px}.ovr-factor small{font-size:.85rem}.ovr-profile .ovr-details{grid-row:1}}
+.ovr-set>article{position:relative}
+.ovr-rank::after{content:"";position:absolute;inset:0}
+.ovr-set .ovr-card{pointer-events:none}
+.ovr-card .ovr-metric{appearance:none;display:grid;place-items:center;position:relative;pointer-events:auto;background:none;color:inherit;border:0;border-radius:0;padding:0;cursor:help;font:inherit;line-height:1.1;gap:1cqw}
+.ovr-metric small{font:inherit}
+.ovr-metric b{position:relative}
+.ovr-metric:hover,.ovr-metric:focus-visible{background:#fff5;border-radius:5px;outline:1px solid #17172255}
+.ovr-arrow{position:absolute;top:50%;left:calc(100% + .55cqw);transform:translateY(-50%);width:3.65cqw;display:grid}
+.ovr-photo .ovr-arrow{width:5.5cqw;left:calc(100% + 1.25cqw)}
+.ovr-arrow svg{width:100%;fill:#00743c;filter:drop-shadow(0 1px 1px #ffffff9c)}
+.ovr-arrow.down svg{transform:rotate(180deg);fill:#bf1022}
+.ovr-help{position:fixed;z-index:10000;pointer-events:none;display:grid;gap:5px;padding:13px 16px;width:min(264px,calc(100vw - 16px));box-sizing:border-box;border:1px solid #ffffff30;background:#171822;color:white;border-radius:9px;box-shadow:0 6px 24px #0004;font:500 .96rem/1.35 var(--body)}
+.ovr-help small{color:#ffd88a;font-size:.88rem}
+.ovr-summary.strengths>div{background:none;padding-block:3px}
+.ovr-trust.medium{color:#b54a00}
+.ovr-trust.high{color:#007441}
+.ovr-trust.low{color:var(--muted)}
+[data-theme="dark"] .ovr-trust.medium{color:#ffab49}
+[data-theme="dark"] .ovr-trust.high{color:#75e4ae}
