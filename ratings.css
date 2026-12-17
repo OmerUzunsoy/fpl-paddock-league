@@ -73,3 +73,9 @@
  .ovr-details .plot-tick:first-of-type{font-size:.72rem}
  .ovr-title h2{margin:0}
 }
+.ovr-why{border-left:3px solid #e93245;background:rgba(125,143,163,.12);padding:14px 16px;margin:0 0 20px;line-height:1.5}
+.ovr-why p{margin:5px 0 0}
+.ovr-why b{white-space:nowrap}
+.ovr-hint,.rating-total small{font-size:.85rem;color:var(--muted)}
+.rating-total small{text-decoration:underline}
+@media(max-width:650px){.rating-total small{display:none}}

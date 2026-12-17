@@ -43,15 +43,31 @@ export function ratingViews(ui){
    return `<a href="#pilot/${p.id}/reyting/2"><div class="ovr-rank"><b>${i+1}. sıra</b>${h?.round===lastRound?'<span>'+esc(h.gp)+' '+roundDelta(h.delta)+'</span>':'<span>Son etapta ölçüm yok</span>'}</div>${card(p)}</a>`;
   }).join('')+'</div>';
  }
+ const decimal=n=>n.toFixed(2).replace('.',',');
+ const impact=(entry,i)=>(entry.attributes[i]-entry.before[i])*weights[i]/100;
+ const contribution=n=>(n>0?'+':'')+decimal(n);
+ function explain(entry){
+  const measured=entry.marks.flatMap((m,i)=>m.weight?[i]:[]);
+  const changes=measured.filter(i=>impact(entry,i)).sort((a,b)=>Math.abs(impact(entry,b))-Math.abs(impact(entry,a)));
+  const total=values=>values.reduce((s,v,i)=>s+v*weights[i],0)/100;
+  const lead=changes[0]??measured[0];
+  const reason=changes.length
+   ? 'En büyük etki '+skills[lead].toLocaleLowerCase('tr-TR')+' özelliğinden geldi ('+contribution(impact(entry,lead))+' OVR).'
+   : 'Yeni ölçümler, yuvarlama sonrası karttaki özellikleri değiştirmedi.';
+  const only=measured.length===1&&measured[0]===4?'Bu etapta yalnızca sıralama değerlendirildi. Diğer beş özellik korundu. ':'';
+  const rounding=!entry.delta&&changes.length?' Her iki değer de '+entry.current+' puana yuvarlandığı için reyting aynı kaldı.':'';
+  return '<div class="ovr-why"><strong>'+esc(entry.gp)+' GP · '+esc(entry.marks[lead].note)+'</strong><p>'+only+reason+' Ağırlıklı toplam <b>'+decimal(total(entry.before))+' → '+decimal(total(entry.attributes))+'</b>.'+rounding+'</p></div>';
+ }
  function breakdown(rating){
-  return '<div class="ovr-events"><h3>Reyting nasıl değişti?</h3>'+rating.history.slice().reverse().map((entry,j)=>{
+  return '<div class="ovr-events"><h3>Reyting neden değişti?</h3>'+rating.history.slice().reverse().map((entry,j)=>{
    const rows=entry.marks.map((m,i)=>{
     const diff=entry.attributes[i]-entry.before[i];
     return `<div class="ovr-evidence"><div><b>${skills[i]}</b><small>${esc(m.note||'Ölçüm yok · Önceki değer korundu')}</small></div>
      <div><b>${m.value==null?'—':m.value.toFixed(1).replace('.',',')}</b><small>${m.weight?'× '+m.weight.toLocaleString('tr-TR',{maximumFractionDigits:2}):''}</small></div>
-     <div>${entry.before[i]} → <b>${entry.attributes[i]}</b> ${roundDelta(diff)}</div></div>`;
+     <div>${entry.before[i]} → <b>${entry.attributes[i]}</b> ${roundDelta(diff)}<small>${m.weight?contribution(impact(entry,i))+' OVR':'Ölçüm yok'}</small></div></div>`;
    }).join('');
    return `<details ${j===0?'open':''}><summary>${esc(entry.gp)} GP <span>${entry.previous} → ${entry.current} OVR ${roundDelta(entry.delta)}</span></summary>
+   ${j?explain(entry):''}<p class="ovr-hint">Etap notunun altındaki katsayı, ölçümün sezon ortalamasındaki ağırlığıdır. Karttaki değişimin altında genel reytinge etkisini görebilirsin.</p>
    <div class="ovr-evidence ovr-head"><span>Özellik ve ölçüm</span><span>Etap notu</span><span>Karttaki değişim</span></div>${rows}</details>`;
   }).join('')+'</div>';
  }
@@ -62,7 +78,7 @@ export function ratingViews(ui){
   const rows=skills.map((s,i)=>`<div><span>${s} <small>%${weights[i]}</small></span><meter min="0" max="99" value="${r.attributes[i]}" aria-label="${s}"></meter><b>${r.attributes[i]}</b></div>`).join('');
   return `<div id="profil-reyting" class="ovr-panel"><div class="ovr-title"><h2>Pilot reytingi</h2><a href="#pilotlar/2/kartlar">Tüm pilot kartları ↗</a></div>
    <div class="ovr-profile"><div class="ovr-showcase" style="--team:${currentTeam(p.team).color}">${card(p)}</div>
-   <div class="ovr-details"><h3>Genel reytinge katkı</h3>
+   <div class="ovr-details">${changed?explain(changed):'<p>Henüz ölçüm yok. Başlangıç reytingi 65.</p>'}<h3>Genel reytinge katkı</h3>
    <div class="skill-bars">${rows}</div>
    <h3>Reyting gelişimi ${changed?roundDelta(changed.delta):''}</h3>
    <div class="insight-dark">${graph}</div>

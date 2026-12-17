@@ -328,8 +328,9 @@ function academyLabel(p){
  if(!p.academy)return '';
  return `<span class="academy-label"><img src="${esc(currentTeam(p.academy).logo)}" alt="">${esc(p.academy)} Akademisi</span>`;
 }
+const ratingRounds=[...new Set([...currentRatings.values()].flatMap(r=>r.history.map(h=>h.round)))].sort((a,b)=>a-b);
 function ratingDelta(rating,archive) {
- const round=(archive?archiveScoredRounds:currentScoredRounds).at(-1);
+ const round=(archive?archiveScoredRounds:ratingRounds).at(-1);
  const review=rating?.history.at(-1);
  if(!review || review.round!==round)return '';
  const {delta,previous,current,gp}=review;
@@ -373,7 +374,7 @@ function seasonPilotRows(archive,throughRound=archive?current:Infinity) {
  });
 }
 function ratingLeaderboard(rows,ratings,archive,showCards) {
- const previousRound=(archive?archiveScoredRounds:currentScoredRounds).at(-2);
+ const previousRound=(archive?archiveScoredRounds:ratingRounds).at(-2);
  // Apply the same tie-breaks to both snapshots so arrows reflect the displayed order.
  function ordered(pilots,round) {
   return pilots.map(p=>{
@@ -387,7 +388,7 @@ function ratingLeaderboard(rows,ratings,archive,showCards) {
  const previous=previousRound==null?[]:ordered(seasonPilotRows(archive,previousRound),previousRound);
  const priorRanks=new Map(previous.map(({p},index)=>[p.id,index+1]));
  const ranked=ordered(rows);
- if(showCards)return cardsUI.collection(ranked,currentScoredRounds.at(-1));
+ if(showCards)return cardsUI.collection(ranked,ratingRounds.at(-1));
  const entries=ranked.map(({p,score},index)=>{
   const rank=index+1;
   const change=(priorRanks.get(p.id)??rank)-rank;
@@ -399,7 +400,7 @@ function ratingLeaderboard(rows,ratings,archive,showCards) {
    '<td><a class="rated-driver" href="'+url+'">'+portrait(p,'row-portrait')+
    '<span><strong>'+identity+'</strong><small>'+teamName+'</small></span></a></td>'+
    '<td>'+teamLabel(p.team,archive)+'</td><td>'+p.points+'</td>'+
-   '<td><span class="rating-total"><b class="rating-value">'+(score??'—')+'</b>'+ratingDelta(ratings.get(p.id),archive)+'</span></td></tr>';
+   '<td><a href="'+url+'" class="rating-total"><b class="rating-value">'+(score??'—')+'</b>'+ratingDelta(ratings.get(p.id),archive)+(archive?'':'<small> Neden?</small>')+'</a></td></tr>';
  });
  return table(['Sıra','Pilot','Takım','Puan','Reyting ↓'],entries,'rating-board');
 }
@@ -797,7 +798,7 @@ function driverDetail(id,seasonKey) {
     ${p.portrait?'<img class="profile-driver'+(p.leaguePortrait?' league-driver':'')+'" src="'+esc(p.portrait)+'" data-alternate="'+esc(portraitUrl(p)||'')+'" alt="'+esc(portraitAlt(p))+'">':t.car?'<img class="profile-car" src="'+esc(t.car)+'" alt="'+esc(t.name)+' aracı">':''}
    </div>
  </section>
- <div class="profile-jumps" aria-label="Profil bölümleri">${[['istatistik','İstatistikler'],...(currentRatings.has(p.id)&&activeKey!=='1'?[['reyting','Pilot kartı']]:[]),['sonuclar','Yarış geçmişi'],['kararlar','Hakem kararları'],['bilgiler','Pilot bilgileri']].map(([key,label])=>'<a href="'+profileUrl+'/'+key+'/'+activeKey+'">'+label+'</a>').join('')}</div>
+ <div class="profile-jumps" aria-label="Profil bölümleri">${[['istatistik','İstatistikler'],...(currentRatings.has(p.id)&&activeKey!=='1'?[['reyting','Kart ve reyting açıklaması']]:[]),['sonuclar','Yarış geçmişi'],['kararlar','Hakem kararları'],['bilgiler','Pilot bilgileri']].map(([key,label])=>'<a href="'+profileUrl+'/'+key+'/'+activeKey+'">'+label+'</a>').join('')}</div>
  <section id="profil-istatistik" class="profile-section"><div class="profile-season-heading"><h2>İstatistikler</h2>${picker}</div>${statsMarkup}${studio.profile(p,seasons,activeKey)}</section>
  <section id="profil-sonuclar" class="profile-section"><h2>Yarış geçmişi</h2>${history.length?table([all?'Grand Prix ve sezon':'Grand Prix','Oturum','Sonuç','Puan'],history):'<p class="note">Seçili sezonda kayıtlı yarış sonucu yok.</p>'}</section>
  <section id="profil-kararlar" class="profile-section"><div class="profile-section-heading"><h2>Hakem kararları</h2>${!all&&selected.key==='1'&&selected.entered?'<p>1. sezon sonundaki disiplin puanı · '+licence(p.name).points+'</p>':''}</div>
