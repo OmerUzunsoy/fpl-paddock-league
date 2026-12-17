@@ -1,4 +1,4 @@
-import {ghostPlayer,controls} from './ghost.js';
+import {chartPlayer,controls} from './ghost.js';
 import {currentTeam} from './roster.js';
 export const analysisShell=()=>'<section class="lap-analysis" aria-label="Hızlı tur analizi"><p role="status">Tur verileri yükleniyor…</p></section>';
 const clock=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0');
@@ -95,11 +95,11 @@ export function mountAnalysis(root,event,ui,phase){
     <div class="trace-main">
      <div class="trace-left">
       <div class="trace-map-title"><b>${esc(event.circuit)} · ${run.label}</b><span>${meters(run.length)}</span></div>
-      ${controls}
+      <a class="ghost-link" href="#hayalet/${event.id}/${run.label}/${pick.join('-')}"><span>3D Hayalet Tur</span><small>BETA</small><b>↗</b></a>
       <div class="trace-map"></div>
-      <div class="ghost-distance"><b data-separation></b><strong data-distance></strong></div>
+      ${controls}
       <div class="trace-key"><span class="c0">A · ${name(a)}</span><span class="c1">B · ${name(b)}</span></div>
-      <p class="trace-tip">Mesafeler A / B sırasındadır. A ve B aynı anda başlar. Konumlar tur sürelerinden tahmin edilir. Pist renkleri her 100 metrede kimin zaman kazandığını gösterir.${a.team===b.team?' Takım arkadaşlarını ayırmak için iki farklı ton kullandık.':''}</p>
+      <p class="trace-tip">Pist renkleri her 100 metrede kimin zaman kazandığını gösterir.${a.team===b.team?' Takım arkadaşlarını ayırmak için iki farklı ton kullandık.':''}</p>
       <div class="trace-fastest"></div>
       <div class="split-labels"><span>Sn</span><span class="c0">A</span><span class="c1">B</span><span>Fark</span></div>
       <div class="trace-splits">${[0,1,2].map(k=>{
@@ -136,7 +136,7 @@ export function mountAnalysis(root,event,ui,phase){
    <p>${event.id==='cin'?'Q, Grand Prix sıralamasını, SQ ise sprint sıralamasını gösterir. Bazı oturumlarda kayıt geç başladığı veya kesildiği için tam turu bulunmayan pilotlar listede görünmeyebilir. Sprint yarışının telemetrisi yok.':event.id==='japonya'?'Q1, Q2 ve Q3 listelerinde yalnızca o bölümde geçerli turu olan pilotlar yer alır.':'Avustralya için yalnızca yarış telemetrisi mevcut.'}</p></details>`;
   drawMap();
   pinned=false;
-  replay=ghostPlayer(get('.trace-board'),run,pair,col,inspect,()=>[start,end]);
+  replay=chartPlayer(get('.trace-board'),run,pair,inspect,()=>[start,end]);
   setRange(0,last,0);
  }
  function drawMap(){
@@ -154,7 +154,7 @@ export function mountAnalysis(root,event,ui,phase){
    const [x,y]=run.map[i];
    return `<circle cx="${x}" cy="${y}" r="${pad*.59}" fill="#15151e" stroke="#fff" stroke-width="${pad*.055}"/><text x="${x}" y="${y+pad*.18}" font-size="${pad*.53}" text-anchor="middle" fill="white" font-weight="700">S${k+1}</text>`;
   }).join('');
-  get('.trace-map').innerHTML=`<svg role="img" aria-label="Pistte hızlı olunan bölümler" viewBox="${left-pad} ${top-pad} ${w+2*pad} ${h+2*pad}">${paths}${marks}</svg>`;
+  get('.trace-map').innerHTML=`<svg role="img" aria-label="Pistte hızlı olunan bölümler" viewBox="${left-pad} ${top-pad} ${w+2*pad} ${h+2*pad}">${paths}${marks}<circle class="trace-marker" r="${pad*.36}" stroke="#15151e" stroke-width="${pad*.12}" fill="white"/></svg>`;
  }
  function setRange(lo,hi,part){
   start=lo;end=hi;sector=part;
@@ -213,6 +213,8 @@ export function mountAnalysis(root,event,ui,phase){
  }
  function inspect(i,playing=false){
   at=i;
+  const dot=get('.trace-marker');
+  dot.setAttribute('cx',run.map[i][0]);dot.setAttribute('cy',run.map[i][1]);
   if(!playing)replay.seek(i);
   get('.trace-plot').classList.toggle('locked',pinned&&!playing);
   root.querySelectorAll('.ers-duo>div').forEach((el,n)=>{

@@ -1,3 +1,4 @@
+import {replayPage,mountReplay} from './replay.js';
 import {suzukaReport} from './suzuka.js';
 import {seasonRoster,currentPilots,currentTeams,currentTeam,currentTeamMembers,academyTeams,academyPilots} from './roster.js';
 import {calculateRecords} from './records.js';
@@ -22,7 +23,7 @@ protectImages();
 const main = document.querySelector('main');
 let restorePickerFocus;
 let pilotCardObserver;
-let lapComparison,analysis;
+let lapComparison,analysis,replay;
 const current = L.currentRound;
 const isPointsSession = row => !row.session || row.session==='Yarış' || row.session==='Sprint';
 const seasonTwoResults = newSeason.races.flatMap(event=>event.results.map(row=>({...row,event})));
@@ -976,6 +977,7 @@ function render(){
  routes.karsilastir=()=>studio.compare(id,session,seasonKey);
  routes.oduller=()=>studio.awardPage(id);
  routes.sampiyona=()=>titleStudio.page(id);
+ routes.hayalet=()=>replayPage(event);
  routes.tahmin=()=>titleStudio.prediction();
  routes.sampiyonlar=hallPage;
  const route=page||'anasayfa';
@@ -984,6 +986,7 @@ function render(){
  pilotCardObserver?.disconnect();
  lapComparison?.dispose();
  analysis?.dispose();
+ replay?.dispose();
  main.innerHTML=route==='anasayfa'?home(event):'<div class="shell page">'+(Object.hasOwn(routes,route)?routes[route]():missing())+'</div>';
  main.querySelector('#contact-driver')?.addEventListener('change',({target})=>{
   main.querySelectorAll('.contact-grid tbody tr').forEach(row=>row.hidden=!!target.value&&row.dataset.a!==target.value&&row.dataset.b!==target.value);
@@ -1001,6 +1004,7 @@ function render(){
   }catch(error){download.textContent='İndirme başarısız · Tekrar dene';console.error(error)}
   finally{download.disabled=false;setTimeout(()=>download.textContent=label,3000)}
  };
+ replay=route==='hayalet'?mountReplay(main.querySelector('.replay'),event,session,seasonKey,{esc,nameOf,events:newSeason.races}):null;
  const activeTab=main.querySelector('.race-data-tabs [aria-current]');
  mountFuel(main.querySelector('.fuel-report'),event,ratingRows.get(event?.id));
  if(activeTab)activeTab.parentNode.scrollLeft=Math.max(0,activeTab.offsetLeft-activeTab.parentNode.clientWidth/2+activeTab.clientWidth/2);
