@@ -1,6 +1,6 @@
 import {ghostClock,elapsed} from './ghost.js';
 import {traceColors} from './lap-analysis.js';
-const phase=file=>file.match(/-(s?q[123])\.json$/i)?.[1].toUpperCase()||'Yarış';
+const phase=file=>file.match(/-(s?q[123]?)\.json$/i)?.[1].toUpperCase()||'Yarış';
 const controls=[['duo','İkili'],['a','Takip A'],['b','Takip B'],['free','Serbest'],['wide','Kuş bakışı']];
 const mm=v=>Math.round(v).toLocaleString('tr-TR')+' m';
 export function replayPage(event){
@@ -24,9 +24,9 @@ export function mountReplay(root,event,session,selection,{esc,nameOf,events}){
   return response.json();
  };
  async function load(){
-  const [view,run,coords]=await Promise.all([import('./circuit-view.js'+version),data(file),event.id==='japonya'?data(phase(file)==='Yarış'?'suzuka-race-xyz.json':'suzuka-xyz.json'):null]);
+  const [view,run,coords]=await Promise.all([import('./circuit-view.js'+version),data(file),event.coordinates?data(event.coordinates):event.id==='japonya'?data(phase(file)==='Yarış'?'suzuka-race-xyz.json':'suzuka-xyz.json'):null]);
   if(disposed)return;
-  const xyz=run.label==='Yarış'?coords:coords?.[run.label.slice(1)];
+  const xyz=(event.coordinates||run.label==='Yarış')?coords:coords?.[run.label.slice(1)];
   const id=d=>event.results.find(r=>r.name===d.name&&r.pilotId)?.pilotId;
   const drivers=run.drivers,last=run.map.length-1;
   let pick=(selection||'').split('-').map(Number);
@@ -64,7 +64,7 @@ export function mountReplay(root,event,session,selection,{esc,nameOf,events}){
      <div class="g-pedals"><span>Gaz</span><i><u></u></i><span>Fren</span><i><u></u></i></div></article>`).join('')}</div>
    </section>
    <p class="note">Kuş bakışında pisti sürükle, tekerlekle veya iki parmakla yakınlaştır. ⌖ ile pistin tamamına dön. Diğer açılarda sürükleyerek kamerayı çevir. Boşlukla duraklat, yön tuşlarıyla birer saniye ilerle veya geri git.</p>
-   <p class="note">${xyz?'Pist yüksekliği ve sürüş çizgileri Suzuka telemetrisinden hesaplandı. Ayrık görünüm, zaman farkını koruyarak araçları iki ayrı şeritte gösterir.':'Arşivde yükseklik ve ayrı sürüş çizgileri bulunmuyor. Araçlar ortak pist çizgisinin iki yanında temsili olarak gösterilir.'} Ara konumlar tur ve sektör sürelerinden tahmin edilir. Pist çevresi ve araçlar temsilidir. Uzun veri kesintilerinde araç gizlenir.</p>`;
+   <p class="note">${xyz?'Pist yüksekliği ve sürüş çizgileri pist telemetrisinden hesaplandı. Ayrık görünüm, zaman farkını koruyarak araçları iki ayrı şeritte gösterir.':'Arşivde yükseklik ve ayrı sürüş çizgileri bulunmuyor. Araçlar ortak pist çizgisinin iki yanında temsili olarak gösterilir.'} Ara konumlar tur ve sektör sürelerinden tahmin edilir. Pist çevresi ve araçlar temsilidir. Uzun veri kesintilerinde araç gizlenir.</p>`;
   stage=view.circuit(root,run,xyz);
   const cards=all('.g-pair article'),tags=all('.g-tag'),dots=all('.g-mini circle'),slider=get('input');
   let pair,clocks,duration,colors;

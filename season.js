@@ -1,6 +1,7 @@
 import australia from './australia-weekend.js';
 import suzukaRace from './suzuka-race.js';
 import {weekendRanking} from './power.js';
+import {bahrainQualifying} from './bahrain.js';
 import {japanQualifying} from './japan.js';
 import {china} from './china.js';
 
@@ -48,15 +49,16 @@ export const newSeason = {
   ...(id==='japonya'?{photo:'assets/suzuka-grid.jpg',telemetry:suzukaRace,power:suzukaPower,
    ratingAssessments:suzukaPower.map(({pilotId,score})=>({pilotId,score})),
    traces:['japonya-yaris.json','japonya-q3.json','japonya-q2.json','japonya-q1.json']}:{}),
+  ...(id==='bahreyn'?{traces:['bahreyn-q.json'],coordinates:'bahreyn-xyz.json'}:{}),
   ...(id==='cin'?{photo:'assets/shanghai-sprint.webp'}:{}),
   startsAt:time(raceDay,'20:00'), completed:i<3, hasSprint:Boolean(sprint),
   sessions:[
    ...(id==='cin'?[{name:'Sprint sıralaması',label:'11 Aralık · Tamamlandı'},{name:'Sprint',label:'11 Aralık · Tamamlandı'}]:[]),
-   {name:'Sıralama',startsAt:time(qualifyingDay,'21:00'),...(id==='japonya'?{label:'15 Aralık · Tamamlandı'}:{})},
+   {name:'Sıralama',startsAt:time(qualifyingDay,'21:00'),...(id==='japonya'?{label:'15 Aralık · Tamamlandı'}:id==='bahreyn'?{label:'18 Aralık · Tamamlandı'}:{})},
    ...(sprint&&id!=='cin'?[{name:'Sprint sıralaması',startsAt:time(raceDay,'19:00')}]:[]),
    {name:'Yarış',startsAt:time(raceDay,'20:00')}
   ],
-  results:id==='japonya'?suzukaResults:[],
+  results:id==='japonya'?suzukaResults:id==='bahreyn'?bahrainQualifying:[],
   ...(id==='cin'?china:{}),
   ...(id==='avustralya'?{
    telemetry:australia,

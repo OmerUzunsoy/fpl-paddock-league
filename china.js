@@ -60,11 +60,13 @@ export function chinaReport(event,tab,url,ui){
  return nav+sessionTable(rows,label,prefix,race,info,url,ui);
 }
 export function sessionTable(rows,label,prefix,race,info,url,{table,rankCell,resultDriver,resultTeam}){
- const best=[0,1,2].map(i=>Math.min(...rows.map(r=>r.times?.[i]||Infinity)));
- return `<section class="race-report"><div class="analysis-heading"><h2>${label}</h2>${race||!url?'':`<a class="text-link" href="${url}/analiz/${prefix}3">Hızlı turları karşılaştır</a>`}</div><p class="note">${info}</p>`+
- table(['Sıra','Pilot','Takım',...race?['Puan']:[prefix+'1',prefix+'2',prefix+'3','Final farkı']],rows.map(r=>
+ const single=!race&&rows.every(r=>r.times?.length===1);
+ const final=single?0:2;
+ const best=(single?[0]:[0,1,2]).map(i=>Math.min(...rows.map(r=>r.times?.[i]||Infinity)));
+ return `<section class="race-report"><div class="analysis-heading"><h2>${label}</h2>${race||!url?'':`<a class="text-link" href="${url}/analiz/${prefix}${single?'':'3'}">Hızlı turları karşılaştır</a>`}</div><p class="note">${info}</p>`+
+ table(['Sıra','Pilot','Takım',...race?['Puan']:single?['Tur süresi','Fark']:[prefix+'1',prefix+'2',prefix+'3','Final farkı']],rows.map(r=>
   `<tr><td>${rankCell(r.position)}</td><td>${resultDriver(r.name,false,r.team)}</td><td>${resultTeam(r.team,false)}</td>`+
   (race?`<td class="points">${r.points}</td>`:best.map((v,i)=>`<td class="${r.times[i]===v?'q-best':''}">${r.times[i]===null?'Süresiz':time(r.times[i])}</td>`).join('')+
-  `<td>${r.times[2]&&r.position!==1?'+'+((r.times[2]-best[2])/1000).toFixed(3):'—'}</td>`)+
+  `<td>${r.times[final]&&r.position!==1?'+'+((r.times[final]-best[final])/1000).toFixed(3):'—'}</td>`)+
   '</tr>'),'race-qualifying-table china-results')+'</section>';
 }

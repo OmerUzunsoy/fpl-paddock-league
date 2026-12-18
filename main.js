@@ -1,5 +1,6 @@
 import {decisions as fiaDecisions,decisionView,pointsView} from './discipline.js';
 import {replayPage,mountReplay} from './replay.js';
+import {sessionTable} from './china.js';
 import {suzukaReport} from './suzuka.js';
 import {seasonRoster,currentPilots,currentTeams,currentTeam,currentTeamMembers,academyTeams,academyPilots} from './roster.js';
 import {calculateRecords} from './records.js';
@@ -554,8 +555,12 @@ function newEventDetail(event,tab,fromResults=false){
  const url=href(fromResults?'sonuclar':'yaris',event.id);
  const head=(fromResults?'':'<a class="back" href="#takvim/2">Yarış takvimi</a>')+heading(event.name,event.circuit||'Pist açıklanacak','2. SEZON',event)+
   (fromResults?resultsFilter(false,event.id):'')+
-  (event.traces?'<nav class="race-data-tabs" aria-label="Etap verileri"><a href="'+url+'"'+(tab==='analiz'?'':' aria-current="page"')+'>Program ve sonuçlar</a><a href="'+url+'/analiz"'+(tab==='analiz'?' aria-current="page"':'')+'>Hızlı tur analizi</a></nav>':'');
+  (event.traces?'<nav class="race-data-tabs" aria-label="Etap verileri"><a href="'+url+'"'+(tab==='analiz'?'':' aria-current="page"')+'>'+(event.results.some(r=>r.session==='Sıralama')?'Sıralama':'Program ve sonuçlar')+'</a><a href="'+url+'/analiz"'+(tab==='analiz'?' aria-current="page"':'')+'>Hızlı tur analizi</a></nav>':'');
  if(tab==='analiz'&&event.traces)return head+analysisShell();
+ const qualifying=event.results.filter(r=>r.session==='Sıralama');
+ if(!event.completed&&qualifying.length&&event.traces){
+  return head+sessionTable(qualifying,'Sıralama','Q',false,shortDate(sessions.find(s=>s.name==='Sıralama'))+' · Tek seans · '+qualifying.length+' pilot',url,{table,rankCell,resultDriver,resultTeam});
+ }
  return head+
   '<section class="profile-section"><h2>Oturum programı</h2>'+table(['Oturum','Türkiye saati'],program.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.label||raceDateLabel(s)+' · '+raceTimeLabel(s))+'</td></tr>'))+
   '<p class="note">'+(sprint===true?'Sprint programı':sprint===false?'Sprint yapılmıyor':'Sprint durumu pist ve sezon seçimiyle belli olacak')+'</p></section>'+
