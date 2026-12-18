@@ -59,3 +59,11 @@ assert.doesNotMatch(studio.compare('p1','p3','avustralya'),/duel-gap/);
 assert.match(comparison,/1:33\.266<\/strong><span>Japonya · 40 ortak tur<\/span><strong class="ahead">1:32\.487/);
 assert.match(comparison,/1:38\.018<\/strong><span>Çin · 39 ortak tur<\/span><strong class="ahead">1:37\.889/);
 assert.match(comparison,/—<\/strong><span>Avustralya · 0 ortak tur<\/span><strong class="">—/);
+const bahrain=studio.compare('p1','p3','bahreyn');
+for(const html of [comparison,bahrain]){
+ assert.match(html,/1<\/strong><span>Pole pozisyonu<\/span>/);
+}
+assert.match(bahrain,/value="bahreyn" selected/);
+assert.match(bahrain,/1<\/strong><span>Sıralama düellosu<\/span><strong class="">0/);
+assert.doesNotMatch(bahrain,/ortak tur|NaN/);
+assert.match(studio.compare('p3','p1','bahreyn'),/Pole pozisyonu<\/span><strong class="ahead">1/);

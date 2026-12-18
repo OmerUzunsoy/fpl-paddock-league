@@ -1,3 +1,4 @@
+import {newSeason} from './season.js';
 import {ratingRows,skills} from './driver-ratings.js';
 import {ratingGuide} from './ratings-view.js';
 import {forms,awards,rounds,at,earned,finished,qualified,mean} from './form.js';
@@ -73,9 +74,11 @@ export function paddock(ui){
     <p>Lastik yönetimi, istikrar ve temiz sürüş ödülleri için yarışın en az yarısını tamamlamak gerekiyor. Eşitlikte ödül paylaşılır.</p>
    </details>`;
  }
+ const comparisonRounds=newSeason.races.filter(e=>e.results.length);
  function compare(a,b,stage){
   const left=sorted.find(p=>p.id===a)||byId('p1')||sorted[0], right=b!==left.id&&sorted.find(p=>p.id===b)||mate(left)||sorted.find(x=>x!==left);
-  const pair=[left,right],event=rounds.find(e=>e.id===stage),events=event?[event]:rounds;
+  const pair=[left,right],event=comparisonRounds.find(e=>e.id===stage),events=event?[event]:comparisonRounds;
+  const races=events.filter(e=>forms.has(e.id));
   const colors=traceColors(pair);
   const opts=(p,other)=>sorted.map(d=>'<option value="'+d.id+'" '+(p===d?'selected':other===d?'disabled':'')+'>'+display(d)+'</option>').join('');
   const hero=pair.map((p,i)=>{
@@ -83,7 +86,7 @@ export function paddock(ui){
    return `<div class="duel-pilot" style="--team:${t.color};--line-color:${colors[i]}">
     ${portrait(p,'duel-photo')}<div><small>${teamLogo(t)} ${esc(t.name)}</small><a href="#pilot/${p.id}">${display(p)}</a><strong>#${p.raceNumber} · ${ratings.get(p.id)?.current??'—'} OVR</strong></div></div>`;
   });
-  const data=pair.map(p=>events.flatMap(e=>forms.get(e.id).filter(r=>r.d.pilotId===p.id)));
+  const data=pair.map(p=>races.flatMap(e=>forms.get(e.id).filter(r=>r.d.pilotId===p.id)));
   const profiles=pair.map(p=>{
    const card=ratings.get(p.id);
    if(!event)return card.attributes;
@@ -109,7 +112,7 @@ export function paddock(ui){
    }
    return row(kind+' düellosu',wins);
   }).join('');
-  const shared=events.map(e=>{
+  const shared=races.map(e=>{
    const [a,b]=pair.map(p=>ratingRows.get(e.id).find(r=>r.d.pilotId===p.id));
    const common=a&&b?[...a.timed.keys()].filter(n=>b.timed.has(n)):[];
    const times=[a,b].map(r=>common.length?Math.round(mean(common.map(n=>r.timed.get(n)))):null);
@@ -126,13 +129,13 @@ export function paddock(ui){
    `<div class="duel-controls"><label>Birinci pilot<select id="duel-a">${opts(left,right)}</select></label>
    <a href="${duelLink(right,left)}${event?'/'+event.id:''}" aria-label="Pilotların yerini değiştir">⇄</a>
    <label>İkinci pilot<select id="duel-b">${opts(right,left)}</select></label>
-   <label>Kapsam<select id="duel-event"><option value="">Sezon geneli</option>${rounds.map(e=>'<option value="'+e.id+'" '+(event===e?'selected':'')+'>'+e.name+' GP</option>').join('')}</select></label></div>
+   <label>Kapsam<select id="duel-event"><option value="">Sezon geneli</option>${comparisonRounds.map(e=>'<option value="'+e.id+'" '+(event===e?'selected':'')+'>'+e.name+' GP</option>').join('')}</select></label></div>
    <div class="duel-hero">${hero.join('<b>VS</b>')}</div>
    <div class="insight-tabs">${mate(left)?'<a href="'+duelLink(left,mate(left))+(event?'/'+event.id:'')+'">Takım arkadaşıyla karşılaştır ↗</a>':''}<a href="#pilotlar/2/reyting">Reyting tablosu ↗</a></div>
    <div class="insight-columns"><section><h2>Sonuçlar</h2>${row('Puan',scored)}${stats}${head}
    ${row('Net sıra değişimi',data.map(rr=>rr.some(r=>r.gain!=null)?rr.reduce((s,r)=>s+(r.gain||0),0):null),v=>(v>0?'+':'')+v)}
    ${row('En yüksek hız',data.map(rr=>rr.length?Math.max(...rr.map(r=>r.d.topSpeedKph)):null),v=>v+' km/sa')}
-   <h3>Ortak turlarda ortalama süre</h3>${shared}
+   ${shared?'<h3>Ortak turlarda ortalama süre</h3>'+shared:'<p class="note">Ortak tur süreleri yarıştan sonra eklenecek.</p>'}
    <p class="note">Düellolar sadece iki pilotun da finiş gördüğü yarışları ve süre kaydettiği sıralamaları sayar. Net sıra, bitirilen yarışlarda starttan finişe değişimdir. Tempo, ortak geçerli turlardan hesaplanır. İlk tur, pit ve güvenlik aracı turları hariçtir.</p></section>
    <section><h2>${event?'Etap notları':'Kart özellikleri'}</h2><div class="insight-dark">${legend(pair.map(display),colors)}${radar(profiles,colors)}</div>${metrics}<p class="note">${event?'Bu etapta ölçülen performans. Çizgi, yeterli ölçüm olmadığını gösterir.':'Sezonun başından itibaren ölçülen sekiz özellik genel reytingi belirler.'}</p></section></div>${ratingGuide}`;
  }
