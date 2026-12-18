@@ -50,7 +50,7 @@ export function mountReplay(root,event,session,selection,{esc,nameOf,events}){
      </svg>
      <div class="g-tag"></div><div class="g-tag"></div>
      ${xyz?'<button class="g-separate" aria-pressed="false" title="Araçları yan yana hizala">Ayrık görünüm</button>':''}
-     <div class="g-zoom"><button data-scale=".8" aria-label="Yaklaş">+</button><button data-scale="1.25" aria-label="Uzaklaş">−</button></div>
+     <div class="g-zoom"><button data-fit hidden title="Pistin tamamını göster" aria-label="Pistin tamamını göster">⌖</button><button data-scale=".8" aria-label="Yaklaş">+</button><button data-scale="1.25" aria-label="Uzaklaş">−</button></div>
      <div class="g-watermark">FPL &nbsp; / &nbsp; ${esc(event.circuit)} &nbsp; · &nbsp; ${run.label}</div>
     </div>
     <div class="g-timing">
@@ -63,7 +63,7 @@ export function mountReplay(root,event,session,selection,{esc,nameOf,events}){
      <div class="g-speed"><b></b><small>km/sa</small><span></span><em></em></div>
      <div class="g-pedals"><span>Gaz</span><i><u></u></i><span>Fren</span><i><u></u></i></div></article>`).join('')}</div>
    </section>
-   <p class="note">Kamerayı çevirmek için sürükle. Boşluk tuşuyla duraklatabilir, yön tuşlarıyla birer saniye ilerleyebilirsin.</p>
+   <p class="note">Kuş bakışında pisti sürükle, tekerlekle veya iki parmakla yakınlaştır. ⌖ ile pistin tamamına dön. Diğer açılarda sürükleyerek kamerayı çevir. Boşlukla duraklat, yön tuşlarıyla birer saniye ilerle veya geri git.</p>
    <p class="note">${xyz?'Pist yüksekliği ve sürüş çizgileri Suzuka telemetrisinden hesaplandı. Ayrık görünüm, zaman farkını koruyarak araçları iki ayrı şeritte gösterir.':'Arşivde yükseklik ve ayrı sürüş çizgileri bulunmuyor. Araçlar ortak pist çizgisinin iki yanında temsili olarak gösterilir.'} Ara konumlar tur ve sektör sürelerinden tahmin edilir. Pist çevresi ve araçlar temsilidir. Uzun veri kesintilerinde araç gizlenir.</p>`;
   stage=view.circuit(root,run,xyz);
   const cards=all('.g-pair article'),tags=all('.g-tag'),dots=all('.g-mini circle'),slider=get('input');
@@ -129,6 +129,7 @@ export function mountReplay(root,event,session,selection,{esc,nameOf,events}){
   slider.oninput=()=>seek(+slider.value);
   get('[data-start]').onclick=toggle;get('[data-reset]').onclick=()=>seek(0);
   all('[data-camera]').forEach(b=>b.onclick=()=>stage.choose(b.dataset.camera));
+  get('[data-fit]').onclick=()=>stage.choose('wide');
   all('[data-scale]').forEach(b=>b.onclick=()=>stage.scale(+b.dataset.scale));
   all('[data-split]').forEach(b=>b.onclick=()=>{
    const s=+b.dataset.split;

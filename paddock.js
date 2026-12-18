@@ -112,7 +112,13 @@ export function paddock(ui){
   const shared=events.map(e=>{
    const [a,b]=pair.map(p=>ratingRows.get(e.id).find(r=>r.d.pilotId===p.id));
    const common=a&&b?[...a.timed.keys()].filter(n=>b.timed.has(n)):[];
-   return row(raceFlag(e)+e.name+' · '+common.length+' ortak tur',[a,b].map(r=>mean(common.map(n=>r.timed.get(n)))),clock,true);
+   const times=[a,b].map(r=>common.length?Math.round(mean(common.map(n=>r.timed.get(n)))):null);
+   const line=row(raceFlag(e)+e.name+' · '+common.length+' ortak tur',times,clock,true);
+   if(!common.length)return line;
+   const gap=Math.abs(times[0]-times[1]);
+   const faster=times[0]<times[1]?0:1;
+   const summary=gap?'<b>'+display(pair[faster])+'</b> tur başına <b>'+(gap/1000).toFixed(3)+' saniye</b> daha hızlı.':'İki pilotun ortalama tur süresi eşit.';
+   return '<div class="duel-pace">'+line+'<div class="duel-gap">'+summary+'</div></div>';
   }).join('');
   const scored=pair.map(p=>events.reduce((sum,e)=>sum+earned(e,p),0));
   const metrics=skills.map((label,i)=>row(label,profiles.map(p=>p[i]==null?null:Math.round(p[i])))).join('');

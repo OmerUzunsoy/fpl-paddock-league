@@ -335,6 +335,8 @@ export function circuit(root,run,xyz){
  const path=buildPath(run,xyz),{cutaways,sky}=venue(scene,path);
  const bounds=new T.Box3().setFromPoints(path.p),center=bounds.getCenter(vec()),size=bounds.getSize(vec());
  let mode='duo',yaw=.36,pitch=.48,zoom=1,drag,entries=[],indices=[0,0],wide=false;
+ const target=center.clone(),touches=new Map();
+ const wideHeight=()=>Math.max(size.x/camera.aspect,size.z)*1.38;
  const labels=[...root.querySelectorAll('.g-tag')];
  const pins=labels.map(tag=>{
   const pin=document.createElement('i');pin.className='g-pin';tag.after(pin);return pin;
@@ -393,8 +395,8 @@ export function circuit(root,run,xyz){
   camera.far=wide?13000:5000;camera.near=wide?5:.16;
   camera.updateProjectionMatrix();
   if(wide){
-   const distance=Math.max(size.x/camera.aspect,size.z)*1.38*zoom;
-   camera.position.copy(center).add(vec(.03,distance,.32*distance));camera.lookAt(center);
+   const distance=wideHeight()*zoom;
+   camera.position.copy(target).add(vec(0,distance,.32*distance));camera.lookAt(target);
   }else{
    const free=mode==='free',duo=mode==='duo';
 
@@ -439,6 +441,8 @@ export function circuit(root,run,xyz){
  }
  const choose=v=>{
   mode=v;zoom=1;
+  drag=null;touches.clear();target.copy(center);
+  root.querySelector('[data-fit]').hidden=v!=='wide';
   root.querySelectorAll('[data-camera]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.camera===mode));
   render();
  };
@@ -448,18 +452,55 @@ export function circuit(root,run,xyz){
   renderer.setSize(w,h,false);camera.aspect=w/h;render();
  };
  const observer=new ResizeObserver(resize);observer.observe(canvas);
+ // Intersect the pointer ray with the track's horizontal reference plane.
+ function ground(x,y){
+  const rect=canvas.getBoundingClientRect();
+  const ray=vec(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height,0).unproject(camera).sub(camera.position);
+  return camera.position.clone().addScaledVector(ray,(center.y-camera.position.y)/ray.y);
+ }
+ function moveMap(from,to,factor){
+  const height=wideHeight();
+  const next=clamp(zoom*factor,Math.min(1,100/height),Math.max(1,Math.min(2,8500/height)));
+  // Keep the same point under the cursor or the midpoint of a pinch.
+  const offset=to.sub(target);
+  target.copy(from).addScaledVector(offset,-next/zoom);
+  target.clamp(bounds.min,bounds.max);
+  zoom=next;render();
+ }
+ function gesture(){
+  const [a,b=a]=touches.values();
+  return {point:ground((a.x+b.x)/2,(a.y+b.y)/2),distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+ }
  canvas.onpointerdown=e=>{
   if(e.button!==0)return;
+  if(mode==='wide'){
+   if(touches.size>=2)return;
+   touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   canvas.setPointerCapture(e.pointerId);return;
+  }
+  if(drag)return;
   if(mode!=='free'){yaw=mode==='duo' ? .36 : 0;pitch=.47;choose('free')}
-  drag=[e.clientX,e.clientY,yaw,pitch];canvas.setPointerCapture(e.pointerId);
+  drag=[e.clientX,e.clientY,yaw,pitch,e.pointerId];canvas.setPointerCapture(e.pointerId);
  };
  canvas.onpointermove=e=>{
-  if(!drag)return;
+  if(touches.has(e.pointerId)){
+   const old=gesture();
+   touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   const next=gesture();
+   moveMap(old.point,next.point,old.distance/next.distance);return;
+  }
+  if(!drag||drag[4]!==e.pointerId)return;
   yaw=drag[2]-(e.clientX-drag[0])*.009;pitch=clamp(drag[3]+(e.clientY-drag[1])*.007,.1,1.48);render();
  };
- canvas.onlostpointercapture=()=>{drag=null};
- const scale=f=>{zoom=clamp(zoom*f,.45,4);render()};
- canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(e.deltaY*.001))};
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  touches.delete(e.pointerId);
+  if(drag?.[4]===e.pointerId)drag=null;
+ };
+ const scale=(f,anchor=target.clone())=>{
+  if(mode==='wide')return moveMap(anchor,anchor.clone(),f);
+  zoom=clamp(zoom*f,.45,4);render();
+ };
+ canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(e.deltaY*.001),mode==='wide'?ground(e.clientX,e.clientY):undefined)};
  resize();
  return {render,choose,select,scale,dispose(){
   observer.disconnect();sun.shadow.dispose();release(scene);renderer.dispose();renderer.forceContextLoss();

@@ -49,9 +49,13 @@ import {paddock} from '../paddock.js';
 import {buildSeasonRatings} from '../driver-ratings.js';
 const pair=currentPilots.filter(p=>['p1','p3'].includes(p.id));
 const stub=()=>'';
-const studio=paddock({drivers:pair,ratings:buildSeasonRatings(pair,rounds),nameOf:n=>n,esc:n=>n,portrait:stub,teamLogo:stub,heading:stub,raceFlag:stub});
+const studio=paddock({drivers:pair,ratings:buildSeasonRatings(pair,rounds),nameOf:n=>pair.find(p=>p.name===n)?.displayName||n,esc:n=>n,portrait:stub,teamLogo:stub,heading:stub,raceFlag:stub});
 const comparison=studio.compare('p1','p3');
 assert.doesNotMatch(comparison,/NaN|Infinity/);
+for(const html of [comparison,studio.compare('p3','p1','japonya')]){
+ assert.ok(html.includes('<b>Arda Kılıç</b> tur başına <b>0.779 saniye</b> daha hızlı.'));
+}
+assert.doesNotMatch(studio.compare('p1','p3','avustralya'),/duel-gap/);
 assert.match(comparison,/1:33\.266<\/strong><span>Japonya · 40 ortak tur<\/span><strong class="ahead">1:32\.487/);
 assert.match(comparison,/1:38\.018<\/strong><span>Çin · 39 ortak tur<\/span><strong class="ahead">1:37\.889/);
 assert.match(comparison,/—<\/strong><span>Avustralya · 0 ortak tur<\/span><strong class="">—/);
