@@ -14,6 +14,7 @@ export function suzukaReport(event,tab,url,ui){
  if(['sonuc','turlar','lastikler','akis'].includes(key))return nav+raceBody(event.telemetry,key,ui);
  if(key==='analiz')return nav+analysisShell();
  const rows=event.results.filter(r=>r.session===label);
+ if(event.id==='bahreyn')return nav+sessionTable(rows,label,'Q',false,'18 Aralık · Tek seans · '+rows.length+' pilot',url,ui);
  const gap=((rows[1].times[2]-rows[0].times[2])/1000).toFixed(3).replace('.',',');
  return nav+sessionTable(rows,label,'Q',false,'15 Aralık · Q3’te ilk iki pilot arasındaki fark '+gap+' sn.',url,ui);
 }

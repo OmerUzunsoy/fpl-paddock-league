@@ -1,6 +1,8 @@
 // Offline summaries keyed by race and driver. Durations in seconds.
+import bahrain from './bahrain-battles.js';
 import suzuka from './suzuka-battles.js';
 export const battles={
+ bahreyn:bahrain,
  japonya:suzuka,
  "avustralya": {
   "p2": {"first":3,"excluded":[7,18,19,23,24,25,26,34],"defense":[81.57,"p9",6,6]},

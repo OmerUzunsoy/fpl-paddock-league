@@ -65,5 +65,6 @@ for(const html of [comparison,bahrain]){
 }
 assert.match(bahrain,/value="bahreyn" selected/);
 assert.match(bahrain,/1<\/strong><span>Sıralama düellosu<\/span><strong class="">0/);
-assert.doesNotMatch(bahrain,/ortak tur|NaN/);
+assert.match(bahrain,/Bahreyn · [1-9]\d* ortak tur/);
+assert.doesNotMatch(bahrain,/NaN/);
 assert.match(studio.compare('p3','p1','bahreyn'),/Pole pozisyonu<\/span><strong class="ahead">1/);

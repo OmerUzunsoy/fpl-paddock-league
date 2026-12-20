@@ -21,16 +21,17 @@ const num=(n,d=1)=>n.toFixed(d).replace('.',',');
 export function powerView(event,ui){
  const {table,rankCell,resultDriver,rating,nameOf,esc,portrait,pilotByName,currentTeam}=ui;
  const {telemetry}=event;
- const japan=event.id==='japonya';
+ const japan=event.id==='japonya',bahrain=event.id==='bahreyn';
  const active=sessions.filter(([kind])=>event.results.some(r=>r.session===kind));
  const power=event.power.filter(p=>ui.pilotByName(p.name)?.rosterStatus!=='former');
  const best=power[0],day=telemetry.drivers.find(d=>d.name===telemetry.driverOfTheDay);
  const feature=(p,label,metric,copy)=>`<article style="--accent:${currentTeam(p.team).color}"><div><small>${label}</small><h3>${esc(nameOf(p.name))}</h3><strong>${metric} <small>/ 10</small></strong><p>${copy}</p></div>${portrait(pilotByName(p.name),'power-face')}</article>`;
  return `<section class="race-report"><h2>Power Ranking</h2>
  <div class="power-leads">
- ${feature(best,'Haftanın pilotu',num(best.score,2),japan?'Suzuka’da pole pozisyonu ve yarış galibiyeti.':'İki sıralamada da pole pozisyonu, sprintte zafer ve ana yarışta üçüncülük.')}
- ${ui.pilotByName(day.name)?.rosterStatus==='former'?'':feature(day,'Günün sürücüsü · Yarış',num(day.performance.score),japan?'53 turu oyun veya hakem süre cezası almadan tamamladı.':'İkinci sıradan başlayıp tek pit stopla kazandı. 56 turun tamamı geçerli, oyun cezası yok.')}
+ ${feature(best,'Haftanın pilotu',num(best.score,2),bahrain?'Sakhir’de sıralama ve yarış puanlarının ağırlıklı ortalaması.':japan?'Suzuka’da pole pozisyonu ve yarış galibiyeti.':'İki sıralamada da pole pozisyonu, sprintte zafer ve ana yarışta üçüncülük.')}
+ ${ui.pilotByName(day.name)?.rosterStatus==='former'?'':feature(day,'Günün sürücüsü · Yarış',num(day.performance.score),bahrain?'İkinci sıradan başladı, üç pit stopla yarışı kazandı.':japan?'53 turu oyun veya hakem süre cezası almadan tamamladı.':'İkinci sıradan başlayıp tek pit stopla kazandı. 56 turun tamamı geçerli, oyun cezası yok.')}
  </div>
+ ${bahrain?'<p class="note">Talha Söyü için yapay zekâ kontrolündeki turlar çıkarılınca tempo puanı hesaplanamadı. Yarış sonucu ve şampiyona puanları korunur.</p>':''}
  <details class="scoring-guide"><summary>Puanlar ve reytingler nasıl hesaplandı?</summary>
  <p>Yarış %55, sıralama %20, sprint %15 ve sprint sıralaması %10 ağırlık taşır. Kaydı bulunmayan oturumlar ortalamaya katılmaz. Sprint ve iki sıralamada ilk sıra 10, son sıra 5 puan alır. Aradaki puanlar sıraya göre eşit aralıklarla dağılır.</p>
  <p>Yarışta 5 taban puana tempo (2,5), bitiş (1,25), sıra değişimi (0,75) ve geçerli tur oranı (0,5) eklenir. Tempo, en az üç pilotun kıyaslanabildiği turlardaki göreli hızın ortanca değeridir. İlk tur, pit, güvenlik aracı, geçersiz turlar ve yapay zekâ kontrolü hariç tutulur. Günün sürücüsü bu yarış puanıyla belirlenir.</p>
