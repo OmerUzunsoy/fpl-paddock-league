@@ -92,6 +92,11 @@ export function formFor(p,events=rounds){
 const fmt=n=>n.toLocaleString('tr-TR',{maximumFractionDigits:2});
 const lapClock=ms=>Math.floor(ms/60000)+':'+((ms%60000)/1000).toFixed(3).padStart(6,'0');
 const seconds=ms=>(ms/1000).toLocaleString('tr-TR',{minimumFractionDigits:3,maximumFractionDigits:4});
+export function passStats(e,id){
+ if(!e.passes||!e.telemetry.drivers.some(d=>d.pilotId===id))return null;
+ const list=e.passes.filter(([,driver])=>driver===id);
+ return {list,count:list.length,rivals:new Set(list.map(([, ,other])=>other)).size};
+}
 export function awards(e,nameOf=name=>name){
  const field=forms.get(e.id)||[];
  const long=r=>r.d.lapsCompleted>=e.telemetry.totalLaps/2;
@@ -130,6 +135,10 @@ export function awards(e,nameOf=name=>name){
  }
  const podium=[
   ['En iyi start',r=>r.start,(v,r)=>({detail:'İlk turda +'+v+' sıra',reason:`${title(r)} yarışa ${r.d.grid}. sıradan başladı. İlk turun sonunda ${r.raw.first}. sıraya kadar yükseldi.`})],
+  ...(e.passes?[['En çok geçiş',r=>passStats(e,r.d.pilotId)?.count,(v,r)=>{
+   const {rivals}=passStats(e,r.d.pilotId);
+   return {detail:v+' geçiş · '+rivals+' farklı rakip',reason:title(r)+' yarış boyunca '+rivals+' farklı rakibini geçti. Aynı rakibe karşı tekrarlanan geçişler de toplamda sayılır.'};
+  }]]:[]),
   ['En iyi savunma',r=>r.defense?.[0],defense],
   ['Lastik yönetimi',r=>long(r)?r.tyre:null,tyre,true],
   ['En hızlı tur',r=>r.d.bestLapMs>0?r.d.bestLapMs:null,fastest,true],

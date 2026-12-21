@@ -7,7 +7,7 @@ import {currentPilots} from '../roster.js';
 let count=0;
 for(const event of rounds){
  const field=forms.get(event.id);
- assert.equal(awards(event).length,7);
+ assert.equal(awards(event).length,event.passes?8:7);
  for(const {d,timed,scores} of field){
   for(const clean of [undefined,timed]){
    const {sets,total}=averages(d,clean);
@@ -68,3 +68,12 @@ assert.match(bahrain,/1<\/strong><span>Sıralama düellosu<\/span><strong class=
 assert.match(bahrain,/Bahreyn · [1-9]\d* ortak tur/);
 assert.doesNotMatch(bahrain,/NaN/);
 assert.match(studio.compare('p3','p1','bahreyn'),/Pole pozisyonu<\/span><strong class="ahead">1/);
+for(const [id,winner,utku] of [['bahreyn','efe-yilmaz',13],['japonya','p4',16]]){
+ const event=rounds.find(e=>e.id===id);
+ const prize=awards(event).find(a=>a.label==='En çok geçiş');
+ assert.deepEqual(prize.winners.map(w=>w.id),[winner]);
+ const field=new Set(event.telemetry.drivers.map(d=>d.pilotId));
+ for(const [lap,a,b] of event.passes)assert.ok(field.has(a)&&field.has(b)&&a!==b&&lap>=1&&lap<=event.telemetry.totalLaps);
+ assert.equal(event.passes.filter(x=>x[1]==='p6').length,utku);
+}
+assert.doesNotMatch(studio.compare('p1','p3','cin'),/Pistte geçiş/);

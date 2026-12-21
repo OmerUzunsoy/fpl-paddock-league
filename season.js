@@ -1,3 +1,5 @@
+import japanPasses from './suzuka-passes.js';
+import bahrainPasses from './bahrain-passes.js';
 import australia from './australia-weekend.js';
 import suzukaRace from './suzuka-race.js';
 import {weekendRanking} from './power.js';
@@ -50,10 +52,10 @@ export const newSeason = {
  label:'2. sezon',
  races:rounds.map(([id,name,circuit,code,photo,qualifyingDay,raceDay,sprint],i)=>({
   id, name, circuit, round:i+1, ...asset(code,photo),
-  ...(id==='japonya'?{photo:'assets/suzuka-grid.jpg',telemetry:suzukaRace,power:suzukaPower,
+  ...(id==='japonya'?{photo:'assets/suzuka-grid.jpg',passes:japanPasses,telemetry:suzukaRace,power:suzukaPower,
    ratingAssessments:suzukaPower.map(({pilotId,score})=>({pilotId,score})),
    traces:['japonya-yaris.json','japonya-q3.json','japonya-q2.json','japonya-q1.json']}:{}),
-  ...(id==='bahreyn'?{telemetry:bahrainRace,power:bahrainPower,
+  ...(id==='bahreyn'?{passes:bahrainPasses,telemetry:bahrainRace,power:bahrainPower,
    ratingAssessments:bahrainPower.map(({pilotId,score})=>({pilotId,score})),
    traces:['bahreyn-yaris.json','bahreyn-q.json'],coordinates:{'Yarış':'bahrain-race-xyz.json',Q:'bahreyn-xyz.json'}}:{}),
   ...(id==='cin'?{photo:'assets/shanghai-sprint.webp'}:{}),

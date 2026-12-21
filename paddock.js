@@ -1,7 +1,7 @@
 import {newSeason} from './season.js';
 import {ratingRows,skills} from './driver-ratings.js';
 import {ratingGuide} from './ratings-view.js';
-import {forms,awards,rounds,at,earned,finished,qualified,mean} from './form.js';
+import {forms,awards,passStats,rounds,at,earned,finished,qualified,mean} from './form.js';
 import {currentTeam} from './roster.js';
 import {traceColors} from './lap-analysis.js';
 const fmt=(v,digits=0)=>Number.isFinite(v)?v.toLocaleString('tr-TR',{maximumFractionDigits:digits,minimumFractionDigits:digits}):'—';
@@ -52,6 +52,19 @@ export function paddock(ui){
  const mate=p=>sorted.find(x=>x.team===p.team&&x.id!==p.id);
  const duelLink=(p,q)=>'#karsilastir/'+p.id+'/'+(q||mate(p)||sorted.find(x=>x!==p)).id;
  const awardMap=new Map(rounds.map(e=>[e.id,awards(e,nameOf)]));
+ function passList(e){
+  if(!e.passes)return '';
+  const rows=e.telemetry.drivers.map(d=>({d,...passStats(e,d.pilotId)})).sort((a,b)=>b.count-a.count);
+  return `<section class="pass-list"><h2>Pistteki geçişler</h2>
+   <p class="note">Geçişleri tur tur görmek için pilotu seç. Bir pilot aynı sırada başlayıp bitirse bile yarış içinde yaptığı geçişler sayılır.</p>
+   ${rows.map(({d,list,count,rivals})=>{
+    const p=byId(d.pilotId);
+    if(!p)return '';
+    return `<details style="--team:${currentTeam(d.team).color}"><summary>
+     <strong>${display(p)}</strong><span>${rivals} rakip</span><b>${count} geçiş</b></summary>
+     <div>${list.map(([lap,,other])=>'<span><b>Tur '+lap+'</b> '+display(byId(other))+'</span>').join('')||'Kayıtlı geçiş yok.'}</div></details>`;
+   }).join('')}</section>`;
+ }
  function awardPage(id){
   const e=rounds.find(e=>e.id===id)||rounds.at(-1);
   if(!e)return heading('Yarış ödülleri','Telemetri kaydı bekleniyor.');
@@ -64,8 +77,9 @@ export function paddock(ui){
   }).join('')||'<p>Yeterli ölçüm yok</p>'}</article>`).join('');
   return heading(e.name+' GP ödülleri','Yarış telemetrisinden otomatik hesaplanır.','2. SEZON · ETAP '+String(e.round).padStart(2,'0'),e)+
    '<div class="insight-tabs">'+rounds.map(r=>'<a href="#oduller/'+r.id+'" '+(r===e?'aria-current="page"':'')+'>'+raceFlag(r)+esc(r.name)+'</a>').join('')+'<a href="#sonuclar/'+e.id+'">Yarış sonucu ↗</a></div>'+
-   '<div class="award-grid">'+cards+'</div>'+
+   '<div class="award-grid">'+cards+'</div>'+passList(e)+
    `<details class="insight-help award-help"><summary>Ödülleri nasıl belirliyoruz?</summary>
+    ${e.passes?'<p><b>En çok geçiş</b> için ilk tur dahil oyunun bildirdiği pozisyon değişimlerini kontrol ediyoruz. Geçen pilot en az iki saniye önde kalmalı. Pit, güvenlik aracı, yarış dışı kalma ve yapay zekânın yaptığı geçişler sayılmaz. Eşitlikte ödül paylaşılır.</p>':''}
     <p><b>Start ve sıra kazancı</b> için ilk tur sonundaki ve finişteki sıraları pilotun gerçek start sırasıyla karşılaştırıyoruz. Sıra kazanmak her zaman pistte geçiş yapmak anlamına gelmez.</p>
     <p><b>Savunma</b> için ikinci turdan itibaren aynı rakibin en fazla bir saniye geride kaldığı en uzun kesintisiz süreyi ölçüyoruz. İki araç aynı turda olmalı. Pit ve güvenlik aracı bölümlerini saymıyoruz. Telemetri yakın takibi gösterir, atak sayısını göstermez.</p>
     <p><b>Lastik yönetimi</b> için aynı hamurdaki lastikleri yaşlarına göre beşer turluk gruplara ayırıyoruz. Her turdaki aşınma artışını en az iki rakibin o gruptaki tipik artışıyla karşılaştırıp oranların ortalamasını alıyoruz. En az altı ölçüm gerekiyor. Yüzde, aşınma hızındaki farkı gösteriyor.</p>
@@ -123,6 +137,11 @@ export function paddock(ui){
    const summary=gap?'<b>'+display(pair[faster])+'</b> tur başına <b>'+(gap/1000).toFixed(3)+' saniye</b> daha hızlı.':'İki pilotun ortalama tur süresi eşit.';
    return '<div class="duel-pace">'+line+'<div class="duel-gap">'+summary+'</div></div>';
   }).join('');
+  const measured=races.filter(e=>e.passes);
+  const passes=measured.length?row('Pistte geçiş'+(event?'':' · '+measured.map(e=>esc(e.name)).join(', ')),pair.map(p=>{
+   const entries=measured.map(e=>passStats(e,p.id)).filter(Boolean);
+   return entries.length?entries.reduce((n,s)=>n+s.count,0):null;
+  })):'';
   const scored=pair.map(p=>events.reduce((sum,e)=>sum+earned(e,p),0));
   const metrics=skills.map((label,i)=>row(label,profiles.map(p=>p[i]==null?null:Math.round(p[i])))).join('');
   return heading('Pilot karşılaştırması','İki pilot seç veya takım içindeki mücadeleye bak.')+
@@ -133,6 +152,7 @@ export function paddock(ui){
    <div class="duel-hero">${hero.join('<b>VS</b>')}</div>
    <div class="insight-tabs">${mate(left)?'<a href="'+duelLink(left,mate(left))+(event?'/'+event.id:'')+'">Takım arkadaşıyla karşılaştır ↗</a>':''}<a href="#pilotlar/2/reyting">Reyting tablosu ↗</a></div>
    <div class="insight-columns"><section><h2>Sonuçlar</h2>${row('Puan',scored)}${stats}${head}
+   ${passes}
    ${row('Net sıra değişimi',data.map(rr=>rr.some(r=>r.gain!=null)?rr.reduce((s,r)=>s+(r.gain||0),0):null),v=>(v>0?'+':'')+v)}
    ${row('En yüksek hız',data.map(rr=>rr.length?Math.max(...rr.map(r=>r.d.topSpeedKph)):null),v=>v+' km/sa')}
    ${shared?'<h3>Ortak turlarda ortalama süre</h3>'+shared:'<p class="note">Ortak tur süreleri yarıştan sonra eklenecek.</p>'}
