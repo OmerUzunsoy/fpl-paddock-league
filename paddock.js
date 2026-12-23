@@ -70,7 +70,7 @@ export function paddock(ui){
   if(!e)return heading('Yarış ödülleri','Telemetri kaydı bekleniyor.');
   const cards=awardMap.get(e.id).filter(a=>!a.winners.length||a.winners.some(w=>byId(w.id))).map(({label,winners},i)=>`<article><h2><i>0${i+1}</i> ${label}</h2>${winners.map(w=>{
    const p=byId(w.id);if(!p)return '';
-   const t=currentTeam(p.team),other=byId(w.rival);
+   const t=currentTeam(e.telemetry.drivers.find(d=>d.pilotId===w.id)?.team??p.team),other=byId(w.rival);
    const duel=other&&ratings.has(p.id)&&ratings.has(other.id)?`<a class="award-duel" href="${duelLink(p,other)}/${e.id}">İki pilotu karşılaştır ↗</a>`:'';
    return `<a class="award-winner" href="#pilot/${p.id}" style="--team:${t.color}"><div><small>${esc(t.name)} · #${p.raceNumber}</small><h3>${display(p)}</h3><strong>${esc(w.detail)}</strong></div>${portrait(p,'award-photo')}</a>
     <div class="award-reason"><p>${esc(w.reason)}</p>${duel}</div>`;

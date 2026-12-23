@@ -4,7 +4,7 @@ import {fuelData} from '../fuel-data.js';
 import {fuelSample,hasFuel,fuelDelta} from '../fuel.js';
 import {ratingRows} from '../driver-ratings.js';
 
-const [aus,chn,jpn,bhr,next]=newSeason.races;
+const [aus,chn,jpn,bhr,jed,next]=newSeason.races;
 const read=(event,id,lap)=>fuelSample(event,event.telemetry.drivers.find(d=>d.pilotId===id),lap);
 for(const event of newSeason.races.filter(hasFuel)){
  const {drivers}=event.telemetry;
@@ -32,6 +32,7 @@ for(const event of newSeason.races.filter(hasFuel)){
  }
 }
 assert.ok(hasFuel(bhr));
+assert.ok(hasFuel(jed));
 assert.equal(hasFuel(next),false);
 assert.equal(hasFuel(jpn),true);
 assert.equal(read(jpn,'p2').used,null);

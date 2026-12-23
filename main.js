@@ -532,10 +532,10 @@ function calendar(seasonKey){
 }
 function newEventDetail(event,tab,fromResults=false){
  const rankings=tab==='performans'?'<a class="back" href="#power-ranking">Power Ranking · Yarış seç</a>':'';
- if(event.id==='cin'||event.id==='japonya'||event.id==='bahreyn'){
+ if(event.id==='cin'||event.id==='japonya'||event.id==='bahreyn'||event.id==='suudi-arabistan'){
   const japan=event.id==='japonya';
   const nav=rankings||(fromResults?resultsFilter(false,event.id):'<a class="back" href="#takvim/2">Yarış takvimi</a>');
-  return nav+heading(event.name+' Grand Prix',japan?'Suzuka · 15–16 Aralık 2026':event.id==='bahreyn'?'Sakhir · 18–19 Aralık 2026':'Shanghai · 11–12 Aralık 2026','2. SEZON · ETAP '+pad(event.round),event)+
+  return nav+heading(event.name+' Grand Prix',japan?'Suzuka · 15–16 Aralık 2026':event.id==='bahreyn'?'Sakhir · 18–19 Aralık 2026':event.id==='suudi-arabistan'?'Cidde · 22–23 Aralık 2026':'Shanghai · 11–12 Aralık 2026','2. SEZON · ETAP '+pad(event.round),event)+
    raceTools(event,tab)+(event.id==='cin'?chinaReport:suzukaReport)(event,tab,href(fromResults?'sonuclar':'yaris',event.id),{table,rankCell,resultDriver,resultTeam,esc,nameOf,pilotByName,portrait,currentTeam,rating:id=>currentRatings.get(id)?.history.find(r=>r.round===event.round)});
  }
  if(event.telemetry){

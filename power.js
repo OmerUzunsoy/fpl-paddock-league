@@ -28,8 +28,8 @@ export function powerView(event,ui){
  const feature=(p,label,metric,copy)=>`<article style="--accent:${currentTeam(p.team).color}"><div><small>${label}</small><h3>${esc(nameOf(p.name))}</h3><strong>${metric} <small>/ 10</small></strong><p>${copy}</p></div>${portrait(pilotByName(p.name),'power-face')}</article>`;
  return `<section class="race-report"><h2>Power Ranking</h2>
  <div class="power-leads">
- ${feature(best,'Haftanın pilotu',num(best.score,2),bahrain?'Sakhir’de sıralama ve yarış puanlarının ağırlıklı ortalaması.':japan?'Suzuka’da pole pozisyonu ve yarış galibiyeti.':'İki sıralamada da pole pozisyonu, sprintte zafer ve ana yarışta üçüncülük.')}
- ${ui.pilotByName(day.name)?.rosterStatus==='former'?'':feature(day,'Günün sürücüsü · Yarış',num(day.performance.score),bahrain?'İkinci sıradan başladı, üç pit stopla yarışı kazandı.':japan?'53 turu oyun veya hakem süre cezası almadan tamamladı.':'İkinci sıradan başlayıp tek pit stopla kazandı. 56 turun tamamı geçerli, oyun cezası yok.')}
+ ${feature(best,'Haftanın pilotu',num(best.score,2),event.id==='suudi-arabistan'?'Cidde’de sıralama ve yarış puanlarının ağırlıklı ortalaması.':bahrain?'Sakhir’de sıralama ve yarış puanlarının ağırlıklı ortalaması.':japan?'Suzuka’da pole pozisyonu ve yarış galibiyeti.':'İki sıralamada da pole pozisyonu, sprintte zafer ve ana yarışta üçüncülük.')}
+ ${ui.pilotByName(day.name)?.rosterStatus==='former'?'':feature(day,'Günün sürücüsü · Yarış',num(day.performance.score),event.id==='suudi-arabistan'?'İkinci sıradan başladı, 50 turu cezasız tamamlayarak kazandı.':bahrain?'İkinci sıradan başladı, üç pit stopla yarışı kazandı.':japan?'53 turu oyun veya hakem süre cezası almadan tamamladı.':'İkinci sıradan başlayıp tek pit stopla kazandı. 56 turun tamamı geçerli, oyun cezası yok.')}
  </div>
  ${bahrain?'<p class="note">Talha Söyü için yapay zekâ kontrolündeki turlar çıkarılınca tempo puanı hesaplanamadı. Yarış sonucu ve şampiyona puanları korunur.</p>':''}
  <details class="scoring-guide"><summary>Puanlar ve reytingler nasıl hesaplandı?</summary>

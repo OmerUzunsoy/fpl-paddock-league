@@ -1,3 +1,6 @@
+import jeddahPasses from './jeddah-passes.js';
+import jeddahRace from './jeddah-race.js';
+import {jeddahQualifying} from './jeddah.js';
 import japanPasses from './suzuka-passes.js';
 import bahrainPasses from './bahrain-passes.js';
 import australia from './australia-weekend.js';
@@ -8,6 +11,9 @@ import {bahrainQualifying} from './bahrain.js';
 import {japanQualifying} from './japan.js';
 import {china} from './china.js';
 
+const jeddahResults=[...jeddahQualifying,...jeddahRace.drivers.map(({name,pilotId,team,position,grid,status,points})=>
+ ({name,pilotId,team,position,grid,status,points,session:'Yarış'}))];
+const jeddahPower=weekendRanking(jeddahResults,jeddahRace.drivers);
 const bahrainResults=[...bahrainQualifying,...bahrainRace.drivers.map(({name,pilotId,team,position,grid,status,points})=>
  ({name,pilotId,team,position,grid,status,points,session:'Yarış'}))];
 const bahrainPower=weekendRanking(bahrainResults,bahrainRace.drivers);
@@ -55,18 +61,21 @@ export const newSeason = {
   ...(id==='japonya'?{photo:'assets/suzuka-grid.jpg',passes:japanPasses,telemetry:suzukaRace,power:suzukaPower,
    ratingAssessments:suzukaPower.map(({pilotId,score})=>({pilotId,score})),
    traces:['japonya-yaris.json','japonya-q3.json','japonya-q2.json','japonya-q1.json']}:{}),
+  ...(id==='suudi-arabistan'?{passes:jeddahPasses,telemetry:jeddahRace,power:jeddahPower,
+   ratingAssessments:jeddahPower.map(({pilotId,score})=>({pilotId,score})),
+   traces:['suudi-arabistan-yaris.json'],coordinates:{'Yarış':'jeddah-race-xyz.json'}}:{}),
   ...(id==='bahreyn'?{passes:bahrainPasses,telemetry:bahrainRace,power:bahrainPower,
    ratingAssessments:bahrainPower.map(({pilotId,score})=>({pilotId,score})),
    traces:['bahreyn-yaris.json','bahreyn-q.json'],coordinates:{'Yarış':'bahrain-race-xyz.json',Q:'bahreyn-xyz.json'}}:{}),
   ...(id==='cin'?{photo:'assets/shanghai-sprint.webp'}:{}),
-  startsAt:time(raceDay,'20:00'), completed:i<4, hasSprint:Boolean(sprint),
+  startsAt:time(raceDay,'20:00'), completed:i<5, hasSprint:Boolean(sprint),
   sessions:[
    ...(id==='cin'?[{name:'Sprint sıralaması',label:'11 Aralık · Tamamlandı'},{name:'Sprint',label:'11 Aralık · Tamamlandı'}]:[]),
-   {name:'Sıralama',startsAt:time(qualifyingDay,'21:00'),...(id==='japonya'?{label:'15 Aralık · Tamamlandı'}:id==='bahreyn'?{label:'18 Aralık · Tamamlandı'}:{})},
+   {name:'Sıralama',startsAt:time(qualifyingDay,'21:00'),...(id==='japonya'?{label:'15 Aralık · Tamamlandı'}:id==='suudi-arabistan'?{label:'22 Aralık · Tamamlandı'}:id==='bahreyn'?{label:'18 Aralık · Tamamlandı'}:{})},
    ...(sprint&&id!=='cin'?[{name:'Sprint sıralaması',startsAt:time(raceDay,'19:00')}]:[]),
    {name:'Yarış',startsAt:time(raceDay,'20:00')}
   ],
-  results:id==='japonya'?suzukaResults:id==='bahreyn'?bahrainResults:[],
+  results:id==='japonya'?suzukaResults:id==='bahreyn'?bahrainResults:id==='suudi-arabistan'?jeddahResults:[],
   ...(id==='cin'?china:{}),
   ...(id==='avustralya'?{
    telemetry:australia,
