@@ -13,6 +13,7 @@ assert.deepEqual(q.map(d=>d.pilotId),drivers.toSorted((a,b)=>a.grid-b.grid).slic
 assert.deepEqual(drivers.map(d=>d.pilotId),['p1','p3','p9','p6','p5','p27','p2','p8','emir-yaltirak','p10','p7','efe-yilmaz']);
 assert.deepEqual(drivers.map(d=>d.points),[25,18,15,12,10,8,6,4,2,1,0,0]);
 assert.deepEqual(drivers.map(d=>d.gamePenaltySeconds),[0,3,0,0,3,3,9,6,3,6,3,0]);
+assert.deepEqual(drivers.filter(d=>d.gridPenalty).map(d=>[d.pilotId,d.gridPenalty,d.fiaSeconds]),[['p7',5,0]]);
 assert.equal(drivers[7].team,'Ferrari');
 assert.equal(drivers[9].status,'DNF');
 assert.deepEqual(event.traces,['suudi-arabistan-yaris.json']);

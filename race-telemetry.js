@@ -36,7 +36,7 @@ function resultView(data,ui){
  const day=data.drivers.find(row=>row.name===data.driverOfTheDay);
  const rows=[...data.drivers,...(data.nonStarters||[])].map(row=>{
   const gained=row.grid!=null&&row.position!=null?row.grid-row.position:null;
-  return `<tr><td>${rankCell(row.position)}</td><td>${resultDriver(row.name,false,row.team)}${row.fiaSeconds||row.gridPenalty?`<a class="race-fia" href="#cezalar">FIA · ${row.gridPenalty?'Sonraki yarış +'+row.gridPenalty+' sıra':'+'+row.fiaSeconds+' sn'}</a>`:''}</td>
+  return `<tr><td>${rankCell(row.position)}</td><td>${resultDriver(row.name,false,row.team)}${row.fiaSeconds||row.gridPenalty?`<a class="race-fia" href="#cezalar">FIA · ${row.gridPenalty?'Katılacağı ilk GP +'+row.gridPenalty+' sıra':'+'+row.fiaSeconds+' sn'}</a>`:''}</td>
    ${timed?`<td class="gap-time ${row.status==='DNF'?'loss':''}">${esc(row.finishTime)}</td>`:''}<td>${resultTeam(row.team,false)}</td><td>${row.grid?'P'+row.grid:'—'}</td><td class="${gainClass(gained)}">${gained==null?'—':rankDiff(gained)}</td>
    <td>${row.lapsCompleted??'—'}</td><td>${lapTime(row.bestLapMs)}</td><td>${row.pitStops??'—'}</td>
    <td>${row.gamePenaltySeconds?row.gamePenaltySeconds+' sn':'—'}</td>
