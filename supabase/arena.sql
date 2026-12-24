@@ -21,6 +21,7 @@ create table public.arena_matches(
  power_b int,
  winner uuid references public.profiles(id) on delete set null,
  ended text check(ended in ('bitti','pes','sure')),
+ prize text,
  created_at timestamptz not null default now(),
  moved_at timestamptz not null default now()
 );
@@ -57,12 +58,13 @@ create policy "kendi skoru ekle" on public.game_scores for insert to authenticat
 create policy "kendi skoru degistir" on public.game_scores for update to authenticated
  using(user_id=(select auth.uid()) and game<>'arena') with check(user_id=(select auth.uid()) and game<>'arena');
 
--- Albümde out: arenaya giden kartlar, back: geri dönen maçlar. Eski bir sekme bu defteri silemez.
+-- Albümde out: arenaya giden kartlar, back: geri dönen maçlar, won: rakipten kazanılan kart. Eski bir sekme bu defteri silemez.
 create function ozel.album_kontrol() returns trigger language plpgsql set search_path='' as $$
+declare l text;
 begin
- if exists(select 1 from jsonb_object_keys(coalesce(old.data->'out','{}'::jsonb)) k where not coalesce(new.data->'out','{}'::jsonb) ? k)
- or exists(select 1 from jsonb_object_keys(coalesce(old.data->'back','{}'::jsonb)) k where not coalesce(new.data->'back','{}'::jsonb) ? k)
- then raise exception 'album_eski'; end if;
+ foreach l in array array['out','back','won'] loop
+  if exists(select 1 from jsonb_object_keys(coalesce(old.data->l,'{}'::jsonb)) k where not coalesce(new.data->l,'{}'::jsonb) ? k) then raise exception 'album_eski'; end if;
+ end loop;
  return new;
 end $$;
 create trigger album_kontrol before update on public.albums for each row execute function ozel.album_kontrol();
@@ -106,6 +108,24 @@ begin
  update public.albums set data=d,updated_at=now() where user_id=p_user;
 end $$;
 
+-- Kaybedenin beş kartından biri kurayla kazananın albümüne geçer.
+create function ozel.album_odul(p_user uuid,p_match bigint,p_from uuid) returns text
+language plpgsql set search_path='' as $$
+declare d jsonb;e text;k text;m text:=p_match::text;
+begin
+ select data into d from public.albums where user_id=p_user for update;
+ if d is null or coalesce(d->'won','{}'::jsonb) ? m then return null; end if;
+ select c into e from public.arena_hands h,unnest(h.deck) c where h.match_id=p_match and h.user_id=p_from order by random() limit 1;
+ if e is null then return null; end if;
+ k:=rtrim(e,'*');
+ d:=jsonb_build_object('cards','{}'::jsonb,'shine','{}'::jsonb)||d;
+ d:=jsonb_set(d,array['cards',k],to_jsonb(coalesce((d->'cards'->>k)::int,0)+1));
+ if e<>k then d:=jsonb_set(d,array['shine',k],to_jsonb(coalesce((d->'shine'->>k)::int,0)+1)); end if;
+ d:=d||jsonb_build_object('won',coalesce(d->'won','{}'::jsonb)||jsonb_build_object(m,e))||ozel.simdi();
+ update public.albums set data=d,updated_at=now() where user_id=p_user;
+ return e;
+end $$;
+
 -- Desteyi denetler, oyuncunun albümünü kilitler, deste gücünü döner. Kişi başı aynı anda tek maç.
 create function ozel.arena_giris(p_user uuid,p_deck text[]) returns int
 language plpgsql set search_path='' as $$
@@ -121,7 +141,7 @@ begin
  return power;
 end $$;
 
--- Kaybedenin beş kartı geri dönmez. Kazananınki döner, berabere kalınırsa ikisi de alır.
+-- Kaybedenin beş kartı geri dönmez. Kazananınki döner ve ödül kartını alır, berabere kalınırsa ikisi de alır.
 create function ozel.arena_bitir(p_match bigint,p_winner uuid,p_how text) returns void
 language plpgsql set search_path='' as $$
 declare m public.arena_matches;
@@ -131,6 +151,7 @@ begin
   perform ozel.album_ver(m.a,p_match);perform ozel.album_ver(m.b,p_match);
  else
   perform ozel.album_ver(p_winner,p_match);
+  update public.arena_matches set prize=ozel.album_odul(p_winner,p_match,case when p_winner=m.a then m.b else m.a end) where id=p_match;
   insert into public.game_scores(user_id,game,score)
    select p_winner,'arena',count(*) from public.arena_matches where winner=p_winner and state='done'
    on conflict(user_id,game) do update set score=excluded.score;
