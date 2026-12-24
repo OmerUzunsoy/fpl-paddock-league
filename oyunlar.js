@@ -1,24 +1,29 @@
-// Mini oyunlar: Draft arayüzü, trafik, geç fren, direksiyon, günün pilotu, start ışıkları, pit stop, pist tanıma ve "kim daha iyi".
+// Mini oyunlar: Draft arayüzü (diğer lig oyunları lig-oyunlari.js içinde), trafik, geç fren, direksiyon, günün pilotu, start ışıkları, pit stop, pist tanıma ve "kim daha iyi".
 import {newSeason} from './season.js';
 import {currentPilots,academyPilots,currentTeams} from './roster.js';
 import {trackIDs} from './paddock.js';
 import {forms,rounds,passStats} from './form.js';
 import {priceAt,currentRound,money} from './fantasy-puan.js';
 import {draftGame,roles,attributes,tactics,stages} from './draft.js';
+import {ligOyunlari} from './lig-oyunlari.js';
 import * as cloud from './bulut.js';
 import {load,save,myPilot} from './pilotum.js';
 
 const ms=n=>(n/1000).toFixed(3).replace('.',',')+' sn';
 export const games=[
- {id:'draft',name:'FPL Draft',text:'Kart seç, ekibini kur, dört yarışlık elemeyi kazan.',show:s=>Math.floor(s/1000)+' galibiyet · '+s%1000+' güç',label:'En iyi seri'},
+ {id:'kur',group:'lig',name:'Takımını kur',text:'Üç takım çıkar, birini al. Sonra pilotlar, patron ve mühendis. Ardından 24 yarışlık sezon oynanır.',show:s=>s+' puan',label:'En iyi sezon'},
+ {id:'wordle',group:'lig',name:'FPL Wordle',text:'Her gün ligden bir isim. Altı tahminde bul.',show:s=>s+' gün',label:'En uzun seri'},
+ {id:'paket',group:'lig',name:'Paket aç',text:'Pilot kartlarını topla, albümü tamamla.',show:s=>s+' kart',label:'Albümün'},
+ {id:'duello',group:'lig',name:'Kart düellosu',text:'Beş kart, beş tur. Rakibinin kartını geç.',show:s=>s+' galibiyet',label:'En uzun seri'},
+ {id:'gunun',group:'lig',name:'Günün pilotu',text:'Her gün yeni bir FPL pilotu, bulmak için beş tahmin.',show:s=>s+' gün',label:'En uzun seri'},
+ {id:'draft',group:'lig',name:'FPL Draft',text:'Kart seç, ekibini kur, dört yarışlık elemeyi kazan.',show:s=>Math.floor(s/1000)+' galibiyet · '+s%1000+' güç',label:'En iyi seri'},
+ {id:'kim',group:'lig',name:'Kim daha iyi?',text:'İki pilot, bir istatistik. Yanılana kadar devam.',show:s=>s+' doğru',label:'En uzun seri'},
  {id:'trafik',name:'Trafik',text:'Üç şerit, bitmeyen tur bindirme. Çarpana kadar geç.',show:s=>s+' araç',label:'En çok geçiş'},
  {id:'fren',name:'Geç fren',text:'Beş viraj. Olabildiğince geç bas ama pistte kal.',show:s=>s+' puan',label:'En yüksek puan'},
  {id:'direksiyon',name:'Direksiyon',text:'Mühendisin söylediği düğmelere aynı sırayla bas.',show:s=>s+' tur',label:'En uzun dizi'},
- {id:'gunun',name:'Günün pilotu',text:'Her gün yeni bir FPL pilotu, bulmak için beş tahmin.',show:s=>s+' gün',label:'En uzun seri'},
  {id:'isik',name:'Işıklar söndü',text:'Beş kırmızı ışık sönünce bas. Üç startın ortalaması sayılır.',show:ms,label:'En iyi ortalama',low:true},
  {id:'pit',name:'Pit ekibi',text:'Dört lastiği tam zamanında sık, aracı yeşilde bırak.',show:ms,label:'En hızlı pit stop',low:true},
- {id:'pist',name:'Hangi pist?',text:'Çizgisinden tanı. On pist, on saniye.',show:s=>s+' puan',label:'En yüksek puan'},
- {id:'kim',name:'Kim daha iyi?',text:'İki pilot, bir istatistik. Yanılana kadar devam.',show:s=>s+' doğru',label:'En uzun seri'}
+ {id:'pist',name:'Hangi pist?',text:'Çizgisinden tanı. On pist, on saniye.',show:s=>s+' puan',label:'En yüksek puan'}
 ];
 const storeKey='fpl-oyun',dayKey='fpl-gunun';
 const json=k=>{try{return JSON.parse(load(k))||{};}catch{return {};}};
@@ -67,12 +72,13 @@ export function oyunlar(ui){
 
  function hub(){
   const solved=json(dayKey),done=solved.day===today()&&solved.over;
-  return heading('Mini oyunlar','Yarış gününü beklerken','2. SEZON')+`<div class="o-hub">${games.map(g=>{
+  return heading('Mini oyunlar','Yarış gününü beklerken','2. SEZON')+[['Lig oyunları',g=>g.group],['Refleks ve pist',g=>!g.group]].map(([title,test])=>`<section class="o-group"><h2>${title}</h2><div class="o-hub">${games.filter(test).map(g=>{
    const b=bestOf(g.id);
-   return `<a class="o-tile is-${g.id}" href="#oyunlar/${g.id}"><span class="o-art" aria-hidden="true">${art(g.id)}</span><strong>${g.name}</strong><span>${g.text}</span><small>${g.id==='gunun'&&done?'Bugünkü pilotu oynadın. ':''}${b==null?'Henüz oynamadın':g.label+' '+g.show(b)}</small></a>`;
-  }).join('')}</div>`;
+   return `<a class="o-tile is-${g.id}" href="#oyunlar/${g.id}"><span class="o-art" aria-hidden="true">${art(g.id)}</span><strong>${g.name}</strong><span>${g.text}</span><small>${g.id==='gunun'&&done?'Bugünkü pilotu oynadın. ':g.id==='paket'&&lig.packs()?lig.packs()+' paketin var. ':''}${b==null?'Henüz oynamadın':g.label+' '+g.show(b)}</small></a>`;
+  }).join('')}</div></section>`).join('');
  }
  function art(id){
+  if(lig.views[id])return lig.art(id);
   if(id==='draft')return draft.base.toSorted((a,b)=>b.ovr-a.ovr).slice(0,3).map(c=>`<i style="--team:${colour(c.team)}">${portrait(c.pilot,'o-face')}</i>`).join('');
   if(id==='gunun')return '<b>?</b>';
   if(id==='isik')return '<i class="lamp"></i>'.repeat(5);
@@ -88,8 +94,8 @@ export function oyunlar(ui){
  /* ---- FPL Draft ---- */
  let run=null;
  const newRun=()=>({phase:'pick',squad:Array(5).fill(null),car:null,tactic:null,open:null,offer:null,round:0,rivals:draft.rivals(),tracks:draft.circuits(),wins:0});
- function cardView(c,role){
-  const metal=c.event?'etap':c.ovr>=75?'gold':c.ovr>=65?'silver':'bronze',key=role==null?[]:Object.keys(roles[role][2]).map(Number);
+ function cardView(c,role,marked){
+  const metal=c.event?'etap':c.ovr>=75?'gold':c.ovr>=65?'silver':'bronze',key=marked||(role==null?[]:Object.keys(roles[role][2]).map(Number));
   return `<div class="ovr-card ${metal}" style="--team:${colour(c.team)}"><div class="ovr-inlay"><div class="ovr-photo"><div><span class="d-ovr"><b>${c.ovr}</b><small>OVR</small></span>${teamLogo(ui.currentTeam(c.team))}</div><em>#${c.pilot.raceNumber}</em>${portrait(c.pilot,'ovr-face')}</div>
    <div class="ovr-name"><strong>${esc(name(c.pilot))}</strong><small>${c.event?esc(c.event.name)+' etap kartı':esc(c.team)}</small></div>
    <div class="ovr-attributes">${c.attributes.map((v,i)=>`<span class="d-metric${key.includes(i)?' is-key':''}"><b>${v}</b><small>${attributes[i]}</small></span>`).join('')}</div><div class="ovr-series"></div></div></div>`;
@@ -169,7 +175,7 @@ export function oyunlar(ui){
   if(d.act==='over')finishRun();
   if(d.act==='again'){run=newRun();paint('.d-slot');}
  }
- function finishRun(){run.phase='end';record('draft',run.wins*1000+draft.rating(run.squad,run.car),'Uyum %'+draft.unity(run.squad,run.car));paint('[data-act=again]');}
+ function finishRun(){run.phase='end';if(run.wins)lig.earn('draft');record('draft',run.wins*1000+draft.rating(run.squad,run.car),'Uyum %'+draft.unity(run.squad,run.car));paint('[data-act=again]');}
 
  /* ---- Günün pilotu ---- */
  const wins=(p,limit)=>newSeason.races.filter(e=>e.completed).flatMap(e=>e.results).filter(r=>r.session==='Yarış'&&r.pilotId===p.id&&(r.status==='FIN'||r.classified)&&r.position<=limit).length;
@@ -195,7 +201,7 @@ export function oyunlar(ui){
   const won=id===goal.id;
   if(won||s.guesses.length===5){
    s.over=true;s.streak=won?(s.last===dayNumber()-1?(s.streak||0):0)+1:0;
-   if(won){s.last=dayNumber();record('gunun',s.streak);}
+   if(won){s.last=dayNumber();lig.earn('gunun');record('gunun',s.streak);}
   }
   save(dayKey,JSON.stringify(s));paint(s.over?'[data-act=share]':'[data-guess]');
  }
@@ -456,7 +462,8 @@ export function oyunlar(ui){
   if(r.step===r.list.length){r.done++;r.state='show';root.querySelector('.r-head h2').textContent='Doğru!';later(nextRadio,520);}
  }
 
- const views={trafik:driveView,fren:brakeView,direksiyon:radioView,draft:draftView,gunun:dailyView,isik:lightView,pit:pitView,pist:quizView,kim:duelView};
+ const lig=ligOyunlari({ui,draft,pilots,name,colour,later,record,paint,bestLine,cardView,json,store:save,today,dayNumber,seeded,shuffle,reduced,isFresh:()=>fresh,area:()=>root?.querySelector('.o-game')});
+ const views={...lig.views,trafik:driveView,fren:brakeView,direksiyon:radioView,draft:draftView,gunun:dailyView,isik:lightView,pit:pitView,pist:quizView,kim:duelView};
  function paint(focus){
   const box=root?.querySelector('.o-game');
   if(!box?.isConnected)return;
@@ -468,7 +475,7 @@ export function oyunlar(ui){
   current=Object.hasOwn(views,id)?id:'';
   fresh=false;
   // Yarım kalan zamanlı oyunlar baştan başlar, draft kaldığı yerden sürer.
-  light=box=quiz=duel=drive=brake=radio=undefined;
+  light=box=quiz=duel=drive=brake=radio=undefined;lig.reset();
   return `<div class="oyunlar">${current?frame(current,views[current]()):hub()}</div>`;
  }
  function attach(){
@@ -485,6 +492,7 @@ export function oyunlar(ui){
    const b=e.target.closest('button');
    if(!b||b.disabled||b.matches('[data-light],[data-pitstop],[data-brake],[data-key],[data-lane]'))return;
    const d=b.dataset;
+   if(lig.views[current])return lig.click(current,b);
    if(current==='draft')return draftClick(b);
    if(d.act==='share')return shareDay(b);
    if(d.act==='drive')return startDrive();
@@ -496,6 +504,7 @@ export function oyunlar(ui){
   });
   listen(area,'change',e=>{if(e.target.matches('[data-guess]'))guess(e.target.value);});
   listen(window,'keydown',e=>{
+   if(current==='wordle')return lig.key(e);
    if(current==='trafik'&&drive?.state==='run'&&['ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code)){e.preventDefault();if(!e.repeat)drive.move(['ArrowUp','KeyW'].includes(e.code)?-1:1);return;}
    if(current==='direksiyon'&&!e.repeat&&/^[1-6]$/.test(e.key))return radioPress(e.key-1);
    if(current==='direksiyon'&&!e.repeat&&['Space','Enter'].includes(e.code)&&e.target.dataset?.key){e.preventDefault();return radioPress(+e.target.dataset.key);}
@@ -512,7 +521,8 @@ export function oyunlar(ui){
   attach();
   if(!current)return;
   if(current==='draft'&&run.phase==='race'&&!run.race.done)later(step,900);
+  lig.resume(current);
   showBoard(current);
  }
- return {page,bind,stop,draft};
+ return {page,bind,stop,draft,lig};
 }

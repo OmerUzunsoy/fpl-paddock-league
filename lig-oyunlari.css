@@ -1,0 +1,175 @@
+/* Lig oyunları: Takımını kur, FPL Wordle, Paket aç, Kart düellosu */
+.o-group{margin-top:34px}
+.o-group h2{font:800 1.6rem/1.15 var(--display);letter-spacing:-.02em;margin:0}
+.o-group .o-hub{margin-top:14px}
+.o-tile.is-kur{grid-column:1/-1;grid-template-rows:190px auto 1fr auto}
+.o-tile.is-pist{grid-column:span 2}
+.is-kur .o-art{gap:0;align-items:stretch}
+.is-kur .o-art i{flex:1;display:grid;place-items:center;min-width:0;background:linear-gradient(0deg,color-mix(in srgb,var(--team) 62%,var(--panel)),var(--panel-2))}
+.is-kur .o-art img{width:86%;max-height:110px;object-fit:contain}
+.is-wordle .o-art{gap:7px}
+.is-wordle .o-art i{display:grid;place-items:center;width:58px;height:58px;border-radius:6px;background:#4a5061;color:#fff;font:800 2rem/1 var(--display)}
+.is-paket .o-art .pk-back{width:74px;aspect-ratio:.72;border-radius:8px;font-size:1.3rem}
+.is-paket .o-art .pk-back:first-child{transform:rotate(-7deg)}.is-paket .o-art .pk-back:last-child{transform:rotate(7deg)}
+.is-duello .o-art{gap:0;align-items:stretch;position:relative}
+.is-duello .o-art i{flex:1;display:grid;place-items:end center;min-width:0;background:linear-gradient(0deg,color-mix(in srgb,var(--team) 70%,var(--panel)),var(--panel-2))}
+.is-duello .o-art i+b+i{background:linear-gradient(0deg,var(--panel-2),color-mix(in srgb,var(--team) 70%,var(--panel)))}
+.is-duello .o-art .o-face{height:140px;width:100%}
+.is-duello .o-art>b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:7px 10px;border-radius:7px;background:#0b0d13;color:#fff;font:900 italic 1.3rem/1 var(--display)}
+
+.oyunlar [data-mark=eq]{background:var(--good);color:#fff}
+.oyunlar i[data-mark=in],.w-keys [data-mark=in]{background:#d9a514;color:#17130a}
+.w-grid [data-mark=no],.w-keys [data-mark=no]{background:#4a5061;color:#fff}
+
+/* Takımını kur */
+.tk-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.tk-turn{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 18px;border:0;border-radius:var(--r);background:var(--panel-2);color:var(--ink);font-weight:700;font-size:1rem;cursor:pointer}
+.tk-turn b{display:grid;place-items:center;min-width:26px;height:26px;border-radius:13px;background:var(--red);color:#fff;font:800 .95rem var(--display)}
+.tk-turn:disabled{opacity:.5;cursor:default}
+.tk-turn:enabled:hover{outline:2px solid var(--ink)}
+.tk-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tk-card{position:relative;display:grid;grid-template-rows:200px;justify-items:center;align-content:start;gap:4px;min-width:0;padding:0 10px 18px;border:0;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--team) 72%,var(--panel)),var(--panel) 215px);color:var(--ink);text-align:center;cursor:pointer;animation:tk-in .42s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i)*110ms)}
+@keyframes tk-in{from{transform:rotateY(88deg)}}
+.tk-card:is(:hover,:focus-visible){outline:4px solid var(--ink)}
+.tk-card .o-face{height:200px;width:100%}
+.tk-card img:not(.o-face){align-self:center;width:94%;max-height:120px;object-fit:contain}
+.tk-card>b{position:absolute;top:12px;left:14px;font:900 2.7rem/1 var(--display);letter-spacing:-.05em}
+.tk-card strong{margin-top:10px;font:800 clamp(1.05rem,2.1vw,1.5rem)/1.12 var(--display);overflow-wrap:anywhere}
+.tk-card em{font-style:normal;font-weight:700}
+.tk-card span{color:var(--muted);font-weight:600}
+.tk-crest{align-self:center;display:grid;place-items:center}
+.tk-crest>*{width:104px;height:104px;object-fit:contain}
+.tk-crew{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;list-style:none;margin:20px 0;padding:0}
+.tk-crew li{display:grid;grid-template-rows:auto 84px auto;justify-items:center;align-items:center;gap:5px;min-width:0;padding:9px 8px 12px;border-radius:var(--r);background:var(--panel);text-align:center}
+.tk-crew li.is-full{background:linear-gradient(175deg,color-mix(in srgb,var(--team) 55%,var(--panel)),var(--panel) 72%)}
+.tk-crew li.is-now{outline:3px solid var(--red)}
+.tk-crew small{font-weight:700}
+.tk-crew b{font:800 2rem/1 var(--display);color:var(--muted)}
+.tk-crew img,.tk-crew .o-face{width:100%;height:84px;object-fit:contain}
+.tk-crew .tk-crest>*{width:62px;height:62px}
+.tk-crew strong{font:700 1rem/1.15 var(--display);overflow-wrap:anywhere}
+.tk-ready{padding:clamp(24px,4vw,46px) 18px;border-radius:14px;background:var(--panel);text-align:center}
+.tk-ready h2{font-size:clamp(1.8rem,4vw,2.8rem);font-style:italic}
+.tk-ready p{margin:8px 0 20px}
+.tk-season{padding:clamp(14px,2.4vw,28px);border-radius:14px;background:var(--panel)}
+.tk-live header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:center;padding:0;border:0;background:none;color:var(--ink)}
+.tk-live header h2{display:flex;align-items:center;gap:12px;font-size:clamp(1.5rem,3.4vw,2.4rem);font-style:italic}
+.tk-live header :is(small,p){color:var(--muted);font-weight:600}
+.tk-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;list-style:none;margin:0;padding:0}
+.tk-duo li{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:9px;padding:6px 12px 0 6px;border-radius:9px;background:linear-gradient(100deg,color-mix(in srgb,var(--team) 50%,var(--panel-2)),var(--panel-2) 62%)}
+.tk-duo .o-face{width:54px;height:60px;align-self:end}
+.tk-duo strong{display:block;font:700 1.02rem/1.15 var(--display)}
+.tk-duo span{color:var(--muted);font-weight:600;font-size:.95rem}
+.tk-duo li>b{font:900 1.6rem/1 var(--display);font-variant-numeric:tabular-nums}
+.tk-table{list-style:none;counter-reset:sira;margin:18px 0;padding:0}
+.tk-table li{counter-increment:sira;display:grid;grid-template-columns:1.6em minmax(90px,150px) 1fr 3em;align-items:center;gap:10px;padding:5px 8px;border-radius:6px;font-weight:600}
+.tk-table li:before{content:counter(sira);font:800 1rem var(--display);color:var(--muted)}
+.tk-table li[value]:before{content:var(--n)}
+.tk-table i{height:14px;border-radius:0 4px 4px 0;background:var(--team);transform-origin:0 50%;transform:scaleX(max(.004,var(--w)));transition:transform .35s}
+.tk-table b{text-align:right;font:800 1.05rem var(--display);font-variant-numeric:tabular-nums}
+.tk-table .is-me{background:var(--panel-2);outline:2px solid var(--ink)}
+.tk-act{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:58px}
+.tk-act>.d-ask{flex:1}
+.tk-note{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.tk-note p{font-size:1.1rem;font-weight:600}
+.tk-final{display:grid;grid-template-columns:1fr 1fr;gap:14px 30px}
+.d-end .tk-turn{margin-left:8px}
+.d-end.is-won .tk-turn{background:#1a1500;color:#fff}
+
+/* FPL Wordle */
+.w-game{max-width:620px;margin-inline:auto}
+.w-grid{display:grid;gap:6px;width:min(100%,calc(var(--n)*66px));margin:16px auto}
+.w-row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.w-row i{display:grid;place-items:center;aspect-ratio:1;border-radius:6px;border:2px solid var(--line);font:800 clamp(1.3rem,5vw,2rem)/1 var(--display);font-style:normal}
+.w-row i.is-typed{border-color:var(--ink)}
+.w-row i[data-mark]{border-color:transparent}
+.w-row.is-last i[data-mark]{animation:w-flip .4s backwards;animation-delay:calc(var(--i)*90ms)}
+@keyframes w-flip{from{transform:rotateX(90deg)}}
+.w-row.is-bad{animation:w-bad .3s}
+@keyframes w-bad{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.w-hint{text-align:center;font-weight:700;margin-bottom:12px}
+.w-keys{display:grid;gap:6px}
+.w-keys>div{display:flex;justify-content:center;gap:5px}
+.w-keys button{flex:1 1 0;max-width:52px;min-width:0;height:54px;padding:0;border:0;border-radius:6px;background:var(--panel-2);color:var(--ink);font:700 1.1rem var(--display)!important;cursor:pointer;touch-action:manipulation}
+.w-keys .is-wide{flex:1.9 1 0;max-width:94px;font-size:.98rem!important}
+.w-over{display:grid;justify-items:center;gap:14px;text-align:center}
+.w-over>div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.w-over>div p{flex-basis:100%}
+.w-over a{display:grid;justify-items:center;width:200px;padding:0 10px 12px;border-radius:14px;background:linear-gradient(0deg,var(--panel) 25%,color-mix(in srgb,var(--team) 65%,var(--panel)))}
+.w-over .o-face{height:150px;width:100%}
+.w-over strong{font:800 1.2rem var(--display)}
+.w-game>.note{margin-top:16px}
+
+/* Paket aç */
+.oyunlar .r-head>b{white-space:nowrap}
+.pk-back{display:grid;place-items:center;border-radius:14px;background:repeating-linear-gradient(118deg,#c10a02 0 16px,#e10600 16px 32px);color:#fff;font:900 italic 2.6rem/1 var(--display);letter-spacing:-.05em}
+.pk-top{display:grid;grid-template-columns:150px minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:30px;padding:clamp(16px,2.4vw,28px);border-radius:14px;background:var(--panel)}
+.pk-top p{margin:7px 0 14px}
+.pk-pack{display:grid;place-content:center;justify-items:center;gap:6px;aspect-ratio:.7;border-radius:10px;background:repeating-linear-gradient(118deg,#c10a02 0 16px,#e10600 16px 32px);color:#fff;transform:rotate(-4deg)}
+.pk-pack b{font:900 italic 3.2rem/1 var(--display);letter-spacing:-.05em}
+.pk-pack span{font-weight:700}
+.pk-earn{list-style:none;margin:0;padding:0}
+.pk-earn li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-weight:600}
+.pk-earn li:first-child{border:0}
+.pk-earn a{text-decoration:underline;text-underline-offset:4px}
+.pk-earn b{white-space:nowrap}
+.pk-earn .is-done{color:var(--muted)}
+.pk-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:900px;margin:18px auto}
+.pk-flip{display:block;min-width:0;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;text-align:center}
+.pk-flip:disabled{cursor:default}
+.pk-flip .pk-back{width:100%;aspect-ratio:.68;font-size:clamp(1.8rem,7vw,4.4rem)}
+.pk-flip:enabled:is(:hover,:focus-visible) .pk-back{outline:4px solid var(--ink)}
+.pk-flip.is-turning .ovr-card{animation:tk-in .5s cubic-bezier(.2,.8,.3,1)}
+.pk-flip>span{display:block;margin-top:9px;font-weight:700}
+.pk-open .tk-act{justify-content:center}
+.pk-album{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:14px 0}
+.pk-album>div{position:relative;min-width:0}
+.pk-album>div>span{position:absolute;right:4px;bottom:4px;padding:3px 7px;border-radius:5px;background:#0b0d13;color:#fff;font:800 .95rem/1.1 var(--display)}
+.pk-miss{display:grid;place-content:center;justify-items:center;gap:5px;min-height:150px;padding:10px 6px;border:2px dashed var(--line);border-radius:10px;color:var(--muted);text-align:center}
+.pk-miss b{font:900 1.8rem/1 var(--display)}
+.pk-miss strong{font:700 .98rem/1.15 var(--display);overflow-wrap:anywhere}
+
+/* Kart düellosu */
+.dl-tests{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;list-style:none;margin:0 0 14px;padding:0}
+.dl-tests li{min-width:0;padding:10px 8px;border-radius:8px;background:var(--panel);text-align:center}
+.dl-tests small{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.dl-tests b{font:800 1.15rem var(--display);font-variant-numeric:tabular-nums}
+.dl-tests .is-now{outline:3px solid var(--red)}
+.dl-tests .is-win{background:var(--good);color:#fff}.dl-tests .is-lose{background:var(--bad);color:#fff}
+.dl-rival{display:flex;align-items:center;gap:10px}
+.dl-face{display:grid;grid-template-columns:minmax(0,250px) auto minmax(0,250px);justify-content:center;align-items:center;gap:clamp(8px,3vw,34px);margin:18px 0;text-align:center}
+.dl-face>b{font:900 clamp(1.4rem,5vw,3rem)/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dl-face>div>span{display:block;margin-top:8px;font-weight:700}
+.dl-face+.tk-act{justify-content:center}
+
+@media(max-width:900px){
+ .pk-top{grid-template-columns:110px minmax(0,1fr)}.pk-earn{grid-column:1/-1}
+ .pk-album{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .tk-live header{grid-template-columns:1fr}
+ .dl-hand>button{flex-basis:178px}
+}
+@media(max-width:760px){
+ .o-tile.is-kur{grid-template-rows:112px auto 1fr auto}
+ .is-wordle .o-art i{width:40px;height:40px;font-size:1.4rem}
+ .is-paket .o-art{gap:3px}.is-paket .o-art .pk-back{width:48px;font-size:.9rem}
+ .is-duello .o-art .o-face{height:98px}
+ .tk-cards{gap:8px}
+ .tk-card{grid-template-rows:118px;padding:0 5px 14px;background:linear-gradient(180deg,color-mix(in srgb,var(--team) 72%,var(--panel)),var(--panel) 130px)}
+ .tk-card .o-face{height:118px}
+ .tk-card>b{top:7px;left:8px;font-size:1.7rem}
+ .tk-card em,.tk-card span{font-size:.92rem;line-height:1.25}
+ .tk-crest>*{width:66px;height:66px}
+ .tk-crew{gap:5px}
+ .tk-crew li{grid-template-rows:auto 52px auto;padding:7px 3px 9px}
+ .tk-crew img,.tk-crew .o-face{height:52px}.tk-crew .tk-crest>*{width:40px;height:40px}
+ .tk-crew strong,.tk-crew small{font-size:.76rem}
+ .tk-duo li{grid-template-columns:minmax(0,1fr) auto;padding:9px 10px}.tk-duo .o-face{display:none}
+ .tk-table li{grid-template-columns:1.5em 104px 1fr 2.6em;gap:7px;padding-inline:5px}
+ .tk-final{grid-template-columns:1fr}
+ .w-keys>div{gap:3px}.w-keys button{height:50px;font-size:1rem!important}
+ .pk-cards{gap:8px}.pk-album{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .pk-top{gap:16px}.pk-pack b{font-size:2.2rem}
+ .dl-tests{gap:4px}.dl-tests li{padding:7px 3px}.dl-tests small{font-size:.8rem}.dl-tests b{font-size:.95rem}
+ .d-end .tk-turn{margin:10px 0 0}
+}
+@media(prefers-reduced-motion:reduce){.tk-card,.w-row i,.w-row,.pk-flip .ovr-card{animation:none!important}}
