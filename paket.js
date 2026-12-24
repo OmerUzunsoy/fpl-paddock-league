@@ -5,7 +5,7 @@ import {currentRound} from './fantasy-puan.js';
 import * as cloud from './bulut.js';
 
 // edition artınca herkesin albümü bir kez sıfırlanır.
-const albumKey='fpl-album',edition=4,lucky=100,swap=10,swapGold=30;
+const albumKey='fpl-album',edition=5,lucky=100,swap=10,swapGold=30;
 export const tiers=[['yaygin','Yaygın'],['nadir','Nadir'],['epik','Epik'],['efsane','Efsane'],['ikon','İkon'],['gizli','????']];
 // Her paketten tek kart çıkar: yaygın, nadir, epik, efsane, ikon yüzdeleri.
 const odds={normal:[74,20,5.3,.6,.1],gold:[0,75,21.5,3.2,.3]},shineOdds={normal:.04,gold:.1};
@@ -23,6 +23,8 @@ const pool=[
  {id:'paket',goal:3,count:true,text:'Bugün 3 paket aç'}
 ];
 const sources=[['wordle','Günün kelimesini bul'],['gunun','Günün pilotunu bul'],['kur','Takımını kur, bir sezon bitir'],['draft','Draft’ta en az bir tur geç']];
+// Günde bir kez oynanan oyunlar: kaydındaki last, bugün bilindiğini gösterir.
+const solved={wordle:'fpl-wordle',gunun:'fpl-gunun'};
 const prize=r=>r.gold?(r.gold>1?r.gold+' altın paket':'Altın paket'):'+'+r.packs+' paket';
 
 export function paketOyunu(o){
@@ -58,7 +60,8 @@ export function paketOyunu(o){
  function spend(s,n){for(const c of all().toReversed())while(n>0&&s.cards[c.key]>1){burn(s,c.key);n--;}}
  function album(){
   let s=json(albumKey);
-  // Yeni sürümde herkes sıfırdan başlar, kartlar da görevler de silinir.
+  // 4. sürümün kartları ve paketleri kalır, yalnızca görevleri baştan başlar. Daha eskiler tamamen sıfırlanır.
+  if(s.v===4){s={...s,v:edition,earned:{},did:{},claimed:{},got:Object.fromEntries(Object.entries(s.got||{}).filter(([k])=>/^(set|etap)-/.test(k))),rev:(s.rev||0)+1};store(albumKey,JSON.stringify(s));}
   if(s.v!==edition){s={v:edition,day:today(),packs:3,rev:1};store(albumKey,JSON.stringify(s));}
   for(const k of ['cards','shine','earned','did','claimed','got','out','back','won'])s[k]??={};
   for(const k of ['packs','gold','dry'])s[k]??=0;
@@ -175,10 +178,11 @@ export function paketOyunu(o){
    chain('ikon',all().filter(c=>c.tier===4&&s.cards[c.key]).length,n=>n===1?'İlk ikon kartını bul':`${n} farklı ikon bul`,[[1,{gold:2}],[3,{gold:3}],[6,{gold:5}]]),
    chain('parlak',shines(s),n=>n===1?'İlk parlak kartını bul':`${n} farklı parlak kart bul`,[[1,{packs:1}],[5,{gold:1}],[15,{gold:2}]]),
    chain('risk',s.risk.won,n=>n===1?'Riske attığın kartlarla bir kez kazan':`Riske atıp ${n} kez kazan`,[[1,{packs:1}],[5,{gold:1}],[20,{gold:2}]])];
-  return {daily,racing,long};
+  const each=sources.map(([id,text])=>({id:'her-'+id,source:id,url:'#oyunlar/'+id,text,reward:{packs:1},done:!!solved[id]&&json(solved[id]).last===dayNumber(),got:!!s.earned[id]}));
+  return {daily,racing,long,each};
  }
  const waiting=list=>list.filter(q=>q.done&&!q.got).length;
- function ready(s=album()){const q=quests(s);return {quest:waiting([...q.daily,...q.racing,...q.long]),set:waiting(sets(s))};}
+ function ready(s=album()){const q=quests(s);return {quest:waiting([...q.daily,...q.racing,...q.long,...q.each]),set:waiting(sets(s))};}
  const claim=q=>q.got?'<b class="pk-got">Alındı</b>':q.done?`<button type="button" class="pk-claim" data-claim="${esc(q.id)}">Al: ${prize(q.reward).replace('+','')}</button>`:`<b>${prize(q.reward)}</b>`;
 
  /* ---- Çekiliş ---- */
@@ -267,7 +271,7 @@ export function paketOyunu(o){
  function questView(s){
   const q=quests(s),block=(title,list)=>`<section><h2>${title}</h2><ul class="pk-quests">${list.map(row).join('')}</ul></section>`;
   return `<div class="pk-columns"><div>${block('Bugünün görevleri',q.daily)}<p class="note">Üç görev her gece yarısı değişir, ödülünü o gün içinde al.</p></div><div>${q.racing.length?block('Yarış haftası',q.racing):''}${block('Büyük hedefler',q.long)}</div>
-   <section><h2>Her gün paket</h2><ul class="pk-quests">${sources.map(([id,text])=>`<li class="${s.earned[id]?'is-done':''}"><div><a href="#oyunlar/${id}">${text}</a></div><b>${s.earned[id]?'Alındı':'+1 paket'}</b></li>`).join('')}</ul></section></div>`;
+   <section><h2>Her gün paket</h2><ul class="pk-quests">${q.each.map(x=>`<li class="${x.got?'is-done':x.done?'is-ready':''}"><div><a href="${x.url}">${esc(x.text)}</a></div>${claim(x)}</li>`).join('')}</ul></section></div>`;
  }
  function setView(s){
   const list=sets(s),block=(title,text,part)=>`<h2>${title}</h2><p class="note">${text}</p><ul class="pk-sets">${part.map(x=>`<li class="${x.got?'is-done':x.done?'is-ready':''}" style="--team:${x.team?colour(x.team):'var(--red)'}"><header>${x.team?teamLogo(ui.currentTeam(x.team)):ui.raceFlag(x.event)}<strong>${esc(x.name)}</strong><span>${x.have} / ${x.cards.length}</span></header>
@@ -315,9 +319,9 @@ export function paketOyunu(o){
   if(d.act==='trade'&&spare(s)>=swap){spend(s,swap);s.packs++;keep(s);return paint('[data-act=open]');}
   if(d.act==='tradegold'&&spare(s)>=swapGold){spend(s,swapGold);s.gold++;keep(s);return paint('[data-act=gold]');}
   if(d.claim){
-   const q=quests(s),x=[...q.daily,...q.racing,...q.long,...sets(s)].find(x=>x.id===d.claim);
+   const q=quests(s),x=[...q.daily,...q.racing,...q.long,...q.each,...sets(s)].find(x=>x.id===d.claim);
    if(!x?.done||x.got)return;
-   (x.daily?s.claimed:s.got)[x.id]=1;s.packs+=x.reward.packs||0;s.gold+=x.reward.gold||0;
+   if(x.source)s.earned[x.source]=1;else (x.daily?s.claimed:s.got)[x.id]=1;s.packs+=x.reward.packs||0;s.gold+=x.reward.gold||0;
    keep(s);return paint('.pk-claim,.pk-buttons button');
   }
  }
