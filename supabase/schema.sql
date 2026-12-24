@@ -88,8 +88,9 @@ create table public.game_scores(
   when 'direksiyon' then score between 1 and 200
   when 'kur' then score between 1 and 1032
   when 'wordle' then score between 1 and 1000
-  when 'paket' then score between 1 and 500
+  when 'kasa' then score between 1 and 500
   when 'duello' then score between 1 and 1000
+  when 'arena' then score between 1 and 100000
   else false end)
 );
 -- Başka cihazdan gelen daha kötü skor rekorun üstüne yazılmaz.
@@ -197,8 +198,10 @@ commit;
 -- Kart albümü: Paket aç oyununun kaydı. Yalnızca sahibi okur ve yazar.
 create table public.albums(
  user_id uuid primary key references public.profiles(id) on delete cascade,
- data jsonb not null check(jsonb_typeof(data)='object' and pg_column_size(data)<20000),
- updated_at timestamptz not null default now()
+ data jsonb not null check(jsonb_typeof(data)='object' and pg_column_size(data)<60000),
+ updated_at timestamptz not null default now(),
+ -- paket.js içindeki edition ile aynı olmalı, eski sürümün kayıtları reddedilir.
+ constraint album_edition check(coalesce(data->>'v','')='3')
 );
 alter table public.albums enable row level security;
 revoke all on public.albums from anon,authenticated;
@@ -207,3 +210,4 @@ grant insert(user_id,data),update(user_id,data) on public.albums to authenticate
 create policy "kendi albumu" on public.albums for select to authenticated using(user_id=(select auth.uid()));
 create policy "kendi albumunu ekle" on public.albums for insert to authenticated with check(user_id=(select auth.uid()));
 create policy "kendi albumunu degistir" on public.albums for update to authenticated using(user_id=(select auth.uid())) with check(user_id=(select auth.uid()));
+-- VS arenası: arena.sql
