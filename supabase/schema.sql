@@ -88,7 +88,7 @@ create table public.game_scores(
   when 'direksiyon' then score between 1 and 200
   when 'kur' then score between 1 and 1032
   when 'wordle' then score between 1 and 1000
-  when 'kasa' then score between 1 and 500
+  when 'kart' then score between 1 and 500
   when 'duello' then score between 1 and 1000
   when 'arena' then score between 1 and 100000
   else false end)
@@ -201,7 +201,7 @@ create table public.albums(
  data jsonb not null check(jsonb_typeof(data)='object' and pg_column_size(data)<60000),
  updated_at timestamptz not null default now(),
  -- paket.js içindeki edition ile aynı olmalı, eski sürümün kayıtları reddedilir.
- constraint album_edition check(coalesce(data->>'v','')='3')
+ constraint album_edition check(coalesce(data->>'v','')='4')
 );
 alter table public.albums enable row level security;
 revoke all on public.albums from anon,authenticated;
