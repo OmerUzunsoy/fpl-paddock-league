@@ -13,7 +13,7 @@ const ms=n=>(n/1000).toFixed(3).replace('.',',')+' sn';
 export const games=[
  {id:'kur',group:'lig',name:'Takımını kur',text:'Üç takım çıkar, birini al. Sonra pilotlar, patron ve mühendis. Ardından 24 yarışlık sezon oynanır.',show:s=>s+' puan',label:'En iyi sezon'},
  {id:'wordle',group:'lig',name:'FPL Wordle',text:'Her gün ligden bir isim. Altı tahminde bul.',show:s=>s+' gün',label:'En uzun seri'},
- {id:'paket',board:'kasa',group:'lig',name:'Paket aç',text:'Şerit döner, kartın gelir. İkonları yakala, setleri tamamla.',show:s=>s+' kart',label:'Albümün'},
+ {id:'paket',board:'kart',group:'lig',name:'Paket aç',text:'Şerit döner, kartın gelir. İkonları yakala, setleri tamamla.',show:s=>s+' kart',label:'Albümün'},
  {id:'arena',group:'lig',name:'VS arenası',text:'Albümünden beş kart koy, bir üyeyle kapış. Kaybedenin kartları silinir.',show:s=>s+' galibiyet',label:'Arenada'},
  {id:'duello',group:'lig',name:'Kart düellosu',text:'Beş kart, beş tur. Rakibinin kartını geç.',show:s=>s+' galibiyet',label:'En uzun seri'},
  {id:'gunun',group:'lig',name:'Günün pilotu',text:'Her gün yeni bir FPL pilotu, bulmak için beş tahmin.',show:s=>s+' gün',label:'En uzun seri'},

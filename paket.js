@@ -5,7 +5,7 @@ import {currentRound} from './fantasy-puan.js';
 import * as cloud from './bulut.js';
 
 // edition artınca herkesin albümü bir kez sıfırlanır.
-const albumKey='fpl-album',edition=3,lucky=100,swap=10,swapGold=30;
+const albumKey='fpl-album',edition=4,lucky=100,swap=10,swapGold=30;
 export const tiers=[['yaygin','Yaygın'],['nadir','Nadir'],['epik','Epik'],['efsane','Efsane'],['ikon','İkon'],['gizli','????']];
 // Her paketten tek kart çıkar: yaygın, nadir, epik, efsane, ikon yüzdeleri.
 const odds={normal:[74,20,5.3,.6,.1],gold:[0,75,21.5,3.2,.3]},shineOdds={normal:.04,gold:.1};
@@ -58,8 +58,8 @@ export function paketOyunu(o){
  function spend(s,n){for(const c of all().toReversed())while(n>0&&s.cards[c.key]>1){burn(s,c.key);n--;}}
  function album(){
   let s=json(albumKey);
-  // Yeni sürümde herkes sıfırdan başlar. O gün alınmış ödüller ikinci kez alınmaz.
-  if(s.v!==edition){const same=s.day===today();s={v:edition,day:today(),packs:3,rev:1,...(same?{earned:s.earned,did:{...s.did,paket:0},claimed:s.claimed}:{})};store(albumKey,JSON.stringify(s));}
+  // Yeni sürümde herkes sıfırdan başlar, kartlar da görevler de silinir.
+  if(s.v!==edition){s={v:edition,day:today(),packs:3,rev:1};store(albumKey,JSON.stringify(s));}
   for(const k of ['cards','shine','earned','did','claimed','got','out','back'])s[k]??={};
   for(const k of ['packs','gold','dry'])s[k]??=0;
   s.risk??={n:0,won:0};
