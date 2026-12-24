@@ -4,7 +4,7 @@
 <path d="M66 186c-4-78 36-126 94-126s98 48 94 126c-1 40-18 70-42 84H108c-24-14-41-44-42-84z" fill="url(#h)" stroke="#39ff88" stroke-width="3"/>
 <path d="M160 62v52M136 64l8 48M184 64l-8 48" stroke="#39ff88" stroke-width="6" opacity=".85"/>
 <path d="M78 158c26-22 138-22 164 0 5 24 1 48-12 64-36 14-104 14-140 0-13-16-17-40-12-64z" fill="url(#v)" stroke="#d6ffe6" stroke-width="3"/>
-<g filter="url(#g)" fill="none" stroke="#39ff88" stroke-width="8" stroke-linecap="square"><path d="M108 172l20 16-20 16M144 206h32"/><path d="M196 172h22v32h-22z" stroke-width="6"/></g>
+<g filter="url(#g)" fill="none" stroke="#39ff88" stroke-width="8" stroke-linecap="square"><path d="M124 208v-42l36 28 36-28v42" stroke-width="11"/></g>
 <path d="M92 164c18-9 40-13 62-14l-22 16c-14 1-28 4-40 9z" fill="#fff" opacity=".22"/>
 <path d="M118 240h84M126 252h68" stroke="#39ff88" stroke-width="4" opacity=".7"/>
 <path d="M98 58l-10-46 40 24L160 2l32 34 40-24-10 46z" fill="url(#c)" filter="url(#g)"/><path d="M98 58h124v11H98z" fill="#0c6b38"/><circle cx="160" cy="40" r="7" fill="#020705"/><circle cx="116" cy="44" r="5" fill="#020705"/><circle cx="204" cy="44" r="5" fill="#020705"/>
