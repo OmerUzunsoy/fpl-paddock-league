@@ -83,6 +83,9 @@ create table public.game_scores(
   when 'pit' then score between 1420 and 20000
   when 'pist' then score between 1 and 1500
   when 'kim' then score between 1 and 1000
+  when 'trafik' then score between 1 and 5000
+  when 'fren' then score between 1 and 500
+  when 'direksiyon' then score between 1 and 200
   else false end)
 );
 -- Başka cihazdan gelen daha kötü skor rekorun üstüne yazılmaz.
@@ -129,4 +132,30 @@ create policy "kendi skoru ekle" on public.game_scores for insert to authenticat
 create policy "kendi skoru degistir" on public.game_scores for update to authenticated
  using(user_id=(select auth.uid())) with check(user_id=(select auth.uid()));
 
+-- 6) Tahmin Ligi. Kurallar kadrolarla aynı: kilide kadar gizli ve değişebilir, sonra açık ve sabit.
+create table public.predictions(
+ user_id uuid not null references public.profiles(id) on delete cascade,
+ season int not null check(season=2),
+ event_id text not null references public.locks(event_id),
+ picks jsonb not null,
+ updated_at timestamptz not null default now(),
+ primary key(user_id,season,event_id),
+ constraint prediction_shape check(coalesce(
+  jsonb_typeof(picks)='object' and pg_column_size(picks)<900
+  and jsonb_path_match(picks,'$.o.type()=="array" && $.o.size()==10 && $.p.type()=="string" && $.f.type()=="string" && $.c.type()=="string" && $.n.type()=="string"')
+  and not jsonb_path_exists(picks,'$.o[*] ? (@.type()!="string")')
+  and picks->>'n' in ('0-2','3-4','5-6','7+'),false))
+);
+create index predictions_event on public.predictions(event_id);
+alter table public.predictions enable row level security;
+revoke all on public.predictions from anon,authenticated;
+grant select on public.predictions to anon,authenticated;
+grant insert(user_id,season,event_id,picks),update(user_id,season,event_id,picks) on public.predictions to authenticated;
+create policy "kilitten sonra acik" on public.predictions for select
+ using(user_id=(select auth.uid()) or exists(select 1 from public.locks l where l.event_id=predictions.event_id and l.lock_at<=now()));
+create policy "kilide kadar ekle" on public.predictions for insert to authenticated
+ with check(user_id=(select auth.uid()) and exists(select 1 from public.locks l where l.event_id=predictions.event_id and l.lock_at>now()));
+create policy "kilide kadar degistir" on public.predictions for update to authenticated
+ using(user_id=(select auth.uid()) and exists(select 1 from public.locks l where l.event_id=predictions.event_id and l.lock_at>now()))
+ with check(user_id=(select auth.uid()) and exists(select 1 from public.locks l where l.event_id=predictions.event_id and l.lock_at>now()));
 commit;
