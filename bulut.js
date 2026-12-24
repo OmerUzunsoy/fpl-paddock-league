@@ -157,3 +157,6 @@ export async function saveScore(game,score,detail=''){
  await send('/rest/v1/game_scores?on_conflict=user_id,game',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:session.user.id,game,score,detail:String(detail).slice(0,80)}});
 }
 export const board=(game,low)=>send('/rest/v1/game_scores?select=user_id,score,detail,profiles(name,pilot_id,boss_team)&game=eq.'+game+'&order=score.'+(low?'asc':'desc')+'&limit=20');
+// Kart albümü: yalnızca sahibi okur ve yazar.
+export const loadAlbum=async()=>(await send('/rest/v1/albums?select=data&user_id=eq.'+session.user.id))[0]?.data??null;
+export const saveAlbum=data=>send('/rest/v1/albums?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:session.user.id,data}});

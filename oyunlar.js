@@ -13,7 +13,7 @@ const ms=n=>(n/1000).toFixed(3).replace('.',',')+' sn';
 export const games=[
  {id:'kur',group:'lig',name:'Takımını kur',text:'Üç takım çıkar, birini al. Sonra pilotlar, patron ve mühendis. Ardından 24 yarışlık sezon oynanır.',show:s=>s+' puan',label:'En iyi sezon'},
  {id:'wordle',group:'lig',name:'FPL Wordle',text:'Her gün ligden bir isim. Altı tahminde bul.',show:s=>s+' gün',label:'En uzun seri'},
- {id:'paket',group:'lig',name:'Paket aç',text:'Pilot kartlarını topla, albümü tamamla.',show:s=>s+' kart',label:'Albümün'},
+ {id:'paket',group:'lig',name:'Paket aç',text:'Nadir kartları yakala, görevleri ve takım setlerini tamamla.',show:s=>s+' kart',label:'Albümün'},
  {id:'duello',group:'lig',name:'Kart düellosu',text:'Beş kart, beş tur. Rakibinin kartını geç.',show:s=>s+' galibiyet',label:'En uzun seri'},
  {id:'gunun',group:'lig',name:'Günün pilotu',text:'Her gün yeni bir FPL pilotu, bulmak için beş tahmin.',show:s=>s+' gün',label:'En uzun seri'},
  {id:'draft',group:'lig',name:'FPL Draft',text:'Kart seç, ekibini kur, dört yarışlık elemeyi kazan.',show:s=>Math.floor(s/1000)+' galibiyet · '+s%1000+' güç',label:'En iyi seri'},
@@ -47,6 +47,7 @@ export function oyunlar(ui){
  function stop(){cleanup.splice(0).forEach(fn=>fn());}
 
  function record(id,score,detail=''){
+  lig.note(id,score);
   const g=games.find(x=>x.id===id),all=json(storeKey);
   fresh=better(g,score,all[id]);
   if(fresh){
@@ -74,7 +75,7 @@ export function oyunlar(ui){
   const solved=json(dayKey),done=solved.day===today()&&solved.over;
   return heading('Mini oyunlar','Yarış gününü beklerken','2. SEZON')+[['Lig oyunları',g=>g.group],['Refleks ve pist',g=>!g.group]].map(([title,test])=>`<section class="o-group"><h2>${title}</h2><div class="o-hub">${games.filter(test).map(g=>{
    const b=bestOf(g.id);
-   return `<a class="o-tile is-${g.id}" href="#oyunlar/${g.id}"><span class="o-art" aria-hidden="true">${art(g.id)}</span><strong>${g.name}</strong><span>${g.text}</span><small>${g.id==='gunun'&&done?'Bugünkü pilotu oynadın. ':g.id==='paket'&&lig.packs()?lig.packs()+' paketin var. ':''}${b==null?'Henüz oynamadın':g.label+' '+g.show(b)}</small></a>`;
+   return `<a class="o-tile is-${g.id}" href="#oyunlar/${g.id}"><span class="o-art" aria-hidden="true">${art(g.id)}</span><strong>${g.name}</strong><span>${g.text}</span><small>${g.id==='gunun'&&done?'Bugünkü pilotu oynadın. ':g.id==='paket'?(lig.packs()?lig.packs()+' paketin var. ':'')+(lig.waiting()?lig.waiting()+' ödül bekliyor. ':''):''}${b==null?'Henüz oynamadın':g.label+' '+g.show(b)}</small></a>`;
   }).join('')}</div></section>`).join('');
  }
  function art(id){
