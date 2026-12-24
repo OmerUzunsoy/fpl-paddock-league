@@ -193,3 +193,17 @@ create policy "patron kilide kadar degistirir" on public.boss_targets for update
  with check(user_id=(select auth.uid()) and exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.boss_team is not null)
   and exists(select 1 from public.locks l where l.event_id=boss_targets.event_id and l.lock_at>now()));
 commit;
+
+-- Kart albümü: Paket aç oyununun kaydı. Yalnızca sahibi okur ve yazar.
+create table public.albums(
+ user_id uuid primary key references public.profiles(id) on delete cascade,
+ data jsonb not null check(jsonb_typeof(data)='object' and pg_column_size(data)<20000),
+ updated_at timestamptz not null default now()
+);
+alter table public.albums enable row level security;
+revoke all on public.albums from anon,authenticated;
+grant select on public.albums to authenticated;
+grant insert(user_id,data),update(user_id,data) on public.albums to authenticated;
+create policy "kendi albumu" on public.albums for select to authenticated using(user_id=(select auth.uid()));
+create policy "kendi albumunu ekle" on public.albums for insert to authenticated with check(user_id=(select auth.uid()));
+create policy "kendi albumunu degistir" on public.albums for update to authenticated using(user_id=(select auth.uid())) with check(user_id=(select auth.uid()));
