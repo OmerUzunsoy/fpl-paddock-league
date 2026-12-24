@@ -74,9 +74,9 @@ export function titleRace(ui){
   <div id="title-leader"></div>${model}</section></div>`;
  }
  function prediction(){
-  if(!next)return heading('Yarış tahmini','Sezon tamamlandı.')+'<a href="#sampiyona" class="pit-link">Şampiyonluk yarışı ↗</a>';
-  return heading(next.name+' GP tahmini',next.circuit+' · '+new Date(next.startsAt).toLocaleDateString('tr-TR',{day:'numeric',month:'long',timeZone:'Europe/Istanbul'})+' · '+next.round+'. etap','2. SEZON · SIRADAKİ YARIŞ',next)+
-   '<div class="insight-tabs"><a href="#tahmin" aria-current="page">Yarış tahmini</a><a href="#sampiyona">Pilotlar şampiyonluğu</a><a href="#sampiyona/takimlar">Takımlar şampiyonluğu</a></div>'+
+  if(!next)return heading('Yarış favorileri','Sezon tamamlandı.')+'<a href="#sampiyona" class="pit-link">Şampiyonluk yarışı ↗</a>';
+  return heading(next.name+' GP favorileri',next.circuit+' · '+new Date(next.startsAt).toLocaleDateString('tr-TR',{day:'numeric',month:'long',timeZone:'Europe/Istanbul'})+' · '+next.round+'. etap','2. SEZON · SIRADAKİ YARIŞ',next)+
+   '<div class="insight-tabs"><a href="#tahmin" aria-current="page">Yarış favorileri</a><a href="#sampiyona">Pilotlar şampiyonluğu</a><a href="#sampiyona/takimlar">Takımlar şampiyonluğu</a></div>'+
    notice+'<div id="gp-forecast" aria-live="polite">Simülasyonlar çalışıyor…</div>'+model;
  }
  function showPrediction(el,result){

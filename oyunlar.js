@@ -1,16 +1,19 @@
-// Mini oyunlar: Draft arayüzü, günün pilotu, start ışıkları, pit stop, pist tanıma ve "kim daha iyi".
+// Mini oyunlar: Draft arayüzü, trafik, geç fren, direksiyon, günün pilotu, start ışıkları, pit stop, pist tanıma ve "kim daha iyi".
 import {newSeason} from './season.js';
-import {currentPilots,academyPilots} from './roster.js';
+import {currentPilots,academyPilots,currentTeams} from './roster.js';
 import {trackIDs} from './paddock.js';
 import {forms,rounds,passStats} from './form.js';
 import {priceAt,currentRound,money} from './fantasy-puan.js';
 import {draftGame,roles,attributes,tactics,stages} from './draft.js';
 import * as cloud from './bulut.js';
-import {load,save} from './pilotum.js';
+import {load,save,myPilot} from './pilotum.js';
 
 const ms=n=>(n/1000).toFixed(3).replace('.',',')+' sn';
 export const games=[
  {id:'draft',name:'FPL Draft',text:'Kart seç, ekibini kur, dört yarışlık elemeyi kazan.',show:s=>Math.floor(s/1000)+' galibiyet · '+s%1000+' güç',label:'En iyi seri'},
+ {id:'trafik',name:'Trafik',text:'Üç şerit, bitmeyen tur bindirme. Çarpana kadar geç.',show:s=>s+' araç',label:'En çok geçiş'},
+ {id:'fren',name:'Geç fren',text:'Beş viraj. Olabildiğince geç bas ama pistte kal.',show:s=>s+' puan',label:'En yüksek puan'},
+ {id:'direksiyon',name:'Direksiyon',text:'Mühendisin söylediği düğmelere aynı sırayla bas.',show:s=>s+' tur',label:'En uzun dizi'},
  {id:'gunun',name:'Günün pilotu',text:'Her gün yeni bir FPL pilotu, bulmak için beş tahmin.',show:s=>s+' gün',label:'En uzun seri'},
  {id:'isik',name:'Işıklar söndü',text:'Beş kırmızı ışık sönünce bas. Üç startın ortalaması sayılır.',show:ms,label:'En iyi ortalama',low:true},
  {id:'pit',name:'Pit ekibi',text:'Dört lastiği tam zamanında sık, aracı yeşilde bırak.',show:ms,label:'En hızlı pit stop',low:true},
@@ -48,13 +51,17 @@ export function oyunlar(ui){
   return fresh;
  }
  const bestLine=id=>{const g=games.find(x=>x.id===id),b=bestOf(id);return b==null?'':`<p class="note">${g.label}: <b>${g.show(b)}</b></p>`;};
+ const sent=new Set();
  async function showBoard(id){
   const box=root?.querySelector('.o-board');
   if(!cloud.ready||!box)return;
   const g=games.find(x=>x.id===id);
   try{
-   const rows=await cloud.board(id,g.low);
-   box.innerHTML=`<h2>Lig sıralaması</h2>${rows.length?`<ol>${rows.map(r=>`<li><span>${esc(r.profiles?.pilot_id?name(pilots.find(p=>p.id===r.profiles.pilot_id)||{name:r.profiles.name}):r.profiles?.name||'')}</span><b>${g.show(+r.score)}</b></li>`).join('')}</ol>`:'<p>İlk skoru sen yaz.</p>'}${cloud.user()?'':'<p class="note">Skorunun burada görünmesi için Fantasy sayfasından Discord ile gir.</p>'}`;
+   let rows=await cloud.board(id,g.low);
+   // Girişten önce kırılan rekor, ilk açılışta hesaba yazılır.
+   const mine=bestOf(id),who=cloud.user()?.id,saved=rows.find(r=>r.user_id===who);
+   if(who&&mine!=null&&(!saved||better(g,mine,+saved.score))&&!sent.has(id)){sent.add(id);await cloud.saveScore(id,mine).catch(console.error);rows=await cloud.board(id,g.low);}
+   box.innerHTML=`<h2>Lig sıralaması</h2>${rows.length?`<ol>${rows.map(r=>`<li><span>${esc(r.profiles?.pilot_id?name(pilots.find(p=>p.id===r.profiles.pilot_id)||{name:r.profiles.name}):r.profiles?.name||'')}</span><b>${g.show(+r.score)}</b></li>`).join('')}</ol>`:'<p>İlk skoru sen yaz.</p>'}${cloud.user()?'':'<p class="note">Skorunun burada görünmesi için <button type="button" class="f-link" data-login>Discord ile giriş yap</button>.</p>'}`;
   }catch(error){console.error(error);box.innerHTML='<p class="note">Lig sıralaması şu an yüklenemedi.</p>';}
  }
 
@@ -71,6 +78,9 @@ export function oyunlar(ui){
   if(id==='isik')return '<i class="lamp"></i>'.repeat(5);
   if(id==='pit')return '<i class="wheel"></i>'.repeat(4);
   if(id==='pist')return `<img class="o-track" src="assets/circuits/${trackIDs[2]}.svg" alt="">`;
+  if(id==='trafik')return currentTeams.slice(0,3).map(t=>`<img src="${esc(t.car)}" alt="">`).join('');
+  if(id==='fren')return '<b>150</b><b>100</b><b>50</b>';
+  if(id==='direksiyon')return wheelKeys.map(k=>`<i style="--key:${k[1]}"></i>`).join('');
   return '<b>▲</b><b>▼</b>';
  }
  const frame=(id,body)=>{const g=games.find(x=>x.id===id);return `<a class="back" href="#oyunlar">Tüm oyunlar</a>${heading(g.name,g.text,'MİNİ OYUNLAR')}<div class="o-game is-${id}">${body}</div><section class="o-board" aria-label="Lig sıralaması"></section>`;};
@@ -321,7 +331,132 @@ export function oyunlar(ui){
   else{d.over=true;fresh=false;if(d.streak)record('kim',d.streak);paint('[data-act=duel]');}
  }
 
- const views={draft:draftView,gunun:dailyView,isik:lightView,pit:pitView,pist:quizView,kim:duelView};
+ /* ---- Trafik ---- */
+ // Süreler saniye, konumlar yol genişliğinin oranı. Her dalgada en az bir şerit boştur.
+ let drive;
+ const ownCar=()=>{const id=cloud.user()?.pilot||myPilot(),team=pilots.find(p=>p.id===id)?.team;return ui.currentTeam(team)?.car||currentTeams[0].car;};
+ function driveView(){
+  drive??={state:'idle',passed:0};
+  const g=drive;
+  return `<div class="r-head"><h2 role="status">${g.state==='over'?`${g.passed} araç geçtin${fresh?' · Yeni rekor!':''}`:g.state==='run'?'Boş şeridi bul':'Trafik önünde'}</h2><b data-passed>${g.passed}</b></div>
+   <div class="r-road is-${g.state}"><img class="r-me" src="${esc(ownCar())}" alt="Senin aracın">${g.state==='run'?'':`<button type="button" class="cta" data-act="drive">${g.state==='over'?'Tekrar dene':'Başla'}</button>`}</div>
+   <div class="r-keys"><button type="button" data-lane="-1" aria-label="Yukarı şerit">▲</button><button type="button" data-lane="1" aria-label="Aşağı şerit">▼</button></div>
+   <p class="note">Yukarı ve aşağı ok tuşlarını veya düğmeleri kullan. Yolun üst ya da alt yarısına dokunmak da olur.</p>${bestLine('trafik')}`;
+ }
+ function startDrive(){
+  stopTimers();fresh=false;
+  drive={state:'run',passed:0,lane:1,cars:[],wait:.5,time:0};
+  paint();
+  const g=drive,road=root.querySelector('.r-road'),me=road.querySelector('.r-me'),count=root.querySelector('[data-passed]');
+  const cars=currentTeams.map(t=>t.car);
+  let last=performance.now(),id;
+  g.move=d=>{g.lane=Math.max(0,Math.min(2,g.lane+d));me.style.setProperty('--lane',g.lane);};
+  const tick=now=>{
+   // Sekme arkada kalırsa oyun durur, dönünce kaldığı yerden sürer.
+   const dt=Math.min(.05,(now-last)/1000);last=now;g.time+=dt;
+   const speed=.7+Math.min(.8,g.time*.013),size=me.offsetWidth/road.clientWidth,front=.04+size;
+   g.wait-=dt;
+   if(g.wait<=0){
+    const lanes=shuffle([0,1,2]).slice(0,Math.random()<Math.min(.75,.25+g.time*.012)?2:1);
+    for(const lane of lanes){
+     const el=document.createElement('img');
+     el.src=cars[Math.floor(Math.random()*cars.length)];el.alt='';el.style.setProperty('--lane',lane);
+     road.append(el);g.cars.push({el,lane,x:1.02});
+    }
+    g.wait=(size+.3)/speed+Math.max(.1,.35-g.time*.006);
+   }
+   for(const c of g.cars){
+    c.x-=speed*dt;c.el.style.left=c.x*100+'%';
+    // Burun buruna küçük temaslar affedilir.
+    if(c.lane===g.lane&&c.x<front-size*.12&&c.x+size>.04+size*.12){
+     g.state='over';road.classList.add('is-hit');stopTimers();
+     if(g.passed)record('trafik',g.passed);
+     later(()=>paint('[data-act=drive]'),reduced()?100:650);
+     return;
+    }
+    if(!c.done&&c.x+size<.04){c.done=true;g.passed++;count.textContent=g.passed;}
+   }
+   g.cars=g.cars.filter(c=>{if(c.x+size>-.05)return true;c.el.remove();return false;});
+   id=requestAnimationFrame(tick);
+  };
+  id=requestAnimationFrame(t=>{last=t;tick(t);});
+  cleanup.push(()=>cancelAnimationFrame(id));
+ }
+
+ /* ---- Geç fren ---- */
+ // Viraj, yaklaşma hızı (km/sa), fren mesafesi (m). Yol 300 metre önceden başlar.
+ let brake;
+ const bends=[['Bahreyn · 1. viraj',300,100],['Kanada · Son şikan',315,110],['Bakü · 1. viraj',330,125],['Monza · 1. şikan',345,140],['Las Vegas · 14. viraj',340,90]];
+ const roadEnd=.86,placeOf=m=>(300-m)/300*roadEnd*100;
+ const brakeTotal=b=>b.runs.reduce((s,r)=>s+r.points,0);
+ function brakeView(){
+  brake??={state:'idle',runs:[]};
+  const b=brake,n=Math.min(b.runs.length-(b.state==='shown'?1:0),4),over=b.state==='idle'&&b.runs.length===5,[name,kph,need]=bends[over?4:n],last=b.runs.at(-1);
+  const text=over?`${brakeTotal(b)} puan${fresh?' · Yeni rekor!':''}`:b.state==='shown'?last.gap<0?'Pistten çıktın!':last.gap<2?'Kusursuz fren!':'Viraja '+Math.round(last.gap)+' metre kala durdun':name;
+  return `<div class="b-box is-${b.state}"><h2 role="status">${text}</h2><p>${over?'Beş virajın toplamı, en fazla 500.':`${kph} km/sa · Fren mesafen <b>${need} metre</b>`}</p>
+   <div class="b-road" aria-hidden="true">${[150,100,50].map(m=>`<span style="left:${placeOf(m)}%">${m}</span>`).join('')}<u style="left:${roadEnd*100}%"></u><img src="${esc(ownCar())}" alt="" style="left:${b.state==='shown'||over?placeOf(last.gap):b.state==='run'?0:15}%"></div>
+   <button type="button" class="cta" data-brake>${b.state==='idle'?over?'Yeniden dene':b.runs.length?'Sıradaki viraj':'Başla':b.state==='shown'?b.runs.length===5?'Toplamı gör':'Sıradaki viraj':'FREN!'}</button></div>
+   <ol class="l-runs b-runs">${bends.map((x,i)=>`<li><small>${esc(x[0].split(' · ')[0])}</small><b>${b.runs[i]?b.runs[i].points:'—'}</b></li>`).join('')}</ol>
+   <p class="note">Araç, fren mesafesi kadar yol alıp durur. Tabelalar viraja kaç metre kaldığını gösterir. Çizgiyi geçersen o viraj sıfır puan. Boşluk tuşu da çalışır.</p>${bestLine('fren')}`;
+ }
+ function brakePress(){
+  const b=brake;
+  if(b.state==='slow')return;
+  if(b.state==='shown'&&b.runs.length===5){b.state='idle';return paint('[data-brake]');}
+  if(b.state!=='run'){
+   if(b.runs.length===5){b.runs=[];fresh=false;}
+   b.state='run';paint('[data-brake]');
+   const [,kph,need]=bends[b.runs.length],speed=kph/3.6,car=root.querySelector('.b-road img'),from=performance.now()+500;
+   let id;b.at=()=>300-speed*Math.max(0,performance.now()-from)/1000;
+   const draw=()=>{const m=b.at();car.style.left=placeOf(m)+'%';if(m<-30)return finishBrake(-30);id=requestAnimationFrame(draw);};
+   id=requestAnimationFrame(draw);cleanup.push(()=>cancelAnimationFrame(id));b.need=need;b.speed=speed;
+   return;
+  }
+  const from=b.at();
+  if(from>=300)return;
+  stopTimers();b.state='slow';
+  // Sabit yavaşlama: v²=2·a·yol, süre=2·yol/v.
+  const car=root.querySelector('.b-road img'),time=2*b.need/b.speed,start=performance.now(),gap=from-b.need;
+  let id;const slow=()=>{const t=Math.min(1,(performance.now()-start)/1000/time);car.style.left=placeOf(from-b.need*(2*t-t*t))+'%';if(t<1)id=requestAnimationFrame(slow);else finishBrake(gap);};
+  slow();cleanup.push(()=>cancelAnimationFrame(id));
+ }
+ function finishBrake(gap){
+  const b=brake;
+  stopTimers();
+  b.runs.push({gap:Math.max(-30,gap),points:gap<0?0:Math.max(5,Math.round(100-1.8*Math.max(0,gap-1)))});b.state='shown';
+  if(b.runs.length===5&&brakeTotal(b))record('fren',brakeTotal(b));
+  paint('[data-brake]');
+ }
+
+ /* ---- Direksiyon ---- */
+ let radio;
+ const wheelKeys=[['Radyo','#2f8fe8'],['DRS','#19a463'],['Pit','#e8372c'],['Su','#e6e9f0'],['Fren','#f4c430'],['Gaz','#a259e6']];
+ function radioView(){
+  radio??={state:'idle',list:[],step:0,done:0};
+  const r=radio;
+  const text={idle:'Mühendis hatta',show:'Dinle…',input:'Şimdi sen',over:`${r.done} tur${fresh?' · Yeni rekor!':''}`}[r.state];
+  return `<div class="w-box"><div class="r-head"><h2 role="status">${text}</h2><b>${r.state==='idle'?'':r.list.length+'. dizi'}</b></div>
+   <div class="w-wheel">${wheelKeys.map(([n,c],i)=>`<button type="button" data-key="${i}" style="--key:${c}" ${r.state==='input'?'':'disabled'}><i></i>${n}</button>`).join('')}<p>${['idle','over'].includes(r.state)?`<button type="button" class="cta" data-act="radio">${r.state==='over'?'Tekrar dene':'Başla'}</button>`:`<b>${r.state==='input'?r.step+' / '+r.list.length:'···'}</b>`}</p></div></div>
+   <p class="note">Her turda diziye bir düğme eklenir ve tempo artar. Klavyede 1’den 6’ya kadar tuşlar da çalışır.</p>${r.state==='over'?`<p class="note">Doğru sıra: ${r.list.map(i=>wheelKeys[i][0]).join(', ')}</p>`:''}${bestLine('direksiyon')}`;
+ }
+ const flash=(i,t)=>{const el=root.querySelector(`[data-key="${i}"]`);el?.classList.add('is-lit');later(()=>el?.classList.remove('is-lit'),t);};
+ function nextRadio(){
+  const r=radio;
+  r.list.push(Math.floor(Math.random()*wheelKeys.length));r.state='show';r.step=0;paint();
+  const beat=Math.max(300,680-r.list.length*32);
+  r.list.forEach((k,i)=>later(()=>flash(k,beat*.62),550+i*beat));
+  later(()=>{r.state='input';paint('[data-key="0"]');},550+r.list.length*beat);
+ }
+ function radioPress(i){
+  const r=radio;
+  if(r.state!=='input'||!wheelKeys[i])return;
+  if(r.list[r.step]!==i){r.state='over';if(r.done)record('direksiyon',r.done);return paint('[data-act=radio]');}
+  r.step++;flash(i,170);
+  root.querySelector('.w-wheel p b').textContent=r.step+' / '+r.list.length;
+  if(r.step===r.list.length){r.done++;r.state='show';root.querySelector('.r-head h2').textContent='Doğru!';later(nextRadio,520);}
+ }
+
+ const views={trafik:driveView,fren:brakeView,direksiyon:radioView,draft:draftView,gunun:dailyView,isik:lightView,pit:pitView,pist:quizView,kim:duelView};
  function paint(focus){
   const box=root?.querySelector('.o-game');
   if(!box?.isConnected)return;
@@ -333,19 +468,27 @@ export function oyunlar(ui){
   current=Object.hasOwn(views,id)?id:'';
   fresh=false;
   // Yarım kalan zamanlı oyunlar baştan başlar, draft kaldığı yerden sürer.
-  light=box=quiz=duel=undefined;
+  light=box=quiz=duel=drive=brake=radio=undefined;
   return `<div class="oyunlar">${current?frame(current,views[current]()):hub()}</div>`;
  }
  function attach(){
   if(!current)return;
   const area=root.querySelector('.o-game');
-  listen(area,'pointerdown',e=>{if(e.button===0&&e.target.closest('[data-light]')){e.preventDefault();lightPress();}else if(e.button===0&&e.target.closest('[data-pitstop]')){e.preventDefault();pitPress();}});
+  listen(area,'pointerdown',e=>{if(e.button===0&&e.target.closest('[data-light]')){e.preventDefault();lightPress();}else if(e.button===0&&e.target.closest('[data-pitstop]')){e.preventDefault();pitPress();}
+   else if(e.button===0&&e.target.closest('[data-brake]')){e.preventDefault();brakePress();}
+   else if(e.button===0&&e.target.closest('[data-key]')){e.preventDefault();radioPress(+e.target.closest('[data-key]').dataset.key);}
+   else if(e.button===0&&drive?.state==='run'){
+    const key=e.target.closest('[data-lane]'),road=e.target.closest('.r-road');
+    if(key||road){e.preventDefault();const r=road?.getBoundingClientRect();drive.move(key?+key.dataset.lane:e.clientY<r.top+r.height/2?-1:1);}
+   }});
   listen(area,'click',e=>{
    const b=e.target.closest('button');
-   if(!b||b.disabled||b.matches('[data-light],[data-pitstop]'))return;
+   if(!b||b.disabled||b.matches('[data-light],[data-pitstop],[data-brake],[data-key],[data-lane]'))return;
    const d=b.dataset;
    if(current==='draft')return draftClick(b);
    if(d.act==='share')return shareDay(b);
+   if(d.act==='drive')return startDrive();
+   if(d.act==='radio'){radio={state:'show',list:[],step:0,done:0};fresh=false;return nextRadio();}
    if(d.act==='quiz'){quiz=newQuiz();fresh=false;return ask();}
    if(d.option!=null)return answer(+d.option);
    if(d.side!=null)return choose(+d.side);
@@ -353,9 +496,13 @@ export function oyunlar(ui){
   });
   listen(area,'change',e=>{if(e.target.matches('[data-guess]'))guess(e.target.value);});
   listen(window,'keydown',e=>{
+   if(current==='trafik'&&drive?.state==='run'&&['ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code)){e.preventDefault();if(!e.repeat)drive.move(['ArrowUp','KeyW'].includes(e.code)?-1:1);return;}
+   if(current==='direksiyon'&&!e.repeat&&/^[1-6]$/.test(e.key))return radioPress(e.key-1);
+   if(current==='direksiyon'&&!e.repeat&&['Space','Enter'].includes(e.code)&&e.target.dataset?.key){e.preventDefault();return radioPress(+e.target.dataset.key);}
    if(e.repeat||!['Space','Enter'].includes(e.code)||e.target.closest?.('a,select,input,.top-tools'))return;
    if(current==='isik'){e.preventDefault();lightPress();}
    if(current==='pit'){e.preventDefault();pitPress();}
+   if(current==='fren'){e.preventDefault();brakePress();}
   });
  }
  function bind(main){

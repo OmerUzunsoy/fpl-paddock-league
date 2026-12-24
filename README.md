@@ -30,9 +30,11 @@ GitHub Pages, `main` dalındaki kök dizini kullanır. Site statik dosyalardan o
 - `kart.js` pilotun sezon özetini hikâye boyutunda PNG olarak çizer. Düğmeler ana sayfadaki pilot kartında ve profil sayfasındadır.
 - 3D hayalet tur: `circuit-view.js` kamera ve görüntüyü, `pist3d.js` pist ile çevreyi, `arac3d.js` aracı kurar. Yeni bir pistin havası (gece, ağaç, duvar uzaklığı) `pist3d.js` içindeki `themes` tablosuna eklenir; satır yoksa gündüz teması kullanılır.
 
-## Fantasy ve oyunlar
+## Fantasy, tahmin ve oyunlar
 
 - `fantasy-puan.js` puanları, fiyatları, transferleri ve özel hakları hesaplar. Sonuçlar siteye girilince fantasy puanı kendiliğinden oluşur.
 - `fantasy.js` ve `fantasy.css` Fantasy sayfalarıdır (`#fantasy`).
+- `tahmin-puan.js` Tahmin Ligi puanlarını sonuçlardan hesaplar, `tahmin-ligi.js` ve `tahmin.css` sayfalarıdır (`#tahminler`). `#tahmin` ise simülasyonlu yarış favorileridir.
+- `giris.js` sağ üstteki Discord girişi ve profil menüsüdür.
 - `oyunlar.js` mini oyunları, `draft.js` FPL Draft kurallarını içerir (`#oyunlar`).
 - `bulut.js` Discord girişi ve ortak lig bağlantısıdır. `ayar.js` boşken kapalıdır, her şey ziyaretçinin tarayıcısında kalır. Açmak için [KURULUM.md](KURULUM.md) dosyasını izle.

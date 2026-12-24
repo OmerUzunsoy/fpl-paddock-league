@@ -48,7 +48,8 @@ Bu anahtar herkese açık olabilir, korumayı `schema.sql` içindeki kurallar ya
 - Ücretsiz proje bir hafta kadar hiç kullanılmazsa duraklatılır. Veri silinmez, panelden tekrar başlatılır.
 - Kadro kilit saatleri `locks` tablosunda. Etap tarihi değişirse `season.js` ile birlikte burayı da değiştir.
 - Ortak ligde yalnızca kilitten önce hesaba kaydedilen kadrolar sayılır. Giriş açılmadan önce tarayıcıda oynanan etaplar ortak tabloya taşınmaz.
-- Fantasy puanları saklanmaz, site bunları yarış sonucundan hesaplar. Bütçe ve transfer kuralları da hesapta uygulanır.
+- Tahminler, kadrolar gibi sıralama başlayınca kilitlenir ve o ana kadar kimse başkasının tahminini okuyamaz.
+- Fantasy ve tahmin puanları saklanmaz, site bunları yarış sonucundan hesaplar. Bütçe ve transfer kuralları da hesapta uygulanır.
 - Mini oyun skorunu tarayıcı gönderir. Kod bilen biri sahte skor yollayabilir. Ödüllü bir şey için kullanma.
 - Discord kimlik numarası siteden okunamaz. E-posta yalnızca Supabase'in giriş kayıtlarında durur.
 - Bir üyeyi silmek için **Authentication > Users** içinden sil, kadroları ve skorları da gider.

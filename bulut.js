@@ -11,6 +11,8 @@ let session=ready?read(key):null,profile=null,refreshing=null;
 const listeners=new Set();
 export const onChange=fn=>{listeners.add(fn);return ()=>listeners.delete(fn);};
 const changed=()=>listeners.forEach(fn=>fn());
+let busy=false,failed=false;
+export const status=()=>({busy,failed});
 export const user=()=>session?{id:session.user.id,name:profile?.name||session.user.name,avatar:session.user.avatar,pilot:profile?.pilot_id||null,team:profile?.team_name||null}:null;
 
 async function send(path,{method='GET',body,headers={},auth=true}={}){
@@ -73,22 +75,25 @@ export async function start(nameOf){
  if(params.has('code')||params.has('error')){
   const saved=read(verifierKey,sessionStorage),code=params.get('code');
   write(verifierKey,null,sessionStorage);
+  // Discord ekranında vazgeçen kişiye hata gösterilmez.
+  failed=Boolean(code)||params.get('error')!=='access_denied';
+  if(code&&saved){busy=true;changed();}
   for(const k of ['code','error','error_code','error_description'])params.delete(k);
-  history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+(saved?.hash||'#fantasy'));
+  history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+(saved?.hash||'#anasayfa'));
   if(saved)dispatchEvent(new HashChangeEvent('hashchange'));
   if(code&&saved)try{
    const data=await send('/auth/v1/token?grant_type=pkce',{method:'POST',auth:false,body:{auth_code:code,code_verifier:saved.verifier}});
-   keep(data);
+   keep(data);failed=false;
    if(data.provider_token)write(nickKey,await serverName(data.provider_token).catch(()=>null));
   }catch(error){console.error('Discord girişi tamamlanamadı',error);}
  }
- if(!session)return;
+ if(!session){busy=false;changed();return;}
  try{
   await loadProfile();
   const guess=profile&&!profile.pilot_id?matchPilot(discordNick()?.nick,nameOf):null;
   if(guess)await claim(guess.id).catch(()=>{});
  }catch(error){console.error('Profil yüklenemedi',error);}
- changed();
+ busy=false;changed();
 }
 async function loadProfile(){
  if(!await accessToken())return;
@@ -109,11 +114,15 @@ export async function saveEntry(eventId,entry){
  await send('/rest/v1/fantasy_entries?on_conflict=user_id,season,event_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
   body:{user_id:session.user.id,season,event_id:eventId,picks:{d:entry.d,r:entry.r,t:entry.t,c:entry.c,chip:entry.chip??null}}});
 }
-export async function managers(){
- const [people,rows]=await Promise.all([send('/rest/v1/profiles?select=id,name,avatar,pilot_id,team_name'),send('/rest/v1/fantasy_entries?select=user_id,event_id,picks&season=eq.'+season)]);
+export async function savePrediction(eventId,{o,p,f,c,n}){
+ await send('/rest/v1/predictions?on_conflict=user_id,season,event_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:session.user.id,season,event_id:eventId,picks:{o,p,f,c,n}}});
+}
+export const managers=()=>entries('fantasy_entries'),predictions=()=>entries('predictions');
+async function entries(table){
+ const [people,rows]=await Promise.all([send('/rest/v1/profiles?select=id,name,avatar,pilot_id,team_name'),send('/rest/v1/'+table+'?select=user_id,event_id,picks&season=eq.'+season)]);
  return people.map(p=>({...p,entries:Object.fromEntries(rows.filter(r=>r.user_id===p.id).map(r=>[r.event_id,r.picks]))})).filter(p=>Object.keys(p.entries).length);
 }
 export async function saveScore(game,score,detail=''){
  await send('/rest/v1/game_scores?on_conflict=user_id,game',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:session.user.id,game,score,detail:String(detail).slice(0,80)}});
 }
-export const board=(game,low)=>send('/rest/v1/game_scores?select=score,detail,profiles(name,pilot_id)&game=eq.'+game+'&order=score.'+(low?'asc':'desc')+'&limit=20');
+export const board=(game,low)=>send('/rest/v1/game_scores?select=user_id,score,detail,profiles(name,pilot_id)&game=eq.'+game+'&order=score.'+(low?'asc':'desc')+'&limit=20');

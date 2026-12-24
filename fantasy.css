@@ -5,7 +5,7 @@
 .f-account{display:flex;align-items:center;gap:10px;margin-bottom:18px}
 .f-account strong{display:block;font:700 1.02rem var(--display)}
 .f-account button,.f-link{padding:0;border:0;background:none;color:var(--muted);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.f-link{color:inherit}
+.f-link,.fantasy .f-link,.oyunlar .f-link{color:inherit;font:inherit;font-weight:600}
 .f-body{margin-top:22px}
 .f-body h2{font:800 1.4rem/1.15 var(--display);letter-spacing:-.02em;margin:0 0 12px}
 .f-claim{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--panel);border-radius:var(--r);padding:14px 16px;margin-bottom:18px}

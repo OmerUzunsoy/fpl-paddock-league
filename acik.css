@@ -227,6 +227,7 @@
 [data-theme="light"] .drawer-top{border-color:var(--line)}
 [data-theme="light"] .drawer-close{color:var(--ink);border-color:var(--line)}
 [data-theme="light"] :is(.drawer-links h2,.drawer-social h2,.drawer-links svg,.drawer-hint){color:var(--muted);border-top-color:var(--line)}
+[data-theme="light"] .drawer-theme{background:var(--panel-2);color:var(--ink)}
 [data-theme="light"] .drawer-links a:hover{background:var(--panel-2);color:var(--ink)}
 [data-theme="light"] .drawer-social .event-action{background:var(--panel-2);color:var(--ink);border-color:transparent}
 [data-theme="light"] .search-panel::backdrop{background:#11141d66}

@@ -482,6 +482,8 @@ tbody tr:hover,[data-theme="dark"] tbody tr:hover{background:var(--panel-2)}
 :root:not([data-theme="dark"]) .flow-lines i{background:color-mix(in oklab,var(--line-color) 68%,#05070d)}
 
 .drawer-install{margin-top:18px;min-height:48px;border:0;border-radius:8px;background:var(--red);color:#fff;font:700 1rem var(--display);cursor:pointer;grid-column:1/-1}
+.drawer-theme{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:22px;min-height:48px;border:0;border-radius:8px;background:#212634;color:#fff;font:700 1rem var(--display);cursor:pointer;grid-column:1/-1}
+.drawer-theme:hover{background:#2a3041}
 .drawer-hint{margin-top:16px;color:#a4abbe;grid-column:1/-1}
 
 @media(max-width:1180px){
@@ -546,10 +548,13 @@ footer .credits div{display:flex;flex-wrap:wrap;gap:6px 20px;padding-top:12px}
  .data-tile:last-child{grid-column:1/-1}
  .stage-matrix .col-team,.stage-matrix th:nth-child(3):not(:has(.mx-head)):not(:nth-last-child(-n+2)){display:none}
 }
-@media(max-width:1410px){.topbar nav a[href="#anasayfa"],.topbar nav a[href="#cezalar"]{display:none}}
-@media(max-width:920px){.topbar nav a[href="#takimlar"]{display:none}}
-@media(max-width:840px){.topbar nav a[href="#pilotlar"]{display:none}}
-@media(min-width:761px) and (max-width:1170px){.topbar .utility-next-session{display:none}.top-tools{margin-left:auto}}
+@media(max-width:1560px){.topbar nav a[href="#anasayfa"],.topbar nav a[href="#cezalar"]{display:none}}
+@media(max-width:1200px){.topbar nav a[href="#takimlar"]{display:none}}
+@media(max-width:1080px){.topbar nav a[href="#pilotlar"]{display:none}}
+@media(max-width:980px){.topbar nav a[href="#sonuclar"]{display:none}}
+@media(max-width:880px){.topbar nav a[href="#puanlar"]{display:none}}
+@media(max-width:800px){.topbar .theme-toggle{display:none}}
+@media(min-width:761px) and (max-width:1320px){.topbar .utility-next-session{display:none}.top-tools{margin-left:auto}}
 @media(max-width:1180px){.season-strip ol{scrollbar-width:none}}
 @media(max-width:1000px){
  .start-grid ol{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:row;gap:8px 10px;padding:0 0 22px}
@@ -559,7 +564,7 @@ footer .credits div{display:flex;flex-wrap:wrap;gap:6px 20px;padding-top:12px}
 @media(max-width:760px){
  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
  .topbar .shell{min-height:56px}
- .topbar nav,.topbar .menu-button{display:none}
+ .topbar nav,.topbar .menu-button,.topbar .theme-toggle{display:none}
  .topbar .league-mark{width:102px;height:34px}
  .topbar .utility-next-session{order:0;border:0;margin-left:auto}
  .top-tools{order:1}

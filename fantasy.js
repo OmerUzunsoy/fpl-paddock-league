@@ -46,11 +46,7 @@ export function fantasy(ui){
   return '<nav class="insight-tabs f-tabs" aria-label="Fantasy bölümleri">'+tabs.map(([id,name])=>`<a href="#fantasy${id?'/'+id:''}" ${view.tab===id?'aria-current="page"':''}>${name}</a>`).join('')+'</nav>';
  }
  function account(){
-  if(!cloud.ready)return '';
-  const u=cloud.user();
-  if(!u)return '<button type="button" class="cta f-login" data-do="login">Discord ile gir</button>';
-  const p=u.pilot&&F.assets.get(u.pilot);
-  return `<div class="f-account">${p?portrait(p.pilot,'b-face'):''}<div><strong>${esc(p?title(p):u.name)}</strong><button type="button" data-do="logout">Çıkış yap</button></div></div>`;
+  return cloud.ready&&!cloud.user()?'<button type="button" class="cta f-login" data-login>Discord ile gir</button>':'';
  }
  function claimBox(){
   const u=cloud.ready&&cloud.user();
@@ -256,7 +252,6 @@ export function fantasy(ui){
   refresh();
  }
  const actions={
-  login:()=>cloud.signIn(),logout:()=>cloud.signOut().then(()=>refresh()),
   kind:b=>{kind=b.dataset.kind;},fill:b=>{kind=b.dataset.kind;setTimeout(()=>{if(matchMedia('(max-width:1000px)').matches)root.querySelector('.f-market')?.scrollIntoView({behavior:'smooth'});});},
   add:b=>add(b.dataset.id),drop:b=>drop(b.dataset.id),
   captain:b=>{draft.c=b.dataset.id;draft.chosen=true;},
@@ -287,7 +282,7 @@ export function fantasy(ui){
   message='';
   const id=b.dataset.id?.replace(/"/g,'\\"');
   await actions[name](b);
-  if(!['login','copy'].includes(name))refresh(id?`.${b.classList[0]==='f-drop'?'f-add':b.classList[0]||'f-chips button'}[data-id="${id}"]`:`[data-do="${name}"]${b.dataset.kind?`[data-kind="${b.dataset.kind}"]`:''}`);
+  if(name!=='copy')refresh(id?`.${b.classList[0]==='f-drop'?'f-add':b.classList[0]||'f-chips button'}[data-id="${id}"]`:`[data-do="${name}"]${b.dataset.kind?`[data-kind="${b.dataset.kind}"]`:''}`);
  }
  function onChange(e){
   const what=e.target.dataset.do;
@@ -297,7 +292,7 @@ export function fantasy(ui){
  }
  function bind(main){
   clearInterval(timer);
-  root=main.querySelector('.fantasy');
+  root=main.querySelector('.fantasy:not(.tahminler)');
   if(!root)return;
   root.addEventListener('click',onClick);root.addEventListener('change',onChange);
   timer=setInterval(()=>{
