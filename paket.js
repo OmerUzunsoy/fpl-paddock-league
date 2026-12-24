@@ -1,21 +1,12 @@
 // Paket aç: nadirlikler, görevler, setler ve kart albümü. Giriş yapan üyenin albümü hesabında da saklanır.
-import {currentTeams,currentPilots,seasonRoster} from './roster.js';
-import {L,championshipPoints} from './logic.js';
-import {newSeason} from './season.js';
+import {currentTeams} from './roster.js';
+import {icons} from './ikonlar.js';
 import {currentRound} from './fantasy-puan.js';
 import * as cloud from './bulut.js';
 
 // edition artınca herkesin albümü bir kez sıfırlanır.
 const albumKey='fpl-album',edition=3,lucky=100,swap=10,swapGold=30;
 export const tiers=[['yaygin','Yaygın'],['nadir','Nadir'],['epik','Epik'],['efsane','Efsane'],['ikon','İkon'],['gizli','????']];
-// İkonlar: puanları elle verilir (hız, yarış, istikrar, lastik, sıralama, disiplin, start). Alt satırdaki sayılar gerçek sonuçlardan gelir.
-const icons=[
- {id:'umut-kaan-cin',ovr:99,marks:[99,99,99,99,99,99,99],sub:'Bir dönemin efsanesi',now:true},
- {id:'p2',ovr:98,marks:[96,98,99,99,95,99,98],sub:'Geçen sezonun şampiyonu'},
- {id:'p1',ovr:97,marks:[97,99,95,96,94,98,99],sub:'Geçen sezon en çok kazanan'},
- {id:'p3',ovr:95,marks:[98,95,92,91,99,94,93],sub:'Geçen sezonun üçüncüsü'},
- {id:'p30',ovr:93,marks:[97,94,86,89,98,90,95],sub:'Dört yarışta iki galibiyet'}
-];
 // Her paketten tek kart çıkar: yaygın, nadir, epik, efsane, ikon yüzdeleri.
 const odds={normal:[74,20,5.3,.6,.1],gold:[0,75,21.5,3.2,.3]},shineOdds={normal:.04,gold:.1};
 const pool=[
@@ -41,27 +32,18 @@ export function paketOyunu(o){
 
  /* ---- Kartlar ---- */
  const tierOf=c=>c.sub?4:c.kind==='patron'?1:c.kind==='arac'?c.ovr>=85?2:c.ovr>=75?1:0:c.event?c.ovr>=90?3:2:c.ovr>=76?2:c.ovr>=69?1:0;
- function iconCard(x){
-  const old=L.pilots.find(p=>p.id===x.id),rows=x.now?newSeason.races.filter(e=>e.completed).flatMap(e=>e.results.filter(r=>r.pilotId===x.id)):L.results.filter(r=>r.name===old?.name);
-  const races=rows.filter(r=>r.session==='Yarış'),points=x.now?rows.reduce((n,r)=>n+(r.points||0),0):championshipPoints(old?.name);
-  if(!races.length)return null;
-  // Site ayrılan pilotun fotoğrafını göstermez, ikonda görünsün diye durumu değiştirilir. Temsili fotoğraf kullanılmaz.
-  const found=currentPilots.find(p=>p.id===x.id)||seasonRoster.find(p=>p.id===x.id)||{...old,portrait:null,thumbnail:null,raceNumber:null};
-  return {key:'ikon-'+x.id,pilot:{...found,rosterStatus:'ikon'},team:races.at(-1).team,ovr:x.ovr,event:null,sub:x.sub,attributes:x.marks,
-   foot:`${points} puan · ${races.filter(r=>r.position===1).length} galibiyet · ${races.filter(r=>r.position&&r.position<=3).length} podyum`};
- }
- const zero={key:'x0',tier:5,pilot:{name:'Admin Power',raceNumber:'??'},team:null,ovr:'??',event:null,sub:'????',labels:Array(7).fill('????'),attributes:Array(7).fill('??'),art:'assets/x0.svg'};
+ const zero={key:'x0',tier:5,pilot:{name:'Miras',raceNumber:'??'},team:null,ovr:'??',event:null,sub:'Admin Power',labels:Array(7).fill('????'),attributes:Array(7).fill('??'),art:'assets/x0.svg'};
  function all(){
-  return cards??=[...icons.map(iconCard).filter(Boolean),...draft.special,...draft.base,
+  return cards??=[...icons,...draft.special,...draft.base,
    ...draft.cars.map(c=>({key:'arac-'+c.team,kind:'arac',team:c.team,car:c.car,ovr:c.power})),
    ...currentTeams.filter(t=>t.boss).map(t=>({key:'patron-'+t.name,kind:'patron',team:t.name,boss:t.boss,ovr:0}))
   ].map(c=>({...c,tier:tierOf(c)})).sort((a,b)=>b.tier-a.tier||b.ovr-a.ovr);
  }
  const label=c=>c.kind==='arac'?c.team:c.kind==='patron'?c.boss:name(c.pilot);
  const kind=c=>c.kind==='arac'?'Araç':c.kind==='patron'?'Takım patronu':c.sub?c.sub:c.event?c.event.name+' etabı':c.team;
- function view(c,shine){
+ function view(c,shine,marked){
   const body=c.kind?`<div class="ovr-card" style="--team:${colour(c.team)}"><div class="ovr-inlay"><div class="ovr-photo pk-photo">${c.kind==='arac'?`<span class="d-ovr"><b>${c.ovr}</b><small>GÜÇ</small></span><img src="${esc(c.car.car)}" alt="">`:`<i>${teamLogo(ui.currentTeam(c.team))}</i>`}</div>
-   <div class="ovr-name"><strong>${esc(label(c))}</strong><small>${c.kind==='arac'?esc(c.car.model):esc(c.team)}</small></div><p class="pk-kind">${c.kind==='arac'?'Yarış aracı':'Takım patronu'}</p></div></div>`:cardView(c);
+   <div class="ovr-name"><strong>${esc(label(c))}</strong><small>${c.kind==='arac'?esc(c.car.model):esc(c.team)}</small></div><p class="pk-kind">${c.kind==='arac'?'Yarış aracı':'Takım patronu'}</p></div></div>`:cardView(c,null,marked,true);
   return `<div class="pk-r is-${tiers[c.tier][0]}${shine?' is-parlak':''}">${body}</div>`;
  }
  const chip=(c,shine)=>`<em class="pk-tier is-${tiers[c.tier][0]}">${tiers[c.tier][1]}${shine?' · Parlak':''}</em>`;
@@ -78,7 +60,7 @@ export function paketOyunu(o){
   let s=json(albumKey);
   // Yeni sürümde herkes sıfırdan başlar. O gün alınmış ödüller ikinci kez alınmaz.
   if(s.v!==edition){const same=s.day===today();s={v:edition,day:today(),packs:3,rev:1,...(same?{earned:s.earned,did:{...s.did,paket:0},claimed:s.claimed}:{})};store(albumKey,JSON.stringify(s));}
-  for(const k of ['cards','shine','earned','did','claimed','got'])s[k]??={};
+  for(const k of ['cards','shine','earned','did','claimed','got','out','back'])s[k]??={};
   for(const k of ['packs','gold','dry'])s[k]??=0;
   s.risk??={n:0,won:0};
   s.opens??=0;
@@ -92,10 +74,19 @@ export function paketOyunu(o){
  const signed=()=>cloud.ready&&cloud.user()?.known?cloud.user().id:null;
  function push(){if(!signed())return;clearTimeout(timer);timer=setTimeout(pull,900);}
  const larger=(a={},b={})=>{const out={...a};for(const k in b)out[k]=Math.max(out[k]||0,b[k]);return out;};
+ // Arenaya giden (out) ve dönen (back) kartlar deftere yazılır. Geride kalan albüm önce deftere yetişir, silinen kart geri gelmez.
+ function settle(x,y){
+  x={...x,cards:{...x.cards},shine:{...x.shine},out:{...x.out},back:{...x.back}};
+  const move=(id,n)=>{for(const e of y.out[id]||[]){const k=e.replace('*','');for(const list of e===k?[x.cards]:[x.cards,x.shine]){list[k]=(list[k]||0)+n;if(list[k]<1)delete list[k];}}};
+  for(const id in y.out)if(!x.out[id]){move(id,-1);x.out[id]=y.out[id];}
+  for(const id in y.back)if(!x.back[id]){move(id,1);x.back[id]=1;}
+  return x;
+ }
  // İki cihazda ayrı ayrı oynanmışsa hiçbir kart kaybolmaz.
  function merge(a,b){
+  a=settle(a,b);b=settle(b,a);
   const same=a.day===b.day,late=a.day>b.day?a:b;
-  return {...late,cards:larger(a.cards,b.cards),shine:larger(a.shine,b.shine),got:larger(a.got,b.got),opens:Math.max(a.opens||0,b.opens||0),risk:larger(a.risk,b.risk),
+  return {...late,out:a.out,back:a.back,cards:larger(a.cards,b.cards),shine:larger(a.shine,b.shine),got:larger(a.got,b.got),opens:Math.max(a.opens||0,b.opens||0),risk:larger(a.risk,b.risk),
    packs:Math.max(a.packs||0,b.packs||0),gold:Math.max(a.gold||0,b.gold||0),dry:Math.max(a.dry||0,b.dry||0),
    ...(same?{earned:larger(a.earned,b.earned),claimed:larger(a.claimed,b.claimed),did:{...b.did,...a.did}}:{})};
  }
@@ -126,11 +117,25 @@ export function paketOyunu(o){
     if(now.rev!==rev)again=true;
    }
    saved='';
-  }catch(e){console.error(e);again=false;saved='Albüm hesabınla eşitlenemedi, şimdilik bu tarayıcıda duruyor.';}
+  }catch(e){
+   // Kayıt sırasında arena albümü değiştirmişse baştan okunur.
+   again=e.message==='album_eski';
+   if(!again){console.error(e);saved='Albüm hesabınla eşitlenemedi, şimdilik bu tarayıcıda duruyor.';}
+  }
   finally{loading=false;}
   if(again)push();
   // Kart açılırken ya da bir düğme odaktayken sayfa yenilenmez.
   if(!opened&&!risk.run&&area()?.classList.contains('is-paket')&&!area().contains(document.activeElement))paint();
+ }
+ // Arena, sunucudaki albümle bu tarayıcıdaki aynı olmadan kart almaz.
+ async function sync(){
+  for(let i=0;i<12;i++){
+   await pull();
+   const s=album();
+   if(!loading&&signed()&&s.owner===signed()&&s.rev===s.pushed)return true;
+   await new Promise(done=>setTimeout(done,250));
+  }
+  return false;
  }
  cloud.onChange(()=>{if(area()?.classList.contains('is-paket'))pull();});
 
@@ -164,7 +169,7 @@ export function paketOyunu(o){
   const long=[chain('kart',count,n=>`Albümde ${n} farklı kart topla`,[[10,{packs:1}],[20,{packs:1}],[30,{gold:1}],[45,{gold:2}],[60,{gold:3}]]),
    chain('ac',s.opens,n=>`Toplam ${n} paket aç`,[[10,{packs:1}],[30,{packs:1}],[75,{gold:1}],[150,{gold:2}],[300,{gold:3}]]),
    chain('efsane',legends,n=>n===1?'İlk efsane kartını bul':`${n} farklı efsane kart bul`,[[1,{gold:1}],[3,{gold:1}],[5,{gold:2}]]),
-   chain('ikon',all().filter(c=>c.tier===4&&s.cards[c.key]).length,n=>n===1?'İlk ikon kartını bul':`${n} farklı ikon bul`,[[1,{gold:2}],[3,{gold:3}],[5,{gold:5}]]),
+   chain('ikon',all().filter(c=>c.tier===4&&s.cards[c.key]).length,n=>n===1?'İlk ikon kartını bul':`${n} farklı ikon bul`,[[1,{gold:2}],[3,{gold:3}],[6,{gold:5}]]),
    chain('parlak',shines(s),n=>n===1?'İlk parlak kartını bul':`${n} farklı parlak kart bul`,[[1,{packs:1}],[5,{gold:1}],[15,{gold:2}]]),
    chain('risk',s.risk.won,n=>n===1?'Riske attığın kartlarla bir kez kazan':`Riske atıp ${n} kez kazan`,[[1,{packs:1}],[5,{gold:1}],[20,{gold:2}]])];
   return {daily,racing,long};
@@ -207,7 +212,7 @@ export function paketOyunu(o){
  const party=t=>`<div class="pk-party is-${tiers[t][0]}" aria-hidden="true"><strong>${t>4?'????':tiers[t][1].toLocaleUpperCase('tr')+'!'}</strong>${Array.from({length:t>3?70:40},(_,i)=>`<i style="--x:${Math.random().toFixed(3)};--d:${(Math.random()*1.1).toFixed(2)}s;--s:${(.7+Math.random()).toFixed(2)};--c:${i%3}"></i>`).join('')}</div>`;
 
  /* ---- Riske at: beş kart gider, tutarsa bir üst nadirlikten kart gelir ---- */
- const chances=[50,35,25,20];
+ const chances=[40,25,15,8];
  let risk={tier:0,pick:[],run:null};
  const left=(s,c)=>(s.cards[c.key]||0)-risk.pick.filter(k=>k===c.key).length;
  function riskView(s){
@@ -250,7 +255,7 @@ export function paketOyunu(o){
  function openView(){
   const s=album(),x=opened,t=tiers[x.c.tier];
   if(x.spin)return `<div class="pk-open"><h2 role="status">${x.gold?'Altın paket açılıyor':'Paket açılıyor'}</h2><div class="pk-case${x.gold?' is-gold':''}" aria-hidden="true"><ol style="--stop:${stop};--shift:${x.shift}">${x.strip.map(tile).join('')}</ol></div><div class="tk-act"><button type="button" class="tk-turn" data-act="skip">Geç</button></div></div>`;
-  const title=x.c.tier===5?'????':x.c.tier>=3?t[1]+'! '+label(x.c):x.fresh?'Yeni kart: '+label(x.c):x.firstShine?'İlk parlak: '+label(x.c):'Tekrar: '+label(x.c);
+  const title=x.c.tier===5?'Admin Power! '+label(x.c):x.c.tier>=3?t[1]+'! '+label(x.c):x.fresh?'Yeni kart: '+label(x.c):x.firstShine?'İlk parlak: '+label(x.c):'Tekrar: '+label(x.c);
   return `<div class="pk-open">${x.c.tier>2&&!reduced()?party(x.c.tier):''}<div class="r-head"><h2 role="status">${esc(title)}</h2><b>${size(s)} / ${all().length}</b></div>
    <div class="pk-won"><div class="pk-flip is-up is-turning is-${t[0]}">${view(x.c,x.shine)}<span>${chip(x.c,x.shine)}${x.fresh?'Yeni':x.firstShine?'İlk parlak':'Tekrar'}</span></div></div>
    <div class="tk-act">${s.packs?`<button type="button" class="cta" data-act="open">Bir paket daha aç (${s.packs})</button>`:''}${s.gold?`<button type="button" class="cta pk-goldcta" data-act="gold">Altın paket aç (${s.gold})</button>`:''}<button type="button" class="tk-turn" data-act="album">Pakete dön</button><button type="button" class="tk-turn" data-act="share">Sonucu kopyala</button></div></div>`;
@@ -313,6 +318,7 @@ export function paketOyunu(o){
    keep(s);return paint('.pk-claim,.pk-buttons button');
   }
  }
- return {view:packView,click,earn,note,pull,reset(){opened=null;risk={...risk,pick:[],run:null};},packs:()=>{const s=album();return s.packs+s.gold;},waiting:()=>{const w=ready();return w.quest+w.set;},
+ const pilotCards=()=>[zero,...all().filter(c=>!c.kind)];
+ return {view:packView,click,earn,note,pull,arena:{album,sync,view,label,kind,cards:pilotCards,find:k=>pilotCards().find(c=>c.key===k)},reset(){opened=null;risk={...risk,pick:[],run:null};},packs:()=>{const s=album();return s.packs+s.gold;},waiting:()=>{const w=ready();return w.quest+w.set;},
   test:{all,draw,album,merge,sets,quests,spare,zero}};
 }

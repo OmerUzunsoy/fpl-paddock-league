@@ -14,6 +14,7 @@ export const games=[
  {id:'kur',group:'lig',name:'Takımını kur',text:'Üç takım çıkar, birini al. Sonra pilotlar, patron ve mühendis. Ardından 24 yarışlık sezon oynanır.',show:s=>s+' puan',label:'En iyi sezon'},
  {id:'wordle',group:'lig',name:'FPL Wordle',text:'Her gün ligden bir isim. Altı tahminde bul.',show:s=>s+' gün',label:'En uzun seri'},
  {id:'paket',board:'kasa',group:'lig',name:'Paket aç',text:'Şerit döner, kartın gelir. İkonları yakala, setleri tamamla.',show:s=>s+' kart',label:'Albümün'},
+ {id:'arena',group:'lig',name:'VS arenası',text:'Albümünden beş kart koy, bir üyeyle kapış. Kaybedenin kartları silinir.',show:s=>s+' galibiyet',label:'Arenada'},
  {id:'duello',group:'lig',name:'Kart düellosu',text:'Beş kart, beş tur. Rakibinin kartını geç.',show:s=>s+' galibiyet',label:'En uzun seri'},
  {id:'gunun',group:'lig',name:'Günün pilotu',text:'Her gün yeni bir FPL pilotu, bulmak için beş tahmin.',show:s=>s+' gün',label:'En uzun seri'},
  {id:'draft',group:'lig',name:'FPL Draft',text:'Kart seç, ekibini kur, dört yarışlık elemeyi kazan.',show:s=>Math.floor(s/1000)+' galibiyet · '+s%1000+' güç',label:'En iyi seri'},
@@ -77,7 +78,7 @@ export function oyunlar(ui){
   const solved=json(dayKey),done=solved.day===today()&&solved.over;
   return heading('Mini oyunlar','Yarış gününü beklerken','2. SEZON')+[['Lig oyunları',g=>g.group],['Refleks ve pist',g=>!g.group]].map(([title,test])=>`<section class="o-group"><h2>${title}</h2><div class="o-hub">${games.filter(test).map(g=>{
    const b=bestOf(g.id);
-   return `<a class="o-tile is-${g.id}" href="#oyunlar/${g.id}"><span class="o-art" aria-hidden="true">${art(g.id)}</span><strong>${g.name}</strong><span>${g.text}</span><small>${g.id==='gunun'&&done?'Bugünkü pilotu oynadın. ':g.id==='paket'?(lig.packs()?lig.packs()+' paketin var. ':'')+(lig.waiting()?lig.waiting()+' ödül bekliyor. ':''):''}${b==null?'Henüz oynamadın':g.label+' '+g.show(b)}</small></a>`;
+   return `<a class="o-tile is-${g.id}" href="#oyunlar/${g.id}"><span class="o-art" aria-hidden="true">${art(g.id)}</span><strong>${g.name}</strong><span>${g.text}</span><small>${g.id==='gunun'&&done?'Bugünkü pilotu oynadın. ':g.id==='paket'?(lig.packs()?lig.packs()+' paketin var. ':'')+(lig.waiting()?lig.waiting()+' ödül bekliyor. ':''):''}${g.id==='arena'?'Gerçek rakip, gerçek risk':b==null?'Henüz oynamadın':g.label+' '+g.show(b)}</small></a>`;
   }).join('')}</div></section>`).join('');
  }
  function art(id){
@@ -97,11 +98,13 @@ export function oyunlar(ui){
  /* ---- FPL Draft ---- */
  let run=null;
  const newRun=()=>({phase:'pick',squad:Array(5).fill(null),car:null,tactic:null,open:null,offer:null,round:0,rivals:draft.rivals(),tracks:draft.circuits(),wins:0});
- function cardView(c,role,marked){
+ function cardView(c,role,marked,bare){
   const metal=c.event?'etap':c.ovr>=75?'gold':c.ovr>=65?'silver':'bronze',key=marked||(role==null?[]:Object.keys(roles[role][2]).map(Number));
-  return `<div class="ovr-card ${metal}" style="--team:${colour(c.team)}"><div class="ovr-inlay"><div class="ovr-photo"><div><span class="d-ovr"><b>${c.ovr}</b><small>OVR</small></span>${teamLogo(ui.currentTeam(c.team))}</div>${c.pilot.raceNumber==null?'':`<em>#${c.pilot.raceNumber}</em>`}${c.art?`<img class="ovr-face" src="${c.art}" alt="">`:portrait(c.pilot,'ovr-face')}</div>
+  const html=`<div class="ovr-card ${metal}" style="--team:${colour(c.team)}"><div class="ovr-inlay"><div class="ovr-photo"><div><span class="d-ovr"><b>${c.ovr}</b><small>OVR</small></span>${teamLogo(ui.currentTeam(c.team))}</div>${c.pilot.raceNumber==null?'':`<em>#${c.pilot.raceNumber}</em>`}${c.art?`<img class="ovr-face" src="${c.art}" alt="">`:portrait(c.pilot,'ovr-face')}</div>
    <div class="ovr-name"><strong>${esc(name(c.pilot))}</strong><small>${c.sub?esc(c.sub):c.event?esc(c.event.name)+' etap kartı':esc(c.team)}</small></div>
    <div class="ovr-attributes">${c.attributes.map((v,i)=>`<span class="d-metric${key.includes(i)?' is-key':''}"><b>${v}</b><small>${(c.labels||attributes)[i]}</small></span>`).join('')}</div><div class="ovr-series">${c.foot||''}</div></div></div>`;
+  // İkonlar her oyunda siyah beyaz görünür. Paket aç kendi çerçevesini ekler.
+  return c.sub&&!bare?`<div class="pk-r is-ikon">${html}</div>`:html;
  }
  const dots=n=>`<span class="d-chem" aria-label="Uyum ${n} / 3">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
  function slotView(i){
@@ -465,7 +468,7 @@ export function oyunlar(ui){
   if(r.step===r.list.length){r.done++;r.state='show';root.querySelector('.r-head h2').textContent='Doğru!';later(nextRadio,520);}
  }
 
- const lig=ligOyunlari({ui,draft,pilots,name,colour,later,record,paint,bestLine,cardView,json,store:save,today,dayNumber,seeded,shuffle,reduced,isFresh:()=>fresh,area:()=>root?.querySelector('.o-game')});
+ const lig=ligOyunlari({ui,draft,pilots,name,nameOf,board:()=>current&&showBoard(current),colour,later,record,paint,bestLine,cardView,json,store:save,today,dayNumber,seeded,shuffle,reduced,isFresh:()=>fresh,area:()=>root?.querySelector('.o-game')});
  const views={...lig.views,trafik:driveView,fren:brakeView,direksiyon:radioView,draft:draftView,gunun:dailyView,isik:lightView,pit:pitView,pist:quizView,kim:duelView};
  function paint(focus){
   const box=root?.querySelector('.o-game');
@@ -522,7 +525,7 @@ export function oyunlar(ui){
   root=main.querySelector('.oyunlar');
   if(!root)return;
   attach();
-  if(!current)return;
+  if(!current)return void lig.news(root.querySelector('.is-arena small'));
   if(current==='draft'&&run.phase==='race'&&!run.race.done)later(step,900);
   lig.resume(current);
   showBoard(current);

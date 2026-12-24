@@ -1,10 +1,11 @@
-// Ligin kendi oyunları: Takımını kur, FPL Wordle, Paket aç ve Kart düellosu.
+// Ligin kendi oyunları: Takımını kur, FPL Wordle, Paket aç, VS arenası ve Kart düellosu.
 // Pilot notları sitedeki reytinglerden gelir. Sezon sonucu oyundur, lig tahmini değildir.
 import {newSeason} from './season.js';
 import {currentTeams} from './roster.js';
 import {racePoints} from './puan.js';
 import {attributes} from './draft.js';
 import {paketOyunu} from './paket.js';
+import {arenaOyunu} from './arena.js';
 
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 const gauss=()=>Math.random()+Math.random()+Math.random()+Math.random()-2;
@@ -61,18 +62,21 @@ export function ligOyunlari(o){
  let st;
  const engineer=c=>(c.attributes[3]*.5+c.attributes[2]*.5-62)*.09;
  function offer(){
-  const taken=st.picks.slice(1).map(x=>x?.key);
+  const taken=st.picks.slice(1).map(x=>x?.pilot?.id);
   if(st.step===0)return shuffle(draft.cars).slice(0,3);
   if(st.step===3){const s=shuffle(styles);return shuffle(currentTeams.filter(t=>t.boss)).slice(0,3).map((t,i)=>({key:'patron-'+t.name,boss:t.boss,team:t.name,style:s[i]}));}
-  return shuffle(draft.base.filter(c=>!taken.includes(c.key))).slice(0,3);
+  // İkonlar seyrek çıkar.
+  const list=shuffle(draft.base.filter(c=>!taken.includes(c.key))).slice(0,3),rare=draft.icons.filter(c=>!taken.includes(c.pilot.id)&&!list.some(x=>x.key===c.pilot.id));
+  if(rare.length&&Math.random()<.08)list[Math.floor(Math.random()*3)]=pick(rare);
+  return list;
  }
  function newBuild(){st={phase:'pick',step:0,picks:[],turns:2,offer:null};st.offer=offer();}
  function optionView(x,i){
   const n=st.step,team=ui.currentTeam(x.team);
   const inner=n===0?`<img src="${esc(x.car.car)}" alt=""><b>${x.power}</b><strong>${esc(x.team)}</strong><span>Araç gücü</span>`
    :n===3?`<i class="tk-crest">${teamLogo(team)}</i><strong>${esc(x.boss)}</strong><em>${x.style.name}</em><span>${x.style.text}</span>`
-   :`${face(x.pilot)}<b>${x.ovr}</b><strong>${esc(name(x.pilot))}</strong>${n===4?`<em>Strateji ${engineer(x)>=0?'+':'−'}${Math.abs(engineer(x)).toFixed(1).replace('.',',')}</em><span>Lastik ${x.attributes[3]} · İstikrar ${x.attributes[2]}</span>`:`<em>${esc(x.team)}</em><span>Hız ${x.attributes[0]} · Yarış ${x.attributes[1]}</span>`}`;
-  return `<button type="button" class="tk-card" data-pick="${i}" style="--team:${colour(x.team)};--i:${i}">${inner}</button>`;
+   :`${face(x.pilot)}<b>${x.ovr}</b><strong>${esc(name(x.pilot))}</strong>${n===4?`<em>Strateji ${engineer(x)>=0?'+':'−'}${Math.abs(engineer(x)).toFixed(1).replace('.',',')}</em><span>Lastik ${x.attributes[3]} · İstikrar ${x.attributes[2]}</span>`:`<em>${esc(x.sub||x.team)}</em><span>Hız ${x.attributes[0]} · Yarış ${x.attributes[1]}</span>`}`;
+  return `<button type="button" class="tk-card${x.sub?' is-ikon':''}" data-pick="${i}" style="--team:${colour(x.team)};--i:${i}">${inner}</button>`;
  }
  function crewView(){
   return `<ol class="tk-crew">${short.map((label,i)=>{const x=st.picks[i];
@@ -86,7 +90,7 @@ export function ligOyunlari(o){
   return `<div class="tk-pick"><div class="tk-head"><h2>${steps[st.step]}</h2><button type="button" class="tk-turn" data-act="turn" ${st.turns?'':'disabled'}>Yeniden çek <b>${st.turns}</b></button></div><div class="tk-cards">${st.offer.map(optionView).join('')}</div></div>${crewView()}${st.step===0?`<p class="note">Takım gücü ligdeki takım sırasından, pilot notları sitedeki reytinglerden gelir. Yeni kurulan ekip sezona biraz geriden başlar, yarış geçtikçe toparlar. Patronların tarzı her oyunda rastgele dağıtılır.</p>${bestLine('kur')}`:''}`;
  }
  function createSeason(){
-  const [car,a,b,boss,eng]=st.picks,used=[a.key,b.key,eng.key],bot=team=>({name:team+' botu',attributes:Array(7).fill(58)});
+  const [car,a,b,boss,eng]=st.picks,used=[a,b,eng].map(c=>c.pilot.id),bot=team=>({name:team+' botu',attributes:Array(7).fill(58)});
   // Seçtiğin pilotların boş kalan koltuklarına, senin takımından çıkan pilotlar geçer.
   const free=shuffle(draft.base.filter(c=>!used.includes(c.key)&&(c.team===car.team||!currentTeams.some(t=>t.name===c.team))));
   const field=[];
@@ -252,13 +256,13 @@ export function ligOyunlari(o){
  }
 
  /* ---- Paket aç: paket.js ---- */
- const packs=paketOyunu(o),earn=packs.earn;
+ const packs=paketOyunu(o),earn=packs.earn,arena=arenaOyunu(o,packs.arena);
 
  /* ---- Kart düellosu ---- */
  let duel;
  function hand(){
   const out=[];
-  for(const c of shuffle([...draft.special.filter(()=>Math.random()<.35),...draft.base])){if(out.length===5)break;if(!out.some(x=>x.pilot.id===c.pilot.id))out.push(c);}
+  for(const c of shuffle([...draft.icons.filter(()=>Math.random()<.2),...draft.special.filter(()=>Math.random()<.35),...draft.base])){if(out.length===5)break;if(!out.some(x=>x.pilot.id===c.pilot.id))out.push(c);}
   return out;
  }
  const newDuel=(streak=0)=>({streak,rival:pick(pilots.filter(p=>p.id!==duel?.rival.id)),tests:shuffle(attributes.map((_,i)=>i)).slice(0,5),mine:hand(),foe:hand(),rounds:[],show:false,over:false});
@@ -293,14 +297,15 @@ export function ligOyunlari(o){
  const art=id=>id==='kur'?draft.cars.toSorted((a,b)=>b.power-a.power).slice(0,3).map(c=>`<i style="--team:${colour(c.team)}"><img src="${esc(c.car.car)}" alt=""></i>`).join('')
   :id==='wordle'?[['F','eq'],['P','in'],['L','no']].map(([c,m])=>`<i data-mark="${m}">${c}</i>`).join('')
   :id==='paket'?'<i class="pk-back">FPL</i>'.repeat(3)
+  :id==='arena'?'<i class="pk-back">FPL</i><b>VS</b><i class="pk-back">FPL</i>'
   :draft.base.toSorted((a,b)=>b.ovr-a.ovr).slice(1,3).map(c=>`<i style="--team:${colour(c.team)}">${face(c.pilot)}</i>`).join('<b>VS</b>');
- const clicks={kur:buildClick,wordle:wordClick,paket:packs.click,duello:duelClick};
+ const clicks={kur:buildClick,wordle:wordClick,paket:packs.click,arena:arena.click,duello:duelClick};
  return {
-  views:{kur:buildView,wordle:wordView,paket:packs.view,duello:duelView},
-  click:(id,b)=>clicks[id](b),key,earn,art,note:packs.note,waiting:packs.waiting,
+  views:{kur:buildView,wordle:wordView,paket:packs.view,arena:arena.view,duello:duelView},
+  click:(id,b)=>clicks[id](b),key,earn,art,note:packs.note,waiting:packs.waiting,news:arena.news,
   // Sayfaya dönünce yarım kalan sezon kaldığı yerden sürer.
-  resume:id=>{if(id==='kur'&&st?.phase==='season')later(drive,700);if(id==='paket')packs.pull();},
-  reset(){typed='';free=null;packs.reset();},
+  resume:id=>{if(id==='kur'&&st?.phase==='season')later(drive,700);if(id==='paket')packs.pull();if(id==='arena')arena.start();},
+  reset(){typed='';free=null;packs.reset();arena.reset();},
   packs:packs.packs,
   test:{createSeason,runRace,teamTable,newBuild,state:()=>st,offer,words,marks,pack:packs.test}
  };

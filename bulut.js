@@ -160,3 +160,16 @@ export const board=(game,low)=>send('/rest/v1/game_scores?select=user_id,score,d
 // Kart albümü: yalnızca sahibi okur ve yazar.
 export const loadAlbum=async()=>(await send('/rest/v1/albums?select=data&user_id=eq.'+session.user.id))[0]?.data??null;
 export const saveAlbum=data=>send('/rest/v1/albums?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:session.user.id,data}});
+// VS arenası: maçları herkes okur, hamleler sunucudaki işlevlerle yapılır.
+const rpc=(fn,body)=>send('/rest/v1/rpc/'+fn,{method:'POST',body});
+export const arena={
+ list:(state,limit)=>send('/rest/v1/arena_matches?select=*&state='+state+'&order=moved_at.desc&limit='+limit),
+ one:async id=>(await send('/rest/v1/arena_matches?select=*&id=eq.'+id))[0]??null,
+ hand:async id=>(await send('/rest/v1/arena_hands?select=deck,cards,hidden&match_id=eq.'+id))[0]??null,
+ open:(deck,rival)=>rpc('arena_open',{p_deck:deck,p_rival:rival}),
+ join:(id,deck)=>rpc('arena_join',{p_match:id,p_deck:deck}),
+ attack:(id,card,attr)=>rpc('arena_attack',{p_match:id,p_card:card,p_attr:attr}),
+ answer:(id,card)=>rpc('arena_answer',{p_match:id,p_card:card}),
+ leave:id=>rpc('arena_leave',{p_match:id}),
+ claim:id=>rpc('arena_claim',{p_match:id})
+};

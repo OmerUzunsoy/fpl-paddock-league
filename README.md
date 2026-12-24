@@ -37,7 +37,9 @@ GitHub Pages, `main` dalındaki kök dizini kullanır. Site statik dosyalardan o
 - `tahmin-puan.js` Tahmin Ligi puanlarını sonuçlardan hesaplar, `tahmin-ligi.js` ve `tahmin.css` sayfalarıdır (`#tahminler`). `#tahmin` ise simülasyonlu yarış favorileridir.
 - `patron.js` ve `patron.css` takım patronlarının sayfasıdır (`#patron`). Patron, yarış başlamadan takımının alacağı puanı hedef olarak yazar, sonuç girilince puanı hesaplanır.
 - `giris.js` sağ üstteki Discord girişi ve profil menüsüdür.
-- `lig-oyunlari.js` ve `lig-oyunlari.css` lig oyunlarıdır: Takımını kur, FPL Wordle, Paket aç, Kart düellosu. Pilotlar, patronlar ve kartlar `roster.js` ile reytinglerden kendiliğinden gelir.
-- `paket.js` Paket aç oyunudur: kart nadirlikleri, çıkma ihtimalleri, günlük görevler, takım ve yarış setleri, riske atma ve ikonlar (`icons`). `edition` artırılırsa herkesin albümü sıfırlanır. İhtimaller ve görevler dosyanın başındaki listelerden değişir. Giriş yapan üyenin albümü `albums` tablosunda da saklanır.
+- `lig-oyunlari.js` ve `lig-oyunlari.css` lig oyunlarıdır: Takımını kur, FPL Wordle, Paket aç, VS arenası, Kart düellosu. Pilotlar, patronlar ve kartlar `roster.js` ile reytinglerden kendiliğinden gelir.
+- `paket.js` Paket aç oyunudur: kart nadirlikleri, çıkma ihtimalleri, günlük görevler, takım ve yarış setleri, riske atma. `edition` artırılırsa herkesin albümü sıfırlanır. İhtimaller ve görevler dosyanın başındaki listelerden değişir. Giriş yapan üyenin albümü `albums` tablosunda da saklanır.
+- `ikonlar.js` ikon kartlarının listesidir. Paket aç, Draft, Takımını kur, Kart düellosu ve arena aynı listeyi kullanır.
+- `arena.js` VS arenasının ekranıdır, kurallar `supabase/arena.sql` içindedir. Kart özellikleri sunucudaki `arena_cards` tablosundan okunur. Her yarıştan sonra reytingler ve yeni etap kartları bu tabloya da yazılmalıdır, yoksa yeni kart arenaya giremez.
 - `oyunlar.js` diğer mini oyunları, `draft.js` FPL Draft kurallarını içerir (`#oyunlar`).
 - `bulut.js` Discord girişi ve ortak lig bağlantısıdır. `ayar.js` boşken kapalıdır, her şey ziyaretçinin tarayıcısında kalır. Açmak için [KURULUM.md](KURULUM.md) dosyasını izle.

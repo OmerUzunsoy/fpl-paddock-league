@@ -3,6 +3,7 @@
 import {newSeason} from './season.js';
 import {currentPilots,currentTeams,academyPilots} from './roster.js';
 import {weights} from './driver-ratings.js';
+import {icons} from './ikonlar.js';
 
 export const attributes=['Hız','Yarış','İstikrar','Lastik','Sıralama','Disiplin','Start'];
 // [ad, açıklama, özellik ağırlıkları]
@@ -67,6 +68,9 @@ export function draftGame(ui){
   const strong=pool.filter(c=>c.ovr>=74&&!taken.has(c.pilot.id));
   if(strong.length)out.push(pick(strong));
   for(const c of pool){if(out.length===5)break;if(!taken.has(c.pilot.id)&&!out.some(o=>o.pilot.id===c.pilot.id))out.push(c);}
+  // İkonlar seyrek çıkar.
+  const rare=icons.filter(c=>!taken.has(c.pilot.id)&&!out.some(o=>o.pilot.id===c.pilot.id));
+  if(rare.length&&Math.random()<.08)out[out.length-1]=pick(rare);
   return shuffle(out);
  }
  const carOptions=()=>shuffle(cars).slice(0,4),tacticOptions=()=>shuffle(tactics).slice(0,3);
@@ -104,5 +108,5 @@ export function draftGame(ui){
  }
  const rating=(squad,car)=>Math.round((squad.reduce((s,c)=>s+c.ovr,0)/5)*.85+car.power*.15);
  const unity=(squad,car)=>Math.round(roles.reduce((s,_,i)=>s+chemistry(squad,car,i),0)/15*100);
- return {base,special,cars,options,carOptions,tacticOptions,rivals,circuits,chemistry,strength,rivalPower,power,best,stage,pit,finish,rating,unity};
+ return {base,special,icons,cars,options,carOptions,tacticOptions,rivals,circuits,chemistry,strength,rivalPower,power,best,stage,pit,finish,rating,unity};
 }
