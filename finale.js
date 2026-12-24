@@ -35,6 +35,8 @@ export function applyFirstSeasonFinale(league) {
   ...finish.map((name,i)=>result(name,i,'Yarış'))
  ];
  // The league supplied the pole sitter, not a complete qualifying order, for rounds 1–15.
+// Yarışın Grand Slam bilgisi ligden geldi, tur kaydı yok.
+ league.races.find(r=>r.round===1).grandSlam=league.pilots.find(p=>p.id==='p1').name;
  const poleRounds={
   p1:[1,2,3,4,6,13],p6:[5,8],p3:[7,10,11,16],p26:[9],p30:[12,15],p10:[14]
  };

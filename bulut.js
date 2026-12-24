@@ -162,6 +162,8 @@ export const loadAlbum=async()=>(await send('/rest/v1/albums?select=data&user_id
 export const saveAlbum=data=>send('/rest/v1/albums?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:session.user.id,data}});
 // VS arenası: maçları herkes okur, hamleler sunucudaki işlevlerle yapılır.
 const rpc=(fn,body)=>send('/rest/v1/rpc/'+fn,{method:'POST',body});
+// Kadrodan ayrılan pilotların kartlarından ligde kaçar adet kaldı.
+export const collection=()=>rpc('koleksiyon',{});
 export const arena={
  list:(state,limit)=>send('/rest/v1/arena_matches?select=*&state='+state+'&order=moved_at.desc&limit='+limit),
  one:async id=>(await send('/rest/v1/arena_matches?select=*&id=eq.'+id))[0]??null,

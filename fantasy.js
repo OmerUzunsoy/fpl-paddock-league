@@ -2,6 +2,7 @@
 import * as F from './fantasy-puan.js';
 import * as cloud from './bulut.js';
 import {load,save,myPilot} from './pilotum.js';
+import {seasonRoster} from './roster.js';
 
 const storeKey='fpl-fantasy';
 const tabs=[['','Kadrom'],['lig','Lig'],['piyasa','Piyasa'],['etaplar','Etaplar'],['kurallar','Kurallar']];
@@ -16,8 +17,8 @@ export function fantasy(ui){
  const title=a=>a.kind==='t'?a.name:nameOf(a.name);
  const color=a=>ui.currentTeam(a.team)?.color||'#8c93a4';
  const face=(a,cls='b-face')=>a.kind==='t'?teamLogo(a.car):portrait(a.pilot,cls);
- const asset=id=>F.assets.get(id)||{id,kind:id.startsWith('t:')?'t':'p',name:id.replace('t:',''),team:'',gone:true};
- const label=id=>{const a=asset(id);return a.gone&&a.kind==='p'?'Ayrılan pilot':title(a);};
+ const asset=id=>F.assets.get(id)||{id,kind:id.startsWith('t:')?'t':'p',name:seasonRoster.find(p=>p.id===id)?.displayName||(id.startsWith('t:')?id.slice(2):'Ayrılan pilot'),team:'',gone:true};
+ const label=id=>{const a=asset(id);return a.gone&&a.kind==='p'?a.name:title(a);};
  const last=()=>F.past.at(-1);
  const now=()=>F.currentRound();
 
@@ -107,7 +108,7 @@ export function fantasy(ui){
   if(!draft)startDraft();
   const f=figures(c),ready=F.complete(draft),over=!f.limitless&&f.left<0,isSaved=same(draft,c.saved);
   const need=[draft.d.length<5?5-draft.d.length+' pilot':'',!draft.r?'yedek':'',draft.t.length<2?2-draft.t.length+' takım':''].filter(Boolean);
-  const state=over?'Bütçeyi '+F.money(-f.left)+' aştın.':need.length?'Eksik: '+need.join(', ')+'.':!draft.d.includes(draft.c)?'Kaptanını seç.':isSaved?'Kadron '+e.name+' için kayıtlı.':f.extra?f.extra+' fazla transfer, '+f.extra*F.moveCost+' ceza puanı.':'Kadron hazır, kaydetmeyi unutma.';
+  const state=over?'Bütçeyi '+F.money(-f.left)+' aştın.':need.length?'Eksik: '+need.join(', ')+'.':!draft.d.includes(draft.c)?'Kaptanını seç.':F.members(draft).some(id=>asset(id).gone)?F.members(draft).filter(id=>asset(id).gone).map(label).join(', ')+' ligden ayrıldı, yerine başkasını seç.':isSaved?'Kadron '+e.name+' için kayıtlı.':f.extra?f.extra+' fazla transfer, '+f.extra*F.moveCost+' ceza puanı.':'Kadron hazır, kaydetmeyi unutma.';
   return `<div class="f-facts"><div><small>Kalan bütçe</small><b class="${over?'loss':''}">${f.limitless?'Sınırsız':F.money(f.left)}</b></div><div><small>Kadro değeri</small><b>${F.money(f.spent)}</b></div>
    <div><small>Transfer</small><b>${f.open?'Serbest':f.count+' / '+c.before.free}</b></div><div><small>Kilide kalan</small><b data-lock="${c.lock}">${countdown(c.lock)}</b></div></div>
   <div class="f-layout"><div class="f-squad">

@@ -194,7 +194,8 @@ export function ligOyunlari(o){
  })();
  let free=null,typed='',shake=false;
  const dailyWord=()=>{const n=dayNumber(),size=words.length;return shuffle(words,seeded(Math.floor(n/size)+113))[n%size];};
- const wordState=()=>{const s=json(wordKey);return s.day===today()?s:{...s,day:today(),guesses:[],over:false};};
+ // Kadro gün içinde değişirse kelime de değişir, o zaman oyun baştan başlar. Kazanılan seri ve paket kalır.
+ const wordState=()=>{const s=json(wordKey),{word}=dailyWord(),same=s.word?s.word===word:s.guesses?.every(w=>w.length===word.length)&&!(s.over&&s.last===dayNumber()&&s.guesses.at(-1)!==word);return s.day===today()&&same?{...s,word}:{...s,day:today(),word,guesses:[],over:false};};
  const game=()=>free||{...wordState(),goal:dailyWord()};
  function marks(guess,word){
   const out=Array(word.length).fill('no'),rest={};
@@ -234,7 +235,7 @@ export function ligOyunlari(o){
   const won=guess===g.goal.word;
   if(won||s.guesses.length===6){
    s.over=true;
-   if(!free){s.streak=won?(s.last===dayNumber()-1?s.streak||0:0)+1:0;if(won){s.last=dayNumber();earn('wordle');record('wordle',s.streak);}}
+   if(!free){s.streak=won?s.last===dayNumber()?s.streak:(s.last===dayNumber()-1?s.streak||0:0)+1:0;if(won){s.last=dayNumber();earn('wordle');record('wordle',s.streak);}}
   }
   if(!free)store(wordKey,JSON.stringify(s));
   paint(s.over?'[data-act=free]':'');

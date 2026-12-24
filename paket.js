@@ -6,7 +6,7 @@ import * as cloud from './bulut.js';
 
 // edition artınca herkesin albümü bir kez sıfırlanır.
 const albumKey='fpl-album',edition=5,lucky=100,swap=10,swapGold=30;
-export const tiers=[['yaygin','Yaygın'],['nadir','Nadir'],['epik','Epik'],['efsane','Efsane'],['ikon','İkon'],['gizli','????']];
+export const tiers=[['yaygin','Yaygın'],['nadir','Nadir'],['epik','Epik'],['efsane','Efsane'],['ikon','İkon'],['gizli','????'],['koleksiyon','Koleksiyon']];
 // Her paketten tek kart çıkar: yaygın, nadir, epik, efsane, ikon yüzdeleri.
 const odds={normal:[74,20,5.3,.6,.1],gold:[0,75,21.5,3.2,.3]},shineOdds={normal:.04,gold:.1};
 const pool=[
@@ -41,6 +41,17 @@ export function paketOyunu(o){
    ...currentTeams.filter(t=>t.boss).map(t=>({key:'patron-'+t.name,kind:'patron',team:t.name,boss:t.boss,ovr:0}))
   ].map(c=>({...c,tier:tierOf(c)})).sort((a,b)=>b.tier-a.tier||b.ovr-a.ovr);
  }
+ // Kadrodan ayrılan pilotların kartları: paketten, setlerden, riskten, takastan ve arenadan çıktı, yalnızca sahibinin albümünde durur.
+ const retired=ui.collectibles.map(({pilot,rating})=>({key:pilot.id,pilot:{...pilot,rosterStatus:'koleksiyon'},team:pilot.team,attributes:rating.attributes,ovr:rating.current,event:null,tier:6}));
+ const kept=s=>retired.filter(c=>s.cards[c.key]),seenKey='fpl-koleksiyon';
+ let copies=null;
+ // Ligde kaç kopya kaldığı sunucudan bir kez okunur.
+ async function count(){
+  if(copies||!signed()||!kept(album()).length)return;
+  copies={};
+  try{for(const r of await cloud.collection())copies[r.kart]=r.adet;if(!opened&&tab==='album'&&area()?.classList.contains('is-paket')&&!area().contains(document.activeElement))paint();}
+  catch(e){console.error(e);}
+ }
  const label=c=>c.kind==='arac'?c.team:c.kind==='patron'?c.boss:name(c.pilot);
  const kind=c=>c.kind==='arac'?'Araç':c.kind==='patron'?'Takım patronu':c.sub?c.sub:c.event?c.event.name+' etabı':c.team;
  function view(c,shine,marked){
@@ -72,7 +83,7 @@ export function paketOyunu(o){
  }
  function keep(s){s.rev=(s.rev||0)+1;store(albumKey,JSON.stringify(s));push();}
  const size=s=>all().filter(c=>s.cards[c.key]).length,shines=s=>all().filter(c=>s.shine[c.key]).length;
- const score=s=>size(s)+shines(s);
+ const score=s=>size(s)+shines(s)+kept(s).length;
  let timer,loading=false,again=false,saved='';
  const signed=()=>cloud.ready&&cloud.user()?.known?cloud.user().id:null;
  function push(){if(!signed())return;clearTimeout(timer);timer=setTimeout(pull,900);}
@@ -169,7 +180,7 @@ export function paketOyunu(o){
   daily.push({id:'gun-hepsi',daily:true,text:'Günün üç görevini de bitir',reward:{gold:1},done:did===3,state:did+' / 3',part:did/3,got:!!s.claimed['gun-hepsi']});
   const race=currentRound()?.event,picked=key=>Boolean(json(key).entries?.[race?.id]);
   const racing=race?[['tahmin','fpl-tahmin-ligi',race.name+' tahminini kaydet','#tahminler'],['kadro','fpl-fantasy',race.name+' Fantasy kadronu kaydet','#fantasy']].map(([id,key,text,url])=>{const done=picked(key);return {id:id+'-'+race.id,text,url,reward:{packs:1},done,state:done?'Tamam':'Bekliyor',part:+done,got:!!s.got[id+'-'+race.id]};}):[];
-  const count=size(s),legends=all().filter(c=>c.tier===3&&s.cards[c.key]).length;
+  const count=size(s)+kept(s).length,legends=all().filter(c=>c.tier===3&&s.cards[c.key]).length;
   // Zincirlerde yalnızca sıradaki basamak görünür.
   const chain=(id,value,text,steps)=>{const list=steps.map(([goal,reward])=>({id:id+goal,text:text(goal),reward,done:value>=goal,state:Math.min(value,goal)+' / '+goal,part:Math.min(1,value/goal),got:!!s.got[id+goal]}));return list.find(q=>!q.got)||list.at(-1);};
   const long=[chain('kart',count,n=>`Albümde ${n} farklı kart topla`,[[10,{packs:1}],[20,{packs:1}],[30,{gold:1}],[45,{gold:2}],[60,{gold:3}]]),
@@ -278,17 +289,32 @@ export function paketOyunu(o){
    <ol>${x.cards.map(c=>`<li class="${s.cards[c.key]?'has':''}">${chip(c)}<span>${esc(label(c))}</span></li>`).join('')}</ol>${claim(x)}</li>`).join('')}</ul>`;
   return block('Takım setleri','Takımın aracını, pilotlarını ve patronunu topla.',list.filter(x=>x.team))+block('Yarış setleri','O yarışın en iyi dört performansı. Tamamlayana altın paket.',list.filter(x=>x.event));
  }
+ // Koleksiyon kartları albümün en üstünde, toplam sayıya katılmadan durur.
+ function keptView(s){
+  const list=kept(s);
+  if(!list.length)return '';
+  return `<section class="pk-kept"><h2>Koleksiyon kartların</h2><p>Bu pilotlar artık FPL’in F1 kadrosunda değil. Kartları paketlerden kalktı, bir daha çıkmayacak. Sende olanlar riske atılmaz, takasta harcanmaz, arenada kaybedilmez.</p><ul>${list.map(c=>{const own=s.cards[c.key],all=Math.max(own,copies?.[c.key]||0);
+   return `<li>${view(c,s.shine[c.key])}<div><strong>${esc(label(c))}</strong>${chip(c,s.shine[c.key])}<span>${copies?.[c.key]?all===own?`Ligde yalnızca sende var${own>1?', '+own+' adet':''}.`:`Ligde yalnızca ${all} adet kaldı, ${own>1?own+' tanesi':'biri'} sende.`:`Sende ${own} adet var.`}</span></div></li>`;}).join('')}</ul></section>`;
+ }
+ const seen=()=>json(seenKey).kartlar||[];
+ function keptNews(s){
+  const list=kept(s).filter(c=>!seen().includes(c.key));
+  if(!list.length)return '';
+  const names=list.map(c=>esc(label(c))).join(', ').replace(/, ([^,]*)$/,' ve $1');
+  return `<div class="pk-keptnews" role="status"><div><h2>Elinde koleksiyon kartı var</h2><p>${names} artık F1 kadrosunda değil. ${list.length>1?'Bu kartlar':'Bu kart'} paketlerden kalktı ve ligde sayılı kişide var, biri de sensin.</p></div><button type="button" class="cta" data-act="kept">${list.length>1?'Kartlarımı gör':'Kartımı gör'}</button></div>`;
+ }
  function albumView(s){
   const list=all().filter(c=>filter<0||c.tier===filter).toSorted((a,b)=>!!s.cards[b.key]-!!s.cards[a.key]);
   const total=t=>{const l=all().filter(c=>t<0||c.tier===t);return l.filter(c=>s.cards[c.key]).length+'/'+l.length;};
-  return `<div class="calc-tabs pk-filter" role="group" aria-label="Nadirlik">${[[-1,'Hepsi'],[4,'İkon'],[3,'Efsane'],[2,'Epik'],[1,'Nadir'],[0,'Yaygın']].map(([t,n])=>`<button type="button" data-tier="${t}" aria-pressed="${filter===t}">${n} ${total(t)}</button>`).join('')}</div>
+  count();
+  return `${filter<0?keptView(s):''}<div class="calc-tabs pk-filter" role="group" aria-label="Nadirlik">${[[-1,'Hepsi'],[4,'İkon'],[3,'Efsane'],[2,'Epik'],[1,'Nadir'],[0,'Yaygın']].map(([t,n])=>`<button type="button" data-tier="${t}" aria-pressed="${filter===t}">${n} ${total(t)}</button>`).join('')}</div>
    <div class="pk-album">${filter<0&&s.cards[zero.key]?`<div>${view(zero)}${chip(zero)}</div>`:''}${list.map(c=>s.cards[c.key]?`<div>${view(c,s.shine[c.key])}${chip(c,s.shine[c.key])}${s.cards[c.key]>1?`<span>×${s.cards[c.key]}</span>`:''}</div>`:`<div class="pk-miss is-${tiers[c.tier][0]}"><b>${c.ovr||'?'}</b><strong>${esc(label(c))}</strong><small>${esc(kind(c))}</small>${chip(c)}</div>`).join('')}</div>
    <p class="note">İkonların altındaki puan, galibiyet ve podyum o sezonun gerçek sonuçlarıdır. Etap kartları pilotun o yarıştaki gerçek performansıdır, her yarıştan sonra yenileri eklenir. Pilotun reytingi değişirse kartının nadirliği de değişebilir.</p>`;
  }
  function packView(){
   if(opened)return openView();
   const s=album(),wait=ready(s),left=Math.max(1,lucky-s.dry),extra=spare(s);
-  return `<div class="pk-top"><div class="pk-stack">${pack(false)}${s.gold?pack(true):''}</div><div><h2>${s.packs||s.gold?[s.packs?s.packs+' paketin':'',s.gold?s.gold+' altın paketin':''].filter(Boolean).join(', ')+' var':'Paketlerin bitti'}</h2>
+  return `${keptNews(s)}<div class="pk-top"><div class="pk-stack">${pack(false)}${s.gold?pack(true):''}</div><div><h2>${s.packs||s.gold?[s.packs?s.packs+' paketin':'',s.gold?s.gold+' altın paketin':''].filter(Boolean).join(', ')+' var':'Paketlerin bitti'}</h2>
     <p>${s.packs||s.gold?`En geç ${left} paket içinde bir efsane kart gelecek.`:wait.quest+wait.set?'Bekleyen ödüllerin var, aşağıdan al.':'Görevleri bitirerek yeni paket kazanabilirsin.'}</p>
     <div class="pk-buttons">${s.packs?'<button type="button" class="cta" data-act="open">Paketi aç</button>':''}${s.gold?'<button type="button" class="cta pk-goldcta" data-act="gold">Altın paketi aç</button>':''}</div></div>
    <div class="pk-trade"><h3>Tekrar kartların: ${extra}</h3><button type="button" class="tk-turn" data-act="trade" ${extra>=swap?'':'disabled'}>${swap} tekrar → paket</button><button type="button" class="tk-turn" data-act="tradegold" ${extra>=swapGold?'':'disabled'}>${swapGold} tekrar → altın paket</button></div></div>
@@ -307,6 +333,7 @@ export function paketOyunu(o){
    const text=`FPL paketimden çıktı: ${['⚪','🔵','🟣','🟡','⚫','❓'][opened.c.tier]} ${label(opened.c)} (${opened.c.tier>4?'????':tiers[opened.c.tier][1]+', '+kind(opened.c)})${opened.shine?' ✨ parlak':''}\n${location.origin+location.pathname}#oyunlar/paket`;
    return navigator.clipboard.writeText(text).then(()=>{b.textContent='Kopyalandı';},()=>{b.textContent='Tarayıcı izin vermedi';});
   }
+  if(d.act==='kept'){tab='album';filter=-1;store(seenKey,JSON.stringify({kartlar:[...new Set([...seen(),...kept(album()).map(c=>c.key)])]}));paint('[data-tab=album]');return area()?.querySelector('.pk-kept')?.scrollIntoView({block:'start'});}
   if(d.act==='risk')return gamble();
   if(d.act==='riskagain'){risk.run=null;return paint('.pk-levels [aria-pressed=true]');}
   if(d.risk!=null){risk={tier:+d.risk,pick:[],run:null};return paint(`[data-risk="${risk.tier}"]`);}
@@ -326,6 +353,6 @@ export function paketOyunu(o){
   }
  }
  const pilotCards=()=>[zero,...all().filter(c=>!c.kind)];
- return {view:packView,click,earn,note,pull,arena:{album,sync,view,label,kind,cards:pilotCards,find:k=>pilotCards().find(c=>c.key===k)},reset(){opened=null;risk={...risk,pick:[],run:null};},packs:()=>{const s=album();return s.packs+s.gold;},waiting:()=>{const w=ready();return w.quest+w.set;},
-  test:{all,draw,album,merge,sets,quests,spare,zero}};
+ return {view:packView,click,earn,note,pull,arena:{album,sync,view,label,kind,cards:pilotCards,find:k=>[...pilotCards(),...retired].find(c=>c.key===k)},reset(){opened=null;risk={...risk,pick:[],run:null};},packs:()=>{const s=album();return s.packs+s.gold;},waiting:()=>{const w=ready();return w.quest+w.set;},
+  test:{retired,all,draw,album,merge,sets,quests,spare,zero}};
 }

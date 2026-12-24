@@ -61,10 +61,19 @@ export function calculateRecords(seasons, displayName) {
   const race=y.races.find(r=>r.round===round);
   return race?[{year:y,round,race,name:y.championship.driver}]:[];
  });
- const slams=events.flatMap(({race,winner,poleName})=>winner && (winner.pole===true || winner.qualifyingPosition===1 || poleName===winner.name)
-  && (winner.fastestLap===true || race.fastestLapDriver===winner.name)
-  && winner.lapsLed>0 && winner.lapsLed===winner.winnerLaps ? [winner] : []);
  const named=(rows,fn=driver)=>aggregate(rows,row=>fn(row)?displayName(fn(row)):null);
+ // grandSlam: tur kaydı tutulmayan yarışlarda ligin bildirdiği sonuç.
+ const slams=events.flatMap(({race,winner,poleName})=>winner && (race.grandSlam===winner.name || (winner.pole===true || winner.qualifyingPosition===1 || poleName===winner.name)
+  && (winner.fastestLap===true || race.fastestLapDriver===winner.name)
+  && winner.lapsLed>0 && winner.lapsLed===winner.winnerLaps) ? [winner] : []);
+ const slamEvents=events.filter(e=>slams.includes(e.winner));
+ // Pilotun Grand Slam yaptığı yarışlar adının altına yazılır.
+ const slamCounts=named(slams).map(({name,total})=>({total,name:[name,...slamEvents.filter(e=>displayName(e.winner.name)===name).map(e=>e.race.name+' · '+e.year.season)].join(' · ')}));
+ // Yalnızca başlangıç sırası bilinen ve bitirilen yarışlar.
+ const climbs=events.flatMap(e=>e.rows.filter(r=>r.grid>0&&r.position>0&&r.status==='FIN').map(r=>({year:e.year,win:r===e.winner,total:r.grid-r.position,
+  name:[displayName(r.name),'P'+r.grid+' → P'+r.position,e.race.name,e.year.season].join(' · ')}))).filter(x=>x.total>0);
+ const topClimb=Math.max(...climbs.map(c=>c.total));
+ const places=n=>'+'+n+' sıra',gridDetails='Başlangıç sırası kaydı gerekli';
  const driverTitles='Onaylı sezon şampiyonu bekleniyor';
  const teamTitles='Onaylı takımlar şampiyonu bekleniyor';
  const poleDetails='Resmî sıralama sonucu bekleniyor';
@@ -88,8 +97,12 @@ export function calculateRecords(seasons, displayName) {
   ranked('En genç dünya şampiyonu',champs.map(y=>({name:displayName(y.championship.driver)+' · '+y.season,total:ageAt(dateOnly(y.championship.driverClinchedAt || clinches.find(c=>c.year===y)?.race.startsAt),birthdays.get(y.championship.driver))})),ageDetails,true,ageLabel),
   ranked('En genç yarış kazanan pilot',events.filter(e=>e.winner).map(e=>({name:displayName(e.winner.name)+' · '+e.race.name,total:ageAt(dateOnly(e.race.racedAt||e.race.startsAt),birthdays.get(e.winner.name))})),ageDetails,true,ageLabel),
   ranked('En çok yarış dışı kalma (DNF)',named(all.filter(r=>r.status==='DNF'))),
-  ranked('En çok Grand Chelem',named(slams),lapDetails),
-  ranked('Bir sezonda en çok Grand Chelem',seasonCount(e=>e.rows.filter(r=>slams.includes(r)),driver),lapDetails),
+  ranked('En çok Grand Slam',slamCounts,lapDetails),
+  ranked('Bir sezonda en çok Grand Slam',seasonCount(e=>e.rows.filter(r=>slams.includes(r)),driver),lapDetails),
+  ranked('Bir yarışta en çok sıra kazanan',climbs,gridDetails,false,places),
+  // Genel rekorun kırıldığı sezon ikinci kez yazılmaz.
+  ...years.filter(y=>climbs.some(c=>c.year===y)&&!climbs.some(c=>c.year===y&&c.total===topClimb)).map(y=>ranked(y.season+'da bir yarışta en çok sıra kazanan',climbs.filter(c=>c.year===y),gridDetails,false,places)),
+  ranked('En geriden gelen galibiyet',climbs.filter(c=>c.win),gridDetails,false,places),
   ranked('Aynı pistte en çok galibiyet',aggregate(events.filter(e=>e.winner && e.race.circuit),e=>displayName(e.winner.name)+' · '+e.race.circuit)),
   ranked('En çok kariyer puanı',aggregate(years.flatMap(y=>y.results),r=>displayName(r.name),r=>r.points??0)),
   ranked('En çok duble finiş',aggregate(events.filter(e=>e.winner?.team && e.rows.some(r=>r.position===2 && podium(r) && r.team===e.winner.team)),e=>e.winner.team)),

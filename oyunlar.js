@@ -192,7 +192,8 @@ export function oyunlar(ui){
   const n=dayNumber(),size=pilots.length,list=[...pilots].sort((a,b)=>a.id<b.id?-1:1);
   return shuffle(list,seeded(Math.floor(n/size)+71))[n%size];
  }
- function daily(){const s=json(dayKey);return s.day===today()?s:{...s,day:today(),guesses:[],over:false};}
+ // Kadro gün içinde değişirse aranan pilot da değişir, o zaman oyun baştan başlar. Kazanılan seri ve paket kalır.
+ function daily(){const s=json(dayKey),goal=secret().id,same=s.goal?s.goal===goal:s.guesses?.every(id=>pilots.some(p=>p.id===id))&&!(s.over&&s.last===dayNumber()&&s.guesses.at(-1)!==goal);return s.day===today()&&same?{...s,goal}:{...s,day:today(),goal,guesses:[],over:false};}
  function compare(p,goal){return [p.team===goal.team?'eq':'no',...clues.map(([label,get])=>{const a=get(p),b=get(goal);return a===b?'eq':(label==='En iyi yarış'?a>b:a<b)?'up':'down';})];}
  function dailyView(){
   const s=daily(),goal=secret(),won=s.guesses.at(-1)===goal.id,left=pilots.filter(p=>!s.guesses.includes(p.id)).sort((a,b)=>name(a).localeCompare(name(b),'tr'));
@@ -206,7 +207,7 @@ export function oyunlar(ui){
   s.guesses.push(id);
   const won=id===goal.id;
   if(won||s.guesses.length===5){
-   s.over=true;s.streak=won?(s.last===dayNumber()-1?(s.streak||0):0)+1:0;
+   s.over=true;s.streak=won?s.last===dayNumber()?s.streak:(s.last===dayNumber()-1?(s.streak||0):0)+1:0;
    if(won){s.last=dayNumber();lig.earn('gunun');record('gunun',s.streak);}
   }
   save(dayKey,JSON.stringify(s));paint(s.over?'[data-act=share]':'[data-guess]');

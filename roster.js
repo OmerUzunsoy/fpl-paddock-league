@@ -1,6 +1,7 @@
 import {L, team} from './logic.js';
 
 // Current F1 entries: pilot ID, display name and registered race number.
+// Ayrılan pilotlar listede kalır (aşağıdaki departed), eski yarışların sonuçları adlarını buradan alır.
 const drivers = [
  ['McLaren', [
   ['p6','Utku Bora',8],
@@ -19,6 +20,7 @@ const drivers = [
   ['efe-yilmaz','Efe Yılmaz',71]
  ]],
  ['Williams', [
+  ['yagiz-a','Yağız A.',9],
   ['p31','Yusuf Yıldırım',9]
  ]],
  ['Ferrari', [
@@ -61,10 +63,12 @@ const cars = {
  'Kick Sauber':['kick-sauber','C45']
 };
 
-// Discord'daki takımlar kanalından, 24 Aralık 2026. Listede yazmayan takımın patronu yoktur.
+// Discord'daki takımlar kanalından, 25 Aralık 2026. Listede yazmayan takımın patronu yoktur.
 const bosses={'Ferrari':'Nikilay L.','McLaren':'Mete Toprak','Aston Martin':'Çınar Ulu','Alpine':'Alper Sağ','Williams':'Civan Demir'};
-// F1 koltuğunda yarışan ama F2 takımına bağlı pilotlar.
-const feeders={'p31':'Hitech','p32':'Lucas Oil DAMS'};
+// Sezon içinde F1 koltuğundan ayrılanlar. Klasmanda, oyunlarda ve kadro seçiminde görünmezler.
+const departed=['umut-kaan-cin','p31','p32','efe-candan'];
+// Bunların pilot kartı da paketlerden kalktı, sahibinde koleksiyon kartı olarak durur.
+const collectible=['p31','p32','efe-candan'];
 
 export const currentTeams = drivers.map(([name])=>{
  const [asset,model]=cars[name];
@@ -79,7 +83,7 @@ export const academyPilots=[{
 export const currentTeam = name => currentTeams.find(t=>t.name===name) || academyTeams.find(t=>t.name===name) || team(name);
 export const seasonRoster = drivers.flatMap(([teamName,entries])=>entries.map(([id,displayName,raceNumber],i)=>{
  const archive=L.pilots.find(p=>p.id===id);
- const former=id==='umut-kaan-cin';
+ const former=departed.includes(id);
  return {
   ...archive,
   id, name:archive?.name||displayName, displayName, team:teamName,
@@ -87,11 +91,11 @@ export const seasonRoster = drivers.flatMap(([teamName,entries])=>entries.map(([
   previousTeam:archive?.team ?? null,
   portrait:`assets/drivers/${id}.webp`,
   thumbnail:`assets/drivers/${id}-thumb.webp`,
-  leaguePortrait:true, feeder:feeders[id]??null,
+  leaguePortrait:true, archived:Boolean(archive),
   ...(id==='efe-candan'?{gameName:'dacci06',archiveName:'dacci06'}:{})
  };
 }));
-// Kick Sauber's original entry remains in the first two rounds.
 export const currentPilots=seasonRoster.filter(p=>p.active);
+export const collectiblePilots=seasonRoster.filter(p=>collectible.includes(p.id));
 export const currentTeamMembers = name => currentPilots.filter(p=>p.team===name);
 
