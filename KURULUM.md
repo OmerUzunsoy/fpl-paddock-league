@@ -2,7 +2,7 @@
 
 Site veritabanı olmadan da çalışır: fantasy kadrosu ve oyun rekorları o zaman yalnızca oynayan kişinin tarayıcısında durur. Aşağıdaki adımlar bitince herkes aynı fantasy tablosunda ve oyun sıralamasında yarışır. Ücretsiz Supabase planı yeterli.
 
-> Durum (24 Aralık 2026): Supabase projesi, şema, `ayar.js`, Discord uygulaması ve dönüş adresleri hazır. Kalan tek adım 2. bölümün 4. maddesi: Discord girişini açıp Client ID (`1585672132539580519`) ile Client Secret değerini Supabase'e kaydetmek. Bu bitene kadar `ayar.js` içinde `acik:false` duruyor, bitince `true` yapılır ve `scripts/release.ps1` çalıştırılır.
+> Durum (24 Aralık 2026): Kurulum bitti. Discord girişi ve pilot eşleşmesi gerçek hesapla denendi. Girişi kapatmak gerekirse `ayar.js` içinde `acik:false` yapılır ve `scripts/release.ps1` çalıştırılır.
 
 ## 1. Supabase projesi
 
