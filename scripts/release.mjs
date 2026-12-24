@@ -12,7 +12,7 @@ function collect(name){
  if(imports[name])return;
  imports[name]=name+'?v='+version;
  const source=read(name);
- for(const [,dependency] of source.matchAll(/\bfrom\s*['"](\.\/[\w-]+\.js)['"]/g))collect(dependency);
+ for(const [,dependency] of source.matchAll(/(?:\bfrom\s*|\bimport\()['"](\.\/[\w-]+\.js)['"]/g))collect(dependency);
 }
 let result=html.replace(/name="fpl-release" content="\d+"/,'name="fpl-release" content="'+version+'"')
  .replace(/(src|href)="([\w-]+\.(?:js|css))(?:\?v=\d+)?"/g,(_,attribute,file)=>{
