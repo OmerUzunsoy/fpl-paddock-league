@@ -1,12 +1,14 @@
 // Paket aç: nadirlikler, görevler, setler ve kart albümü. Giriş yapan üyenin albümü hesabında da saklanır.
-import {currentTeams} from './roster.js';
+import {currentTeams,seasonRoster} from './roster.js';
 import {currentRound} from './fantasy-puan.js';
 import * as cloud from './bulut.js';
 
 const albumKey='fpl-album',lucky=15;
-export const tiers=[['yaygin','Yaygın'],['nadir','Nadir'],['epik','Epik'],['efsane','Efsane']];
-// Her satır bir kart: yaygın, nadir, epik, efsane yüzdeleri.
-const odds={normal:[[62,27,10,1],[62,27,10,1],[0,62,33,5]],gold:[[0,50,42,8],[0,50,42,8],[0,0,75,25]]},shineOdds={normal:.04,gold:.1};
+export const tiers=[['yaygin','Yaygın'],['nadir','Nadir'],['epik','Epik'],['efsane','Efsane'],['mistik','Mistik']];
+// Mistik kart: lige iz bırakıp ayrılan pilot. Notu reytingden gelmez, elle verilir.
+const myth={pilot:'umut-kaan-cin',ovr:99,sub:'Bir dönemin efsanesi'};
+// Her satır bir kart: yaygın, nadir, epik, efsane, mistik yüzdeleri.
+const odds={normal:[[62,27,10,1,0],[62,27,10,1,0],[0,62,33,4.8,.2]],gold:[[0,50,42,8,0],[0,50,42,8,0],[0,0,75,24,1]]},shineOdds={normal:.04,gold:.1};
 const pool=[
  {id:'trafik',goal:25,text:'Trafik oyununda tek seferde 25 araç geç'},
  {id:'fren',goal:200,text:'Geç fren oyununda 200 puan topla'},
@@ -29,15 +31,17 @@ export function paketOyunu(o){
  let opened=null,tab='gorev',filter=-1,cards;
 
  /* ---- Kartlar ---- */
- const tierOf=c=>c.kind==='patron'?1:c.kind==='arac'?c.ovr>=85?2:c.ovr>=75?1:0:c.event?c.ovr>=90?3:2:c.ovr>=76?2:c.ovr>=69?1:0;
+ const tierOf=c=>c.sub?4:c.kind==='patron'?1:c.kind==='arac'?c.ovr>=85?2:c.ovr>=75?1:0:c.event?c.ovr>=90?3:2:c.ovr>=76?2:c.ovr>=69?1:0;
  function all(){
-  return cards??=[...draft.special,...draft.base,
+  // Site ayrılan pilotun fotoğrafını göstermez, bu kartta görünsün diye durumu değiştirilir.
+  const found=seasonRoster.find(p=>p.id===myth.pilot),legend=found&&{...found,rosterStatus:'legend'};
+  return cards??=[...(legend?[{key:'mistik-'+legend.id,pilot:legend,team:legend.team,attributes:Array(7).fill(myth.ovr),ovr:myth.ovr,event:null,sub:myth.sub}]:[]),...draft.special,...draft.base,
    ...draft.cars.map(c=>({key:'arac-'+c.team,kind:'arac',team:c.team,car:c.car,ovr:c.power})),
    ...currentTeams.filter(t=>t.boss).map(t=>({key:'patron-'+t.name,kind:'patron',team:t.name,boss:t.boss,ovr:0}))
   ].map(c=>({...c,tier:tierOf(c)})).sort((a,b)=>b.tier-a.tier||b.ovr-a.ovr);
  }
  const label=c=>c.kind==='arac'?c.team:c.kind==='patron'?c.boss:name(c.pilot);
- const kind=c=>c.kind==='arac'?'Araç':c.kind==='patron'?'Takım patronu':c.event?c.event.name+' etabı':c.team;
+ const kind=c=>c.kind==='arac'?'Araç':c.kind==='patron'?'Takım patronu':c.sub?c.sub:c.event?c.event.name+' etabı':c.team;
  function view(c,shine){
   const body=c.kind?`<div class="ovr-card" style="--team:${colour(c.team)}"><div class="ovr-inlay"><div class="ovr-photo pk-photo">${c.kind==='arac'?`<span class="d-ovr"><b>${c.ovr}</b><small>GÜÇ</small></span><img src="${esc(c.car.car)}" alt="">`:`<i>${teamLogo(ui.currentTeam(c.team))}</i>`}</div>
    <div class="ovr-name"><strong>${esc(label(c))}</strong><small>${c.kind==='arac'?esc(c.car.model):esc(c.team)}</small></div><p class="pk-kind">${c.kind==='arac'?'Yarış aracı':'Takım patronu'}</p></div></div>`:cardView(c);
@@ -46,11 +50,21 @@ export function paketOyunu(o){
  const chip=(c,shine)=>`<em class="pk-tier is-${tiers[c.tier][0]}">${tiers[c.tier][1]}${shine?' · Parlak':''}</em>`;
 
  /* ---- Albüm kaydı ---- */
+ // Tekrar sayısı doğrudan kartlardan hesaplanır, harcanan tekrar albümden de düşer.
+ const spare=s=>all().reduce((n,c)=>n+Math.max(0,(s.cards[c.key]||0)-1),0);
+ function burn(s,k){
+  s.cards[k]--;if(!s.cards[k])delete s.cards[k];
+  if((s.shine[k]||0)>(s.cards[k]||0)){if(s.cards[k])s.shine[k]=s.cards[k];else delete s.shine[k];}
+ }
+ function spend(s,n){for(const c of all().toReversed())while(n>0&&s.cards[c.key]>1){burn(s,c.key);n--;}}
  function album(){
   const s=json(albumKey);
   for(const k of ['cards','shine','earned','did','claimed','got'])s[k]??={};
-  for(const k of ['packs','gold','spare','dry'])s[k]??=0;
+  for(const k of ['packs','gold','dry'])s[k]??=0;
+  s.risk??={n:0,won:0};
   s.opens??=Math.round(Object.values(s.cards).reduce((n,x)=>n+x,0)/3);
+  // Eski albümde pakete çevrilmiş tekrarlar kart sayısında duruyordu, bir kez düşülür.
+  if(s.v!==2){spend(s,Math.max(0,spare(s)-(s.spare||0)));s.v=2;delete s.spare;store(albumKey,JSON.stringify(s));}
   if(s.day!==today()){s.day=today();s.earned={};s.did={};s.claimed={};s.packs=Math.max(s.packs,Math.min(8,s.packs+1));store(albumKey,JSON.stringify(s));}
   return s;
  }
@@ -64,7 +78,7 @@ export function paketOyunu(o){
  // İki cihazda ayrı ayrı oynanmışsa hiçbir kart kaybolmaz.
  function merge(a,b){
   const same=a.day===b.day,late=a.day>b.day?a:b;
-  return {...late,cards:larger(a.cards,b.cards),shine:larger(a.shine,b.shine),got:larger(a.got,b.got),opens:Math.max(a.opens||0,b.opens||0),spare:Math.max(a.spare||0,b.spare||0),
+  return {...late,cards:larger(a.cards,b.cards),shine:larger(a.shine,b.shine),got:larger(a.got,b.got),opens:Math.max(a.opens||0,b.opens||0),risk:larger(a.risk,b.risk),
    packs:Math.max(a.packs||0,b.packs||0),gold:Math.max(a.gold||0,b.gold||0),dry:Math.max(a.dry||0,b.dry||0),
    ...(same?{earned:larger(a.earned,b.earned),claimed:larger(a.claimed,b.claimed),did:{...b.did,...a.did}}:{})};
  }
@@ -99,7 +113,7 @@ export function paketOyunu(o){
   finally{loading=false;}
   if(again)push();
   // Kart açılırken ya da bir düğme odaktayken sayfa yenilenmez.
-  if(!opened&&area()?.classList.contains('is-paket')&&!area().contains(document.activeElement))paint();
+  if(!opened&&!risk.run&&area()?.classList.contains('is-paket')&&!area().contains(document.activeElement))paint();
  }
  cloud.onChange(()=>{if(area()?.classList.contains('is-paket'))pull();});
 
@@ -116,7 +130,7 @@ export function paketOyunu(o){
  /* ---- Görevler ve setler ---- */
  const show=(t,v)=>v==null?'—':t.low?(v/1000).toFixed(2).replace('.',',')+' sn':String(v);
  function sets(s){
-  const list=currentTeams.map(t=>({id:'set-'+t.name,name:t.name,team:t.name,reward:{packs:2},cards:all().filter(c=>c.team===t.name&&!c.event)})).filter(x=>x.cards.length>1);
+  const list=currentTeams.map(t=>({id:'set-'+t.name,name:t.name,team:t.name,reward:{packs:2},cards:all().filter(c=>c.team===t.name&&!c.event&&c.tier<4)})).filter(x=>x.cards.length>1);
   const events=[...new Set(draft.special.map(c=>c.event))].map(e=>({id:'etap-'+e.id,name:e.name+' etabı',event:e,reward:{gold:1},cards:all().filter(c=>c.event===e)}));
   return [...list,...events].map(x=>{const have=x.cards.filter(c=>s.cards[c.key]).length;return {...x,have,done:have===x.cards.length,got:!!s.got[x.id]};});
  }
@@ -133,7 +147,9 @@ export function paketOyunu(o){
   const long=[chain('kart',count,n=>`Albümde ${n} farklı kart topla`,[[10,{packs:1}],[20,{packs:2}],[30,{gold:1}],[40,{gold:1}],[50,{gold:3}]]),
    chain('ac',s.opens,n=>`Toplam ${n} paket aç`,[[5,{packs:1}],[15,{packs:2}],[30,{gold:1}],[60,{gold:2}],[120,{gold:3}]]),
    chain('efsane',legends,n=>n===1?'İlk efsane kartını bul':`${n} farklı efsane kart bul`,[[1,{gold:1}],[3,{gold:2}],[5,{gold:3}]]),
-   chain('parlak',shines(s),n=>n===1?'İlk parlak kartını bul':`${n} farklı parlak kart bul`,[[1,{packs:2}],[5,{gold:1}],[15,{gold:3}]])];
+   chain('parlak',shines(s),n=>n===1?'İlk parlak kartını bul':`${n} farklı parlak kart bul`,[[1,{packs:2}],[5,{gold:1}],[15,{gold:3}]]),
+   chain('risk',s.risk.won,n=>n===1?'Riske attığın kartlarla bir kez kazan':`Riske atıp ${n} kez kazan`,[[1,{packs:1}],[5,{gold:1}],[20,{gold:3}]]),
+   chain('mistik',all().filter(c=>c.tier===4&&s.cards[c.key]).length,()=>'Mistik Umut Kaan kartını bul',[[1,{gold:5}]])];
   return {daily,racing,long};
  }
  const waiting=list=>list.filter(q=>q.done&&!q.got).length;
@@ -146,7 +162,7 @@ export function paketOyunu(o){
   odds[type].forEach((row,i)=>{
    let x=Math.random()*100,tier=row.findIndex(n=>(x-=n)<0);
    if(tier<0)tier=row.findLastIndex(n=>n>0);
-   if(sure&&i===2)tier=3;
+   if(sure&&i===2)tier=Math.max(3,tier);
    const free=t=>all().filter(c=>c.tier===t&&!out.some(r=>r.c===c));
    while(tier>0&&!free(tier).length)tier--;
    const list=free(tier);
@@ -159,12 +175,11 @@ export function paketOyunu(o){
   if(!s[purse])return;
   const got=draw(gold,s.dry>=lucky-1);
   s[purse]--;s.opens++;s.did.paket=(s.did.paket||0)+1;
-  s.dry=got.some(x=>x.c.tier===3)?0:s.dry+1;
+  s.dry=got.some(x=>x.c.tier>=3)?0:s.dry+1;
   opened={gold,shown:[],last:null,tear:!reduced(),list:got.map(x=>{
    const fresh=!s.cards[x.c.key],firstShine=x.shine&&!s.shine[x.c.key];
    s.cards[x.c.key]=(s.cards[x.c.key]||0)+1;
    if(x.shine)s.shine[x.c.key]=(s.shine[x.c.key]||0)+1;
-   if(!fresh&&!firstShine)s.spare++;
    return {...x,fresh,firstShine};})};
   // Kartlar açılmadan önce yazılır, sayfa kapanırsa kaybolmaz.
   keep(s);record('paket',score(s));
@@ -174,13 +189,49 @@ export function paketOyunu(o){
   area()?.scrollIntoView({block:'start'});
  }
 
- /* ---- Görünüm ---- */
- const pack=(gold,cls='')=>`<div class="pk-pack${gold?' is-gold':''} ${cls}" aria-hidden="true"><b>FPL</b><span>${gold?'Altın':'3 kart'}</span></div>`;
+ /* ---- Riske at: beş kart gider, tutarsa bir üst nadirlikten kart gelir ---- */
+ const chances=[60,45,30,20];
+ let risk={tier:0,pick:[],run:null};
+ const left=(s,c)=>(s.cards[c.key]||0)-risk.pick.filter(k=>k===c.key).length;
+ function riskView(s){
+  const up=tiers[risk.tier+1],from=tiers[risk.tier],run=risk.run,chance=chances[risk.tier];
+  const bar=`<div class="pk-bar" style="--p:${chance}"><i></i>${run?`<b class="${run.spin?'is-spin':''}" style="--to:${run.roll}"></b>`:''}</div>`;
+  if(run)return `<div class="pk-risk is-run is-${up[0]}"><h2 role="status">${run.spin?'Tutacak mı?':run.won?run.card.tier===4?'Mistik! '+esc(label(run.card)):'Tuttu! '+up[1]+' kart geldi':'Tutmadı, beş kart gitti'}</h2>${bar}
+   ${run.spin?'':`${run.won?`<div class="pk-flip is-up is-turning is-${up[0]}">${view(run.card,run.shine)}<span>${chip(run.card,run.shine)}${run.fresh?'Yeni':'Tekrar'}</span></div>`:''}<div class="tk-act"><button type="button" class="cta" data-act="riskagain">Yeniden dene</button></div>`}</div>`;
+  const owned=all().filter(c=>c.tier===risk.tier&&s.cards[c.key]),full=risk.pick.length===5;
+  const last=[...new Set(risk.pick)].map(k=>all().find(c=>c.key===k)).filter(c=>left(s,c)===0);
+  return `<div class="pk-levels" role="group" aria-label="Nadirlik">${chances.map((n,t)=>`<button type="button" data-risk="${t}" class="is-${tiers[t+1][0]}" aria-pressed="${risk.tier===t}"><span>5 ${tiers[t][1]}</span><strong>1 ${tiers[t+1][1]}</strong><b>%${n}</b></button>`).join('')}</div>
+   <div class="pk-risk is-${up[0]}"><ol class="pk-slots">${Array.from({length:5},(_,i)=>{const c=all().find(c=>c.key===risk.pick[i]);return `<li>${c?`<button type="button" data-unpick="${i}" class="is-${from[0]}" aria-label="${esc(label(c))} kartını geri al"><strong>${esc(label(c))}</strong><small>${esc(kind(c))}</small></button>`:'<i aria-hidden="true">+</i>'}</li>`;}).join('')}</ol>${bar}
+   <p>${last.length?`<strong>Dikkat:</strong> ${last.map(c=>esc(label(c))+' ('+esc(kind(c))+')').join(', ')} için elinde başka kopya yok, albümden çıkar.`:`Beş kart her durumda gider. Yeşil alana denk gelirse bir ${up[1]} kart alırsın.`}</p>
+   <div class="pk-buttons"><button type="button" class="cta" data-act="risk" ${full?'':'disabled'}>${full?`Riske at, şansın %${chance}`:`${5-risk.pick.length} kart daha seç`}</button><button type="button" class="tk-turn" data-act="fill" ${full||!owned.some(c=>left(s,c)>1)?'disabled':''}>Tekrarlardan doldur</button></div></div>
+   <h2>${from[1]} kartların</h2>${owned.length?`<div class="pk-choose">${owned.map(c=>{const n=left(s,c);return `<button type="button" class="is-${from[0]}" data-put="${esc(c.key)}" ${full||!n?'disabled':''}><strong>${esc(label(c))}</strong><small>${esc(kind(c))}</small><b>×${n}</b></button>`;}).join('')}</div>`:`<p class="note">Henüz ${from[1].toLocaleLowerCase('tr')} kartın yok.</p>`}`;
+ }
+ function gamble(){
+  const s=album();
+  if(risk.pick.length!==5||[...new Set(risk.pick)].some(k=>(s.cards[k]||0)<risk.pick.filter(x=>x===k).length)){risk.pick=[];return paint();}
+  // İbre, çekilen sayının tam üstünde durur.
+  const roll=Math.random()*100,won=roll<chances[risk.tier],run={roll,won,spin:!reduced()};
+  for(const k of risk.pick)burn(s,k);
+  s.risk.n++;
+  if(won){
+   const list=all().filter(c=>c.tier===risk.tier+1),c=list[Math.floor(Math.random()*list.length)];
+   Object.assign(run,{card:c,fresh:!s.cards[c.key],shine:Math.random()<shineOdds.normal});
+   s.cards[c.key]=(s.cards[c.key]||0)+1;if(run.shine)s.shine[c.key]=(s.shine[c.key]||0)+1;
+   s.risk.won++;
+  }
+  risk.pick=[];risk.run=run;keep(s);
+  if(score(s))record('paket',score(s));
+  if(run.spin)later(()=>{if(risk.run===run){run.spin=false;paint('[data-act=riskagain]');}},2700);
+  paint(run.spin?'':'[data-act=riskagain]');
+  area()?.querySelector('.pk-risk')?.scrollIntoView({block:'center'});
+ }
+
+ /* ---- Görünüm ---- */ const pack=(gold,cls='')=>`<div class="pk-pack${gold?' is-gold':''} ${cls}" aria-hidden="true"><b>FPL</b><span>${gold?'Altın':'3 kart'}</span></div>`;
  function openView(){
   const s=album();
   if(opened.tear)return `<div class="pk-open"><h2 class="sr" role="status">Paket açılıyor</h2><div class="pk-tear">${pack(opened.gold)}</div></div>`;
   const done=opened.shown.length===3,fresh=opened.list.filter(x=>x.fresh||x.firstShine).length,top=opened.last==null?null:opened.list[opened.last];
-  const title=done?fresh?fresh+' yeni kart albümünde':'Bu sefer hepsi tekrar':top?.c.tier===3?'Efsane! '+label(top.c):'Kartlara dokun';
+  const title=done?opened.list.some(x=>x.c.tier===4)?'Mistik kart çıktı!':fresh?fresh+' yeni kart albümünde':'Bu sefer hepsi tekrar':top?.c.tier>=3?tiers[top.c.tier][1]+'! '+label(top.c):'Kartlara dokun';
   return `<div class="pk-open"><div class="r-head"><h2 role="status">${esc(title)}</h2><b>${size(s)} / ${all().length}</b></div>
    <div class="pk-cards">${opened.list.map((x,i)=>{const up=opened.shown.includes(i),t=tiers[x.c.tier][0];
     return `<button type="button" class="pk-flip is-${t}${up?' is-up':''}${up&&opened.turn?.includes(i)?' is-turning':''}" data-flip="${i}" ${up?'disabled':''} aria-label="${up?esc(label(x.c))+', '+tiers[x.c.tier][1]+(x.shine?', parlak':''):'Kapalı kart'}">${up?view(x.c,x.shine)+`<span>${chip(x.c,x.shine)}${x.fresh?'Yeni':x.firstShine?'İlk parlak':'Tekrar'}</span>`:'<i class="pk-back">FPL</i>'}</button>`;}).join('')}</div>
@@ -200,20 +251,20 @@ export function paketOyunu(o){
  function albumView(s){
   const list=all().filter(c=>filter<0||c.tier===filter).toSorted((a,b)=>!!s.cards[b.key]-!!s.cards[a.key]);
   const total=t=>{const l=all().filter(c=>t<0||c.tier===t);return l.filter(c=>s.cards[c.key]).length+'/'+l.length;};
-  return `<div class="calc-tabs pk-filter" role="group" aria-label="Nadirlik">${[[-1,'Hepsi'],[3,'Efsane'],[2,'Epik'],[1,'Nadir'],[0,'Yaygın']].map(([t,n])=>`<button type="button" data-tier="${t}" aria-pressed="${filter===t}">${n} ${total(t)}</button>`).join('')}</div>
+  return `<div class="calc-tabs pk-filter" role="group" aria-label="Nadirlik">${[[-1,'Hepsi'],[4,'Mistik'],[3,'Efsane'],[2,'Epik'],[1,'Nadir'],[0,'Yaygın']].map(([t,n])=>`<button type="button" data-tier="${t}" aria-pressed="${filter===t}">${n} ${total(t)}</button>`).join('')}</div>
    <div class="pk-album">${list.map(c=>s.cards[c.key]?`<div>${view(c,s.shine[c.key])}${chip(c,s.shine[c.key])}${s.cards[c.key]>1?`<span>×${s.cards[c.key]}</span>`:''}</div>`:`<div class="pk-miss is-${tiers[c.tier][0]}"><b>${c.ovr||'?'}</b><strong>${esc(label(c))}</strong><small>${esc(kind(c))}</small>${chip(c)}</div>`).join('')}</div>
    <p class="note">Etap kartları pilotun o yarıştaki gerçek performansıdır, her yarıştan sonra yenileri eklenir. Pilotun reytingi değişirse kartının nadirliği de değişebilir.</p>`;
  }
  function packView(){
   if(opened)return openView();
-  const s=album(),wait=ready(s),left=Math.max(1,lucky-s.dry);
+  const s=album(),wait=ready(s),left=Math.max(1,lucky-s.dry),extra=spare(s);
   return `<div class="pk-top"><div class="pk-stack">${pack(false)}${s.gold?pack(true):''}</div><div><h2>${s.packs||s.gold?[s.packs?s.packs+' paketin':'',s.gold?s.gold+' altın paketin':''].filter(Boolean).join(', ')+' var':'Paketlerin bitti'}</h2>
     <p>${s.packs||s.gold?`En geç ${left} paket içinde bir efsane kart gelecek.`:wait.quest+wait.set?'Bekleyen ödüllerin var, aşağıdan al.':'Görevleri bitirerek yeni paket kazanabilirsin.'}</p>
     <div class="pk-buttons">${s.packs?'<button type="button" class="cta" data-act="open">Paketi aç</button>':''}${s.gold?'<button type="button" class="cta pk-goldcta" data-act="gold">Altın paketi aç</button>':''}</div></div>
-   <div class="pk-trade"><h3>Tekrar kartların: ${s.spare}</h3><button type="button" class="tk-turn" data-act="trade" ${s.spare>=6?'':'disabled'}>6 tekrar → paket</button><button type="button" class="tk-turn" data-act="tradegold" ${s.spare>=18?'':'disabled'}>18 tekrar → altın paket</button></div></div>
-   <div class="calc-tabs pk-tabs" role="group" aria-label="Bölüm">${[['gorev','Görevler',wait.quest],['set','Setler',wait.set],['album','Albüm '+size(s)+'/'+all().length,0]].map(([id,n,k])=>`<button type="button" data-tab="${id}" aria-pressed="${tab===id}">${n}${k?` <b aria-label="${k} ödül bekliyor">${k}</b>`:''}</button>`).join('')}</div>
-   ${tab==='set'?setView(s):tab==='album'?albumView(s):questView(s)}
-   <details class="pk-odds"><summary>Çıkma ihtimalleri</summary><div class="table-wrap"><table class="f-table"><thead><tr><th>Kart</th>${tiers.map(t=>`<th>${t[1]}</th>`).join('')}</tr></thead><tbody>${[['Paket, ilk iki kart',odds.normal[0]],['Paket, son kart',odds.normal[2]],['Altın paket, ilk iki kart',odds.gold[0]],['Altın paket, son kart',odds.gold[2]]].map(([n,r])=>`<tr><td>${n}</td>${r.map(x=>`<td>${x?'%'+x:'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Her kart normal pakette %4, altın pakette %10 ihtimalle parlak gelir. ${lucky} paket boyunca efsane çıkmazsa sonraki kesin efsane verir.</p></details>
+   <div class="pk-trade"><h3>Tekrar kartların: ${extra}</h3><button type="button" class="tk-turn" data-act="trade" ${extra>=6?'':'disabled'}>6 tekrar → paket</button><button type="button" class="tk-turn" data-act="tradegold" ${extra>=18?'':'disabled'}>18 tekrar → altın paket</button></div></div>
+   <div class="calc-tabs pk-tabs" role="group" aria-label="Bölüm">${[['gorev','Görevler',wait.quest],['risk','Riske at',0],['set','Setler',wait.set],['album','Albüm '+size(s)+'/'+all().length,0]].map(([id,n,k])=>`<button type="button" data-tab="${id}" aria-pressed="${tab===id}">${n}${k?` <b aria-label="${k} ödül bekliyor">${k}</b>`:''}</button>`).join('')}</div>
+   ${tab==='risk'?riskView(s):tab==='set'?setView(s):tab==='album'?albumView(s):questView(s)}
+   <details class="pk-odds"><summary>Çıkma ihtimalleri</summary><div class="table-wrap"><table class="f-table"><thead><tr><th>Kart</th>${tiers.map(t=>`<th>${t[1]}</th>`).join('')}</tr></thead><tbody>${[['Paket, ilk iki kart',odds.normal[0]],['Paket, son kart',odds.normal[2]],['Altın paket, ilk iki kart',odds.gold[0]],['Altın paket, son kart',odds.gold[2]]].map(([n,r])=>`<tr><td>${n}</td>${r.map(x=>`<td>${x?'%'+String(x).replace('.',','):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Her kart normal pakette %4, altın pakette %10 ihtimalle parlak gelir. ${lucky} paket boyunca efsane çıkmazsa sonraki kesin efsane verir. Tekrarları pakete çevirince en düşük nadirlikten başlanır.</p></details>
    <p class="note">${saved||(signed()?'Albümün hesabında saklanıyor, başka cihazdan da açabilirsin.':'Albümün şimdilik yalnızca bu tarayıcıda. ')}${cloud.ready&&!cloud.user()?'Kaybolmaması için <button type="button" class="f-link" data-login>Discord ile giriş yap</button>.':''} Lig sıralaması farklı kart sayısını gösterir, parlaklar ayrıca sayılır.</p>${bestLine('paket')}`;
  }
  function click(b){
@@ -224,14 +275,20 @@ export function paketOyunu(o){
   if(d.act==='flipall'){opened.turn=[0,1,2].filter(i=>!opened.shown.includes(i));opened.shown.push(...opened.turn);return paint('.tk-act button');}
   if(d.act==='album'){opened=null;return paint('.pk-buttons button,.pk-tabs button');}
   if(d.act==='share'){
-   const text='FPL paketimden çıkanlar\n'+opened.list.map(x=>`${['⚪','🔵','🟣','🟡'][x.c.tier]} ${label(x.c)} (${kind(x.c)})${x.shine?' ✨ parlak':''}`).join('\n')+'\n'+location.origin+location.pathname+'#oyunlar/paket';
+   const text='FPL paketimden çıkanlar\n'+opened.list.map(x=>`${['⚪','🔵','🟣','🟡','🔴'][x.c.tier]} ${label(x.c)} (${kind(x.c)})${x.shine?' ✨ parlak':''}`).join('\n')+'\n'+location.origin+location.pathname+'#oyunlar/paket';
    return navigator.clipboard.writeText(text).then(()=>{b.textContent='Kopyalandı';},()=>{b.textContent='Tarayıcı izin vermedi';});
   }
-  if(d.tab){tab=d.tab;return paint(`[data-tab=${tab}]`);}
+  if(d.act==='risk')return gamble();
+  if(d.act==='riskagain'){risk.run=null;return paint('.pk-levels [aria-pressed=true]');}
+  if(d.risk!=null){risk={tier:+d.risk,pick:[],run:null};return paint(`[data-risk="${risk.tier}"]`);}
+  if(d.put){const c=all().find(c=>c.key===d.put);if(c&&risk.pick.length<5&&left(album(),c)>0)risk.pick.push(c.key);return paint(risk.pick.length===5?'[data-act=risk]':`[data-put="${CSS.escape(d.put)}"]:enabled,[data-put]:enabled`);}
+  if(d.unpick!=null){risk.pick.splice(+d.unpick,1);return paint('[data-put]:enabled');}
+  if(d.act==='fill'){const s=album();for(const c of all().filter(c=>c.tier===risk.tier))while(risk.pick.length<5&&left(s,c)>1)risk.pick.push(c.key);return paint(risk.pick.length===5?'[data-act=risk]':'[data-put]:enabled');}
+  if(d.tab){tab=d.tab;risk.pick=[];risk.run=null;return paint(`[data-tab=${tab}]`);}
   if(d.tier!=null){filter=+d.tier;return paint(`[data-tier="${filter}"]`);}
   const s=album();
-  if(d.act==='trade'&&s.spare>=6){s.spare-=6;s.packs++;keep(s);return paint('[data-act=open]');}
-  if(d.act==='tradegold'&&s.spare>=18){s.spare-=18;s.gold++;keep(s);return paint('[data-act=gold]');}
+  if(d.act==='trade'&&spare(s)>=6){spend(s,6);s.packs++;keep(s);return paint('[data-act=open]');}
+  if(d.act==='tradegold'&&spare(s)>=18){spend(s,18);s.gold++;keep(s);return paint('[data-act=gold]');}
   if(d.claim){
    const q=quests(s),x=[...q.daily,...q.racing,...q.long,...sets(s)].find(x=>x.id===d.claim);
    if(!x?.done||x.got)return;
@@ -239,6 +296,6 @@ export function paketOyunu(o){
    keep(s);return paint('.pk-claim,.pk-buttons button');
   }
  }
- return {view:packView,click,earn,note,pull,reset(){opened=null;},packs:()=>{const s=album();return s.packs+s.gold;},waiting:()=>{const w=ready();return w.quest+w.set;},
-  test:{all,draw,album,merge,sets,quests}};
+ return {view:packView,click,earn,note,pull,reset(){opened=null;risk={...risk,pick:[],run:null};},packs:()=>{const s=album();return s.packs+s.gold;},waiting:()=>{const w=ready();return w.quest+w.set;},
+  test:{all,draw,album,merge,sets,quests,spare}};
 }

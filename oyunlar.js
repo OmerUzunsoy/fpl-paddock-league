@@ -98,7 +98,7 @@ export function oyunlar(ui){
  function cardView(c,role,marked){
   const metal=c.event?'etap':c.ovr>=75?'gold':c.ovr>=65?'silver':'bronze',key=marked||(role==null?[]:Object.keys(roles[role][2]).map(Number));
   return `<div class="ovr-card ${metal}" style="--team:${colour(c.team)}"><div class="ovr-inlay"><div class="ovr-photo"><div><span class="d-ovr"><b>${c.ovr}</b><small>OVR</small></span>${teamLogo(ui.currentTeam(c.team))}</div><em>#${c.pilot.raceNumber}</em>${portrait(c.pilot,'ovr-face')}</div>
-   <div class="ovr-name"><strong>${esc(name(c.pilot))}</strong><small>${c.event?esc(c.event.name)+' etap kartı':esc(c.team)}</small></div>
+   <div class="ovr-name"><strong>${esc(name(c.pilot))}</strong><small>${c.sub?esc(c.sub):c.event?esc(c.event.name)+' etap kartı':esc(c.team)}</small></div>
    <div class="ovr-attributes">${c.attributes.map((v,i)=>`<span class="d-metric${key.includes(i)?' is-key':''}"><b>${v}</b><small>${attributes[i]}</small></span>`).join('')}</div><div class="ovr-series"></div></div></div>`;
  }
  const dots=n=>`<span class="d-chem" aria-label="Uyum ${n} / 3">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
