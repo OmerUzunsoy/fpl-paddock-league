@@ -86,6 +86,10 @@ create table public.game_scores(
   when 'trafik' then score between 1 and 5000
   when 'fren' then score between 1 and 500
   when 'direksiyon' then score between 1 and 200
+  when 'kur' then score between 1 and 1032
+  when 'wordle' then score between 1 and 1000
+  when 'paket' then score between 1 and 500
+  when 'duello' then score between 1 and 1000
   else false end)
 );
 -- Başka cihazdan gelen daha kötü skor rekorun üstüne yazılmaz.
