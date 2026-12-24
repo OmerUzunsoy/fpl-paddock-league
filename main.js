@@ -29,6 +29,7 @@ import {fantasy} from './fantasy.js';
 import {oyunlar} from './oyunlar.js';
 import {tahminLigi} from './tahmin-ligi.js';
 import {giris} from './giris.js';
+import {patron} from './patron.js';
 import {start as startCloud} from './bulut.js';
 
 protectImages();
@@ -927,6 +928,7 @@ kart({...insightsUI,summary:mine.summary});
 const league=fantasy(insightsUI);
 const arcade=oyunlar(insightsUI);
 const oracle=tahminLigi(insightsUI);
+const bosses=patron(insightsUI);
 const calculator=hesap({...insightsUI,pilotByName,titleStudio});
 const showcase=vitrin({...insightsUI,fantasyBlock:()=>oracle.block()+league.block(),pilotum:mine,predictionNote:calculator.note,archive:archiveEvents,archiveRows:raceRows,stream:streamUrl,firstEvent,heroPodium,championshipShowcase,titleStudio,pilotByName,
  standings:standingsWithMovement,rankChange:change=>change?'<i class="b-move '+(change>0?'up':'down')+'" title="'+Math.abs(change)+' sıra '+(change>0?'yükseldi':'geriledi')+'">'+(change>0?'▲':'▼')+Math.abs(change)+'</i>':'<i class="b-move"></i>'});
@@ -960,6 +962,7 @@ function render(){
  routes.fantasy=()=>league.page(id,session);
  routes.oyunlar=()=>arcade.page(id);
  routes.tahminler=()=>oracle.page(id,session);
+ routes.patron=()=>bosses.page(id);
  routes.hesapla=()=>calculator.page(id,session,seasonKey);
  const route=page||'anasayfa';
  const event=eventById(id)||firstEvent();
@@ -990,6 +993,7 @@ function render(){
  league.bind(main);
  arcade.bind(main);
  oracle.bind(main);
+ bosses.bind(main);
  const download=main.querySelector('[data-poster]');
  if(download)download.onclick=async()=>{
   const label=download.textContent;
@@ -1037,7 +1041,7 @@ function render(){
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus()});
 window.addEventListener('hashchange',render);render();
 giris(document.querySelector('[data-account]'),insightsUI);
-startCloud(nameOf);
+startCloud();
 document.addEventListener('click',event=>{
  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  const raceTab=event.target.closest('.race-data-tabs a');
@@ -1066,7 +1070,7 @@ const searchItems=[
  ...currentTeams.map(t=>({title:t.name,note:'Takım · '+t.model,url:href('takim',t.name),art:teamLogo(t)})),
  ...newSeason.races.map(e=>({title:e.name+' GP',note:'2. sezon · Etap '+e.round,extra:e.circuit,url:href(e.completed?'sonuclar':'yaris',e.id),art:raceFlag(e),pinned:e===firstEvent()})),
  ...archiveEvents.map(e=>({title:e.name+' GP',note:'1. sezon · Etap '+e.round,extra:e.circuit,url:href('sonuclar',e.id),art:raceFlag(e)})),
- ...[['Puan tablosu','puanlar','klasman'],['Yarış takvimi','takvim',''],['Şampiyonluk ihtimalleri','sampiyona','simülasyon'],['Tahmin Ligi','tahminler','ilk 10 tahmin puan pole en hızlı tur'],['Tahmin puanlaması','tahminler/puanlama','ilk 10 kural'],['Yarış favorileri','tahmin','tahmin simülasyon'],['FPL Fantasy','fantasy','kadro takım kur lig bütçe'],['Takımını kur','oyunlar/kur','oyun takım patron pilot sezon simülasyon'],['FPL Wordle','oyunlar/wordle','oyun kelime günlük'],['Paket aç','oyunlar/paket','oyun kart albüm fut'],['Kart düellosu','oyunlar/duello','oyun kart'],['Mini oyunlar','oyunlar','draft refleks pit stop pist günün pilotu trafik fren direksiyon'],['Puan hesaplayıcı','hesapla','tahmin senaryo puan'],['Pilot karşılaştırması','karsilastir','düello'],['3D hayalet tur','hayalet/'+(newSeason.races.filter(e=>e.traces).at(-1)?.id||''),'telemetri'],['Yarış ödülleri','oduller',''],['Güç sıralaması','power-ranking','power ranking'],['Rekorlar kitabı','rekorlar',''],['Şampiyonlar duvarı','sampiyonlar',''],['Cezalar','cezalar','hakem fia'],['Ceza puanları','cezalar/puanlar','lisans']].map(([title,url,extra])=>({title,note:'Sayfa',extra,url:'#'+url,pinned:!['ceza puanları'].includes(title)})),
+ ...[['Puan tablosu','puanlar','klasman'],['Yarış takvimi','takvim',''],['Şampiyonluk ihtimalleri','sampiyona','simülasyon'],['Tahmin Ligi','tahminler','ilk 10 tahmin puan pole en hızlı tur'],['Tahmin puanlaması','tahminler/puanlama','ilk 10 kural'],['Yarış favorileri','tahmin','tahmin simülasyon'],['FPL Fantasy','fantasy','kadro takım kur lig bütçe'],['Takımını kur','oyunlar/kur','oyun takım patron pilot sezon simülasyon'],['FPL Wordle','oyunlar/wordle','oyun kelime günlük'],['Paket aç','oyunlar/paket','oyun kart albüm fut'],['Kart düellosu','oyunlar/duello','oyun kart'],['Patron masası','patron','takım patronu hedef patronlar ligi'],['Mini oyunlar','oyunlar','draft refleks pit stop pist günün pilotu trafik fren direksiyon'],['Puan hesaplayıcı','hesapla','tahmin senaryo puan'],['Pilot karşılaştırması','karsilastir','düello'],['3D hayalet tur','hayalet/'+(newSeason.races.filter(e=>e.traces).at(-1)?.id||''),'telemetri'],['Yarış ödülleri','oduller',''],['Güç sıralaması','power-ranking','power ranking'],['Rekorlar kitabı','rekorlar',''],['Şampiyonlar duvarı','sampiyonlar',''],['Cezalar','cezalar','hakem fia'],['Ceza puanları','cezalar/puanlar','lisans']].map(([title,url,extra])=>({title,note:'Sayfa',extra,url:'#'+url,pinned:!['ceza puanları'].includes(title)})),
  ...rules.map(r=>({title:r.title,note:'Kural · Madde '+r.number,url:'#kurallar'}))
 ];
 const openSearch=mountSearch(document.querySelector('#search-panel'),searchItems,esc);

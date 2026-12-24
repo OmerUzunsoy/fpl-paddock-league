@@ -82,9 +82,9 @@ export function tahminLigi(ui){
 
  /* ---- Lig ---- */
  function table(){
-  const u=cloud.ready&&cloud.user(),mine=u?.pilot||myPilot();
-  const me={id:u?u.id:'me',name:mine&&assets.has(mine)?label(mine):u?u.name:'Sen',owner:u?u.name:'Bu tarayıcı',entries:store.entries,me:true};
-  const others=(people||[]).filter(m=>m.id!==me.id).map(m=>({id:m.id,name:m.pilot_id&&assets.has(m.pilot_id)?label(m.pilot_id):m.name,owner:m.pilot_id?m.name:'Lig üyesi',entries:m.entries}));
+  const u=cloud.ready&&cloud.user(),mine=myPilot(),who=u&&cloud.person({name:u.name,pilot_id:u.pilot,boss_team:u.boss},nameOf);
+  const me={id:u?u.id:'me',name:who?who.name:mine&&assets.has(mine)?label(mine):'Sen',owner:who?who.tag:'Bu tarayıcı',entries:store.entries,me:true};
+  const others=(people||[]).filter(m=>m.id!==me.id).map(m=>{const w=cloud.person(m,nameOf);return {id:m.id,name:w.name,owner:w.tag,entries:m.entries};});
   return [...(Object.keys(store.entries).length?[me]:[]),...others,...T.bots.map(b=>({...b,entries:T.botEntries(b),bot:true}))]
    .map(p=>({...p,s:T.season(p.entries)}))
    .sort((a,b)=>b.s.total-a.s.total||b.s.hits-a.s.hits||b.s.exact-a.s.exact||(b.me?1:0)-(a.me?1:0)||a.name.localeCompare(b.name,'tr'));

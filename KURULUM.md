@@ -39,9 +39,11 @@ export const supabase={
 
 Bu anahtar herkese açık olabilir, korumayı `schema.sql` içindeki kurallar yapar. `sb_secret_...` veya `service_role` anahtarını siteye **asla** yazma. Sonra `scripts/release.ps1` çalıştır.
 
-## Pilot eşleştirme
+## Pilot, patron ve izleyici
 
-Üye Discord ile girince sunucudaki takma adı okunur (`Ömer Uzunsoy #28 | RedBull #2`). Ad, olmazsa yarış numarası kadrodaki pilotla eşleşir. Eşleşmezse listeden kendisi seçer. Bir pilotu tek hesap alabilir. Yanlış alınırsa Supabase'de **Table Editor > profiles** içinden `pilot_id` alanını boşalt.
+Üye Discord ile girince sunucudaki takma adı okunur (`Ömer Uzunsoy #28 | RedBull #2`). Ad, olmazsa ilk ad ve yarış numarası kadrodaki pilotla eşleşir. `Mete Toprak | McLaren Takım P.` biçimindeki adlar o takımın patronu olur. İkisine de uymayan herkes izleyicidir, o da bütün oyunları oynar. Kimse listeden pilot seçmez.
+
+Bir pilotu veya takım patronluğunu tek hesap alabilir. Discord'da adı değişen üye siteden çıkıp yeniden girince yeri güncellenir. Eski sahibinin yerini boşaltmak için Supabase'de **Table Editor > profiles** içinden `pilot_id` veya `boss_team` alanını sil. Yeni bir takım eklenirse `boss_team` kuralındaki listeye de yaz.
 
 ## Bilmen gerekenler
 

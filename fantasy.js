@@ -50,9 +50,9 @@ export function fantasy(ui){
  }
  function claimBox(){
   const u=cloud.ready&&cloud.user();
-  if(!u||u.pilot)return '';
+  if(!u?.known||cloud.status().busy||u.pilot||u.boss)return '';
   const nick=cloud.discordNick();
-  return `<div class="f-claim"><p>${nick?.member===false?'Discord hesabın FPL sunucusunda görünmüyor.':'Discord adından pilotunu bulamadık.'} Hangi pilotsun?</p><select data-do="claim" aria-label="Pilotunu seç"><option value="">Pilot seç</option>${F.pilots.map(p=>`<option value="${p.id}">${esc(title(p))}</option>`).join('')}</select><small>Yarışmıyorsan boş bırak, yine oynayabilirsin.</small></div>`;
+  return `<div class="f-claim"><p>${cloud.placeTaken()?'Ligdeki yerin başka bir hesapta kayıtlı. Lig yönetimine yaz.':nick?.member===false?'Discord hesabın FPL sunucusunda görünmüyor, izleyici olarak oynuyorsun.':'İzleyici olarak oynuyorsun.'}</p><small>Pilotlar ve takım patronları, sunucudaki adlarından kendiliğinden tanınır. Adın değiştiyse çıkış yapıp yeniden gir.</small></div>`;
  }
  const countdown=lock=>{
   const s=Math.max(0,Math.ceil((lock-Date.now())/1000)),d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;
@@ -129,10 +129,11 @@ export function fantasy(ui){
   return `<div class="f-locked"><h2>${esc(e.name)} kadron kilitli</h2><p>${entry.result?(e.completed?'Etap puanın':'Şu anki geçici puanın')+' <b>'+entry.points+'</b>'+(entry.penalty?' ('+entry.penalty+' transfer cezası düşüldü)':''):'Puanlar, sonuçlar siteye girilince burada görünür.'}</p>${resultList(shown)}<p class="note">Bir sonraki etabın transferleri yarış sonucu girilince açılır.</p></div>`;
  }
 
+ const owner=m=>{const w=cloud.person(m,nameOf);return w.role==='pilot'?w.name:w.name+' · '+w.tag;};
  function table(){
   const round=now(),until=round?.event.round,u=cloud.ready&&cloud.user();
-  const me={id:u?u.id:'me',name:store.team||'Senin takımın',owner:u?(u.pilot?label(u.pilot):u.name):myPilot()?label(myPilot()):'Bu tarayıcı',entries:store.entries,me:true};
-  const others=(league||[]).filter(m=>m.id!==me.id).map(m=>({id:m.id,name:m.team_name||m.name,owner:m.pilot_id?label(m.pilot_id):m.name,entries:m.entries}));
+  const me={id:u?u.id:'me',name:store.team||'Senin takımın',owner:u?owner({name:u.name,pilot_id:u.pilot,boss_team:u.boss}):myPilot()?label(myPilot()):'Bu tarayıcı',entries:store.entries,me:true};
+  const others=(league||[]).filter(m=>m.id!==me.id).map(m=>({id:m.id,name:m.team_name||m.name,owner:owner(m),entries:m.entries}));
   const people=[...(Object.keys(store.entries).length?[me]:[]),...others,...F.bots.map(b=>({...b,entries:F.botEntries(b),bot:true}))];
   return people.map(p=>{
    const w=F.walk(p.entries,until),scored=w.history.filter(h=>h.result);
@@ -288,7 +289,6 @@ export function fantasy(ui){
   const what=e.target.dataset.do;
   if(what==='sort'){sort=e.target.value;refresh('[data-do=sort]');}
   if(what==='name'){store.team=e.target.value.trim().slice(0,28);persist();if(cloud.ready&&cloud.user()&&store.team)cloud.renameTeam(store.team).catch(console.error);}
-  if(what==='claim'&&e.target.value)cloud.claim(e.target.value).then(()=>refresh(),error=>{leagueError=error.message;refresh();});
  }
  function bind(main){
   clearInterval(timer);

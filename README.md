@@ -35,6 +35,7 @@ GitHub Pages, `main` dalındaki kök dizini kullanır. Site statik dosyalardan o
 - `fantasy-puan.js` puanları, fiyatları, transferleri ve özel hakları hesaplar. Sonuçlar siteye girilince fantasy puanı kendiliğinden oluşur.
 - `fantasy.js` ve `fantasy.css` Fantasy sayfalarıdır (`#fantasy`).
 - `tahmin-puan.js` Tahmin Ligi puanlarını sonuçlardan hesaplar, `tahmin-ligi.js` ve `tahmin.css` sayfalarıdır (`#tahminler`). `#tahmin` ise simülasyonlu yarış favorileridir.
+- `patron.js` ve `patron.css` takım patronlarının sayfasıdır (`#patron`). Patron, yarış başlamadan takımının alacağı puanı hedef olarak yazar, sonuç girilince puanı hesaplanır.
 - `giris.js` sağ üstteki Discord girişi ve profil menüsüdür.
 - `lig-oyunlari.js` ve `lig-oyunlari.css` lig oyunlarıdır: Takımını kur, FPL Wordle, Paket aç, Kart düellosu. Pilotlar, patronlar ve kartlar `roster.js` ile reytinglerden kendiliğinden gelir.
 - `oyunlar.js` diğer mini oyunları, `draft.js` FPL Draft kurallarını içerir (`#oyunlar`).

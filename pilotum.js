@@ -43,7 +43,7 @@ export function pilotum(ui){
  }
  function block(){
   const list=rows(),me=list.find(r=>r.id===myPilot());
-  if(!me)return `<section class="shell mine is-empty" aria-label="Pilotunu seç"><div class="block-head"><h2>Hangi pilotsun?</h2><p>Pilotunu seç, sezonun burada dursun.</p></div>
+  if(!me)return `<section class="shell mine is-empty" aria-label="Pilot seç"><div class="block-head"><h2>Hangi pilotu takip ediyorsun?</h2><p>Yarışıyorsan kendini seç. Seçimin yalnızca bu tarayıcıda durur, hesabını değiştirmez.</p></div>
    <div class="mine-faces">${list.map(r=>`<button type="button" data-mine="${esc(r.id)}" style="--team:${currentTeam(r.team).color}">${portrait(r,'b-face')}<span>${esc(nameOf(r.name))}</span></button>`).join('')}</div></section>`;
   const event=firstEvent(),{team,past,starts,best,rating}=summary(me.id);
   const licence=licences.find(p=>p.id===me.id),grid=event.completed?0:pendingGridPenalty(me.id,event);

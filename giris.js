@@ -1,10 +1,8 @@
 // Sağ üstteki hesap alanı: girişten önce Discord düğmesi, girişten sonra profil resmi ve menüsü.
 import * as cloud from './bulut.js';
-import {assets} from './fantasy-puan.js';
 
 export function giris(box,{esc,nameOf}){
  if(!box||!cloud.ready)return;
- const pilotName=u=>u.pilot&&assets.has(u.pilot)?nameOf(assets.get(u.pilot).name):'';
  const initials=name=>esc(String(name||'?').trim().split(/\s+/).map(w=>[...w][0]).slice(0,2).join('').toLocaleUpperCase('tr'));
  const picture=u=>`<span class="a-pic">${initials(u.name)}${/^https:\/\//.test(u.avatar||'')?`<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">`:''}</span>`;
  let open=false;
@@ -23,10 +21,10 @@ export function giris(box,{esc,nameOf}){
    box.innerHTML=`<button type="button" class="a-login" data-login ${busy?'disabled':''} title="Discord ile giriş yap"><img src="assets/discord.svg" alt="" width="18" height="18">${busy?'Giriliyor…':failed?'Tekrar dene':'Giriş yap'}</button>${failed?'<p class="a-error" role="alert">Giriş tamamlanamadı.</p>':''}`;
    return;
   }
-  const pilot=pilotName(u);
+  const who=cloud.person({name:u.name,pilot_id:u.pilot,boss_team:u.boss},nameOf);
   box.innerHTML=`<button type="button" class="a-button" aria-expanded="${open}" aria-controls="hesap-menu" aria-label="Hesabım: ${esc(u.name)}" title="${esc(u.name)}">${picture(u)}</button>
-  <div class="a-menu" id="hesap-menu" ${open?'':'hidden'}><div class="a-who">${picture(u)}<p><strong>${esc(u.name)}</strong><small>${pilot?esc(pilot):'Pilot eşleşmedi'}</small></p></div>
-   <a href="#tahminler">Tahminim</a><a href="#fantasy">Fantasy kadrom</a>${pilot?`<a href="#pilot/${esc(u.pilot)}">Pilot profilim</a>`:'<a href="#fantasy">Pilotumu seç</a>'}<a href="#oyunlar">Mini oyunlar</a><button type="button" data-logout>Çıkış yap</button></div>`;
+  <div class="a-menu" id="hesap-menu" ${open?'':'hidden'}><div class="a-who">${picture(u)}<p><strong>${esc(u.name)}</strong><small>${!u.known?'':who.role==='izleyici'?'İzleyici':esc(who.name)}</small>${who.role==='izleyici'?'':`<small class="a-role">${esc(who.tag)}</small>`}</p></div>
+   ${who.role==='patron'?'<a href="#patron">Patron masam</a>':''}<a href="#tahminler">Tahminim</a><a href="#fantasy">Fantasy kadrom</a>${who.role==='pilot'?`<a href="#pilot/${esc(u.pilot)}">Pilot profilim</a>`:who.role==='patron'?`<a href="#takim/${encodeURIComponent(u.boss)}">Takımım</a>`:''}<a href="#oyunlar">Mini oyunlar</a><button type="button" data-logout>Çıkış yap</button></div>`;
   // Resim açılmazsa altındaki baş harfler görünür.
   box.querySelectorAll('.a-pic img').forEach(img=>img.addEventListener('error',()=>img.remove()));
  }

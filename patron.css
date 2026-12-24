@@ -1,0 +1,42 @@
+/* Patron masası */
+.patron .f-body>.note{margin:0 0 14px}
+.p-desk{margin-bottom:34px}
+.p-head{position:relative;display:flex;align-items:center;gap:16px;min-height:128px;padding:18px 22px;margin-bottom:14px;border-radius:var(--r);overflow:hidden;background:linear-gradient(100deg,color-mix(in srgb,var(--team) 34%,var(--panel)),var(--panel) 72%);box-shadow:inset 6px 0 var(--team)}
+.p-head>div{min-width:0}
+.patron .f-body .p-desk .p-head h2{margin:0;color:var(--ink);font-size:clamp(1.5rem,4vw,2.2rem)}
+.p-head p{color:var(--muted);font-weight:600}
+.p-car{margin-left:auto;width:min(40%,380px);height:auto;object-fit:contain}
+.p-pic{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--panel-2)}
+.p-pic>:not(.p-avatar){max-width:76%;max-height:76%;object-fit:contain}
+.p-pic .p-avatar{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.p-head .p-pic{width:76px;height:76px}
+.p-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
+.p-grid>section{margin:0;padding:18px 20px;border-radius:var(--r);background:var(--panel)}
+.p-grid h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:700 1.15rem var(--display)}
+.p-number{font:800 2rem/1 var(--display);font-variant-numeric:tabular-nums}
+.p-range{display:flex;align-items:center;gap:16px;margin:14px 0}
+.p-range input{flex:1;min-width:0;height:44px;accent-color:var(--team)}
+.p-range output{min-width:2ch;text-align:right}
+.p-save{display:grid;gap:10px;justify-items:start}
+.p-save p{color:var(--muted)}
+.p-drivers{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.p-drivers a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.p-drivers strong{display:block;font:700 1.06rem var(--display)}
+.p-drivers small{color:var(--muted)}
+.p-drivers b{font:800 1.3rem var(--display);text-align:right}
+.p-drivers b small{display:block;font:500 .85rem var(--body)}
+.p-drivers i{display:block;height:6px;margin-top:8px;border-radius:3px;background:linear-gradient(90deg,var(--team) var(--w),var(--panel-2) 0)}
+.p-bars{display:flex;align-items:end;gap:8px;margin:0;padding:0;list-style:none;overflow-x:auto}
+.p-bars li{flex:1;min-width:38px;display:grid;justify-items:center;gap:6px}
+.p-bars i{display:block;width:100%;max-width:46px;height:calc(var(--h)*110px + 3px);border-radius:4px 4px 0 0;background:var(--team)}
+.p-bars b{font:700 1rem var(--display)}
+.p-bars small{color:var(--muted);font-size:.8rem;text-align:center}
+.p-who{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.p-who[aria-current] strong{text-decoration:underline;text-underline-offset:4px}
+.a-who .a-role{color:var(--ink);font-weight:600}
+@media(max-width:600px){
+ .p-head{padding:14px 16px}
+ .p-head .p-pic{width:58px;height:58px}
+ .p-car{position:absolute;right:-30px;bottom:-6px;width:210px;opacity:.28}
+ .p-head>div{position:relative;z-index:1}
+}

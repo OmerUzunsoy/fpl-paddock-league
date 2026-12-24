@@ -66,7 +66,7 @@ export function oyunlar(ui){
    // Girişten önce kırılan rekor, ilk açılışta hesaba yazılır.
    const mine=bestOf(id),who=cloud.user()?.id,saved=rows.find(r=>r.user_id===who);
    if(who&&mine!=null&&(!saved||better(g,mine,+saved.score))&&!sent.has(id)){sent.add(id);await cloud.saveScore(id,mine).catch(console.error);rows=await cloud.board(id,g.low);}
-   box.innerHTML=`<h2>Lig sıralaması</h2>${rows.length?`<ol>${rows.map(r=>`<li><span>${esc(r.profiles?.pilot_id?name(pilots.find(p=>p.id===r.profiles.pilot_id)||{name:r.profiles.name}):r.profiles?.name||'')}</span><b>${g.show(+r.score)}</b></li>`).join('')}</ol>`:'<p>İlk skoru sen yaz.</p>'}${cloud.user()?'':'<p class="note">Skorunun burada görünmesi için <button type="button" class="f-link" data-login>Discord ile giriş yap</button>.</p>'}`;
+   box.innerHTML=`<h2>Lig sıralaması</h2>${rows.length?`<ol>${rows.map(r=>`<li><span>${esc(r.profiles?cloud.person(r.profiles,nameOf).name:'')}</span><b>${g.show(+r.score)}</b></li>`).join('')}</ol>`:'<p>İlk skoru sen yaz.</p>'}${cloud.user()?'':'<p class="note">Skorunun burada görünmesi için <button type="button" class="f-link" data-login>Discord ile giriş yap</button>.</p>'}`;
   }catch(error){console.error(error);box.innerHTML='<p class="note">Lig sıralaması şu an yüklenemedi.</p>';}
  }
 
