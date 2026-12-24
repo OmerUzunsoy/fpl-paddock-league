@@ -61,9 +61,14 @@ const cars = {
  'Kick Sauber':['kick-sauber','C45']
 };
 
+// Discord'daki takımlar kanalından, 24 Aralık 2026. Listede yazmayan takımın patronu yoktur.
+const bosses={'Ferrari':'Nikilay L.','McLaren':'Mete Toprak','Aston Martin':'Çınar Ulu','Alpine':'Alper Sağ','Williams':'Civan Demir'};
+// F1 koltuğunda yarışan ama F2 takımına bağlı pilotlar.
+const feeders={'p31':'Hitech','p32':'Lucas Oil DAMS'};
+
 export const currentTeams = drivers.map(([name])=>{
  const [asset,model]=cars[name];
- return {...(name===sauber.name?sauber:team(name)),car:'assets/car-2025-'+asset+'.webp',model};
+ return {boss:bosses[name]??null,...(name===sauber.name?sauber:team(name)),car:'assets/car-2025-'+asset+'.webp',model};
 });
 // Academy affiliations are independent of F1 constructor entries and past race seats.
 export const academyTeams=[{name:'Rodin Motorsport',series:'F2',color:'#d9b25e'}];
@@ -82,7 +87,7 @@ export const seasonRoster = drivers.flatMap(([teamName,entries])=>entries.map(([
   previousTeam:archive?.team ?? null,
   portrait:`assets/drivers/${id}.webp`,
   thumbnail:`assets/drivers/${id}-thumb.webp`,
-  leaguePortrait:true,
+  leaguePortrait:true, feeder:feeders[id]??null,
   ...(id==='efe-candan'?{gameName:'dacci06',archiveName:'dacci06'}:{})
  };
 }));

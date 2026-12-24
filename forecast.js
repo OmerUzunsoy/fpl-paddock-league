@@ -1,6 +1,7 @@
 // Inputs are deliberately independent of hand-entered ratings and award winners.
 import {forms,at,qualified,mean} from './form.js';
-const gp=[25,18,15,12,10,8,6,4,2,1],sprint=[8,7,6,5,4,3,2,1];
+import {racePoints,sprintPoints} from './puan.js';
+export {racePoints,sprintPoints};
 const kind=r=>r.session||'Yarış';
 const started=r=>r&&!['DNP','DNS','WD'].includes(r.status);
 const completed=r=>r.status==='FIN'||(!r.status&&r.classified);
@@ -13,8 +14,8 @@ export function buildForecast(events,drivers,teams){
  const next=events.find(e=>!e.completed&&!has(e,'Yarış'));
  for(const e of events){
   if(e.completed||has(e,'Yarış'))continue;
-  if(e.hasSprint&&!has(e,'Sprint'))sessions.push(sprint);
-  sessions.push(gp);
+  if(e.hasSprint&&!has(e,'Sprint'))sessions.push(sprintPoints);
+  sessions.push(racePoints);
  }
  const stats=drivers.map(p=>{
   let points=0,available=0,starts=0,finishes=0,racePoints=0;

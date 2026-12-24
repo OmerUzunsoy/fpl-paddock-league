@@ -35,12 +35,12 @@ export function powerView(event,ui){
  <details class="scoring-guide"><summary>Puanlar ve reytingler nasıl hesaplandı?</summary>
  <p>Yarış %55, sıralama %20, sprint %15 ve sprint sıralaması %10 ağırlık taşır. Kaydı bulunmayan oturumlar ortalamaya katılmaz. Sprint ve iki sıralamada ilk sıra 10, son sıra 5 puan alır. Aradaki puanlar sıraya göre eşit aralıklarla dağılır.</p>
  <p>Yarışta 5 taban puana tempo (2,5), bitiş (1,25), sıra değişimi (0,75) ve geçerli tur oranı (0,5) eklenir. Tempo, en az üç pilotun kıyaslanabildiği turlardaki göreli hızın ortanca değeridir. İlk tur, pit, güvenlik aracı, geçersiz turlar ve yapay zekâ kontrolü hariç tutulur. Günün sürücüsü bu yarış puanıyla belirlenir.</p>
- <p>Genel reyting sekiz özelliğin ağırlıklı ortalamasıdır. Sıralama ve sprint de ilgili özelliklere katkı yapar. <a class="text-link" href="#pilotlar/2/kartlar">Pilot kartları ve hesaplama yöntemi ↗</a></p></details>
+ <p>Genel reyting yedi özelliğin ağırlıklı ortalamasıdır. Sıralama ve sprint de ilgili özelliklere katkı yapar. <a class="text-link" href="#pilotlar/2/kartlar">Pilot kartları ve hesaplama yöntemi ↗</a></p></details>
  ${table(['Sıra','Pilot','Hafta / 10','Reyting',...active.map(s=>s[2])],power.map((p,i)=>{
  const review=rating(p.pilotId);
  return `<tr><td>${rankCell(i+1)}</td><td>${resultDriver(p.name,false,p.team)}<small class="count-label">${Object.keys(p.marks).length} / ${active.length} oturum</small></td>
  <td><b class="week-grade">${num(p.score,2)}</b></td><td>${review?`<b>${review.previous} → ${review.current}</b> <span class="${review.delta>0?'gain':'loss'}">${review.delta? (review.delta>0?'+':'')+review.delta:''}</span>`: '—'}</td>
- ${active.map(([session])=>{const m=p.marks[session];return `<td>${m?`<b>${num(m.score)}</b> <small>· P${m.position}</small>`:'—'}</td>`}).join('')}</tr>`;
+ ${active.map(([session])=>{const m=p.marks[session];return `<td>${m?`<b>${num(m.score)}</b> <small>· ${m.position==null?'DSQ':'P'+m.position}</small>`:'—'}</td>`}).join('')}</tr>`;
  }),'power-grid')}</section>`;
 }
 export function contactView(data,{esc,nameOf,table}){

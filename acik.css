@@ -1,0 +1,247 @@
+/* Açık tema: koyu temada sabit renkle yazılmış bileşenlerin aydınlık karşılıkları. Bu dosya en son yüklenir. */
+.trace-board{--a-ink:var(--a);--b-ink:var(--b)}
+.tower-chart polyline,.insight-dark :is(polyline,polygon,path,circle)[data-tone]{stroke:var(--tone)}
+.insight-dark :is(polygon,circle)[data-tone]{fill:var(--tone)}
+.insight-dark polyline{fill:none}
+[data-line],[data-tone]{--tone:var(--line-color)}
+
+[data-theme="light"]{
+ --night:#fff;--gold-ink:#7a5200;color-scheme:light;
+}
+[data-theme="light"] :is([data-line],[data-tone]){--tone:color-mix(in oklab,var(--line-color) 72%,#05070d)}
+[data-theme="light"] :is(.topbar .league-mark,footer .league-mark,.intro-mark img){filter:invert(1) hue-rotate(180deg)}
+
+/* Üst çubuk, sezon şeridi, alt bilgi ve sekme çubuğu */
+[data-theme="light"] header.topbar{color:var(--ink);border-bottom-color:var(--line)}
+[data-theme="light"] .topbar nav a{color:var(--muted)}
+[data-theme="light"] .topbar nav a:is(:hover,[aria-current]){color:var(--ink)}
+[data-theme="light"] .topbar .utility-session-name{color:var(--muted)}
+[data-theme="light"] .topbar .utility-session-clock{color:var(--ink)!important}
+[data-theme="light"] .topbar .utility-next-session:hover .utility-session-clock{color:var(--accent-text)!important}
+[data-theme="light"] .topbar .tool{background:var(--panel-2);color:var(--ink)}
+[data-theme="light"] .topbar .tool:hover{background:#d6dbe6}
+[data-theme="light"] .topbar .menu-button span,[data-theme="light"] .topbar .menu-button span:is(:before,:after){background:var(--ink)}
+[data-theme="light"] .season-strip{color:var(--ink);border-bottom-color:var(--line)}
+[data-theme="light"] .season-strip ol{scrollbar-color:#b9c0cf transparent}
+[data-theme="light"] .season-strip li:not(.is-done) a{border-top-color:var(--line)}
+[data-theme="light"] .season-strip a:hover{background:var(--panel-2)}
+[data-theme="light"] .season-strip li:not(.is-done):not(.is-next) b{color:var(--muted)}
+[data-theme="light"] .season-strip .is-active:not(.is-next) a{background:var(--ink)}
+[data-theme="light"] .season-strip li.is-active:not(.is-next) b{color:#fff}
+[data-theme="light"] .season-strip .is-next a{border-top-color:var(--red)}
+[data-theme="light"] .season-strip .is-next.is-active b{color:#fff}
+[data-theme="light"] .season-strip .is-next:not(.is-active) b{color:var(--accent-text)}
+[data-theme="light"] footer{color:var(--ink);border-top:1px solid var(--line)}
+[data-theme="light"] footer :is(a,.credits,summary){color:var(--muted)}
+[data-theme="light"] footer a:hover{color:var(--ink)}
+
+/* Yarış vitrini */
+[data-theme="light"] .gp-hero{background:#e9ecf3;color:var(--ink)}
+[data-theme="light"] .gp-hero:before{background:linear-gradient(90deg,#f1f3f7 30%,#f1f3f7e8 46%,#f1f3f759 74%,#f1f3f78c),linear-gradient(0deg,#f1f3f7 1%,transparent 34%)}
+[data-theme="light"] .gp-hero :is(.gp-tag,.gp-place,.clock-title,.count-unit small,h1 small){color:#3d4457}
+[data-theme="light"] .gp-hero .count-unit:last-child b{color:var(--red)}
+[data-theme="light"] .gp-hero .cta.ghost{background:#fff;color:var(--ink)}
+[data-theme="light"] .gp-hero .cta.ghost:hover{background:var(--panel-2)}
+[data-theme="light"] .gp-hero.is-live .cta:not(.ghost){background:#fff;color:var(--ink)}
+[data-theme="light"] .gp-hero.is-live .cta.ghost{background:var(--red);color:#fff}
+[data-theme="light"] .gp-hero.is-live .clock-title{color:var(--ink)}
+[data-theme="light"] .tr-edge{stroke:#ffffffd9}
+[data-theme="light"] .tr-road{stroke:#11141d}
+[data-theme="light"] .gp-sessions{background:#fffffff0}
+[data-theme="light"] .gp-sessions li+li{border-top-color:var(--line)}
+[data-theme="light"] .gp-sessions :is(time,.is-past){color:var(--muted)}
+[data-theme="light"] .gp-sessions .is-done a{color:var(--ink)}
+[data-theme="light"] .hero-podium a{background:#fff;color:var(--ink)}
+[data-theme="light"] .podium-stage{background:linear-gradient(115deg,#fff 10%,color-mix(in srgb,var(--team) 52%,#fff))}
+[data-theme="light"] .podium-stage b{color:var(--ink)}
+[data-theme="light"] .podium-base{background:#fff;color:var(--ink)}
+[data-theme="light"] .podium-base small{color:var(--muted)}
+[data-theme="light"] .hero-podium a:is(:hover,:focus-visible) .podium-base{background:var(--panel-2)}
+[data-theme="light"] .hero-podium a:is(:hover,:focus-visible) strong{color:var(--ink);text-decoration:underline}
+[data-theme="light"] :is(.podium-base,.podium-tile) .table-car-number{background:none;color:var(--muted)}
+
+/* Yarış tekrarı */
+[data-theme="light"] .tower{--ink:#11141d;--muted:#555c70;--line:#d3d7e1;background:#e6e9f0;color:var(--ink)}
+[data-theme="light"] .tower.is-embedded{background:var(--panel)}
+[data-theme="light"] .tower button{background:#fff;color:var(--ink)}
+[data-theme="light"] .tower.is-embedded button{background:var(--panel-2)}
+[data-theme="light"] .tower button:hover{background:#d6dbe6}
+[data-theme="light"] .tower button[aria-pressed=true]{background:var(--ink);color:#fff}
+[data-theme="light"] .tower .t-play,[data-theme="light"] .tower.is-embedded .t-play{background:var(--red)}
+[data-theme="light"] .tower-list li{background:#fff}
+[data-theme="light"] .is-embedded .tower-list li{background:var(--panel-2)}
+[data-theme="light"] .tower-list li:hover{background:#d6dbe6}
+[data-theme="light"] .tower-list .is-me{background:#ffdcd8}
+[data-theme="light"] .tower-list .is-me .t-name span{color:var(--ink)}
+[data-theme="light"] .tower-list .is-fast .t-name abbr{color:var(--fast)}
+[data-theme="light"] .tower-list .is-pit .t-gap{color:#8a6100}
+[data-theme="light"] .t-tyre{color:var(--ink)}
+[data-theme="light"] .t-tyre[data-compound="16"]{border-color:#e0111c}
+[data-theme="light"] .t-tyre[data-compound="17"]{border-color:#e0ac00}
+[data-theme="light"] .t-tyre[data-compound="18"]{border-color:#9aa1b2}
+[data-theme="light"] .t-grid{stroke:#cfd4df}
+[data-theme="light"] .t-head{background:#11141d66}
+[data-theme="light"] .t-sc:after{border-left-color:#a87a00}
+[data-theme="light"] .is-finished .tower-lap i:before{background:conic-gradient(#fff 25%,#11141d 0 50%,#fff 0 75%,#11141d 0) 0 0/10px 7px}
+[data-theme="light"] .tower-controls input::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--signal) var(--fill),#bfc5d3 var(--fill))}
+[data-theme="light"] .tower-controls input::-moz-range-track{background:linear-gradient(90deg,var(--signal) var(--fill),#bfc5d3 var(--fill))}
+[data-theme="light"] .tower-controls input::-webkit-slider-thumb{background:#11141d}
+[data-theme="light"] .tower-controls input::-moz-range-thumb{background:#11141d}
+[data-theme="light"] .tower-log [data-kind=sc]{color:#805800}
+[data-theme="light"] .tower-log [data-kind=fast]{color:var(--fast)}
+[data-theme="light"] .tower-log [data-kind=out]{color:var(--loss)}
+
+/* Takım rengiyle boyanan kartlar */
+[data-theme="light"] :is(.roster-card,.profile-cover,.constructor-stage,.team-feature-mast,.top-three a,.trophy-card,.race-features .race-feature,.power-leads article,.podium-tile,.award-grid .award-winner,.sim-favourite,.pick-card,.hall-pair a,.mine-card,.duel-pilot,.licence-driver){background:linear-gradient(108deg,#fff 32%,color-mix(in srgb,var(--team,var(--accent,#8c93a4)) 46%,#fff));color:var(--ink)}
+[data-theme="light"] :is(.top-three a,.race-features .race-feature,.power-leads article,.award-grid .award-winner,.sim-favourite,.pick-card,.mine-card,.trophy-card,.hall-pair a,.duel-pilot){box-shadow:inset 0 0 0 1px var(--line)}
+[data-theme="light"] .duel-pilot:last-child{background:linear-gradient(252deg,#fff 32%,color-mix(in srgb,var(--team) 46%,#fff))}
+[data-theme="light"] .trophy-card::before{background:radial-gradient(ellipse at 77% 25%,color-mix(in srgb,var(--team) 34%,#fff),transparent 60%)}
+[data-theme="light"] :is(.roster-card,.constructor-stage,.profile-cover)::before{opacity:.5}
+[data-theme="light"] .profile-cover{--shade:#fff}
+[data-theme="light"] .profile-cover:after{background:linear-gradient(0deg,#fffc 4%,transparent 40%)}
+[data-theme="light"] .profile-watermark{color:#11141d14}
+[data-theme="light"] .profile-affiliation>b{border-left-color:#11141d40}
+[data-theme="light"] .roster-card .roster-initials{color:#11141d66}
+[data-theme="light"] .car-number{background:#ffffffeb;color:var(--ink)}
+[data-theme="light"] .team-emblem{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+[data-theme="light"] :is(.team-emblem,.constructor-name) img:not([src*="ferrari"],[src*="kick-sauber"]){filter:brightness(0)}
+[data-theme="light"] .team-emblem.academy-emblem{background:#fbf3df;color:#6d4c06}
+[data-theme="light"] .academy-label{color:#a34a00}
+[data-theme="light"] :is(.roster-card,.profile-cover).academy-livery{background:linear-gradient(116deg,#fff 40%,#f3e6c6 61%,#d9b25e 61.1% 62%,#f7eed8 62.1%,#e3cd96)}
+[data-theme="light"] .academy-livery :is(.profile-watermark,.roster-number){color:#fff;-webkit-text-stroke-color:#a48140}
+[data-theme="light"] .pilot-group .roster-card.academy-livery .roster-info{background:#ffffffe6}
+[data-theme="light"] :is(.top-three small,.mine-who p,.mine-news dt,.mine-form small,.team-feature-mast .page-heading p,.team-feature-mast .page-heading .kicker,.race-features .race-feature span,.power-leads article>div>small,.power-leads article p,.power-leads strong small,.podium-tile small,.award-grid small,.licence-driver small){color:var(--muted)}
+[data-theme="light"] :is(.race-features .race-feature strong,.licence-driver strong,.mine-rank b){color:var(--ink)}
+[data-theme="light"] :is(.award-grid strong,.sim-favourite small,.pick-card>div>b,.hall-pair strong,.podium-tile .place,.mine-news .is-warn){color:var(--gold-ink)}
+[data-theme="light"] .pick-card>i{color:#11141d14}
+[data-theme="light"] .pick-history{background:#ffffffd9}
+[data-theme="light"] .pick-history span{color:var(--ink)}
+[data-theme="light"] .pick-line>b{background-image:linear-gradient(to right,var(--team) var(--chance),#ccd1dc var(--chance))}
+[data-theme="light"] .duel-hero>b{border-color:#fff}
+[data-theme="light"] .duel-pilot>div,[data-theme="light"] .duel-pilot:is(:first-child,:last-child)>div{background:#ffffffe0}
+[data-theme="light"] .mine-form li{background:#ffffffb8}
+[data-theme="light"] .mine-actions :is(a,button):not(.is-main){background:#ffffffd1;color:var(--ink)}
+[data-theme="light"] .mine-actions :is(a,button):not(.is-main):hover{background:#fff}
+[data-theme="light"] .transfer-photo{background:linear-gradient(115deg,#fff,color-mix(in srgb,var(--team) 60%,#fff))}
+[data-theme="light"] .constructor-name img{background:none;border:0}
+[data-theme="light"] .honours span{background:#fbf0d3;color:#5d4204}
+[data-theme="light"] .licence-banner{background:linear-gradient(108deg,#fff 24%,#ffffffe0 55%,#ffffff38),url(assets/suzuka-grid.jpg) center 53%/cover;color:var(--ink)}
+[data-theme="light"] .licence-banner h2{color:var(--ink)}
+[data-theme="light"] .licence-key span{background:#ffffffeb;border-color:var(--line)}
+[data-theme="light"] .licence-key b{color:#8a6100}
+[data-theme="light"] .licence-key span:nth-child(2) b{color:#a84300}
+[data-theme="light"] .licence-key span:last-child b{color:#b80d06}
+[data-theme="light"] .hall-cover{background:#e9ecf3;color:var(--ink)}
+[data-theme="light"] .hall-cover:before{background:linear-gradient(95deg,#fff 14%,transparent 100%)}
+[data-theme="light"] .hall-cover p{color:var(--gold-ink)}
+[data-theme="light"] .ranking-race{background:#e9ecf3;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+[data-theme="light"] .ranking-race:before{background:linear-gradient(100deg,#fff 12%,#ffffffe0 42%,#ffffff40 100%)}
+[data-theme="light"] .ranking-race:hover:before{background:linear-gradient(100deg,#fff 8%,#ffffffcc 42%,#ffffff26 100%)}
+[data-theme="light"] .ranking-race :is(small,>span,>div span){color:#3d4457}
+[data-theme="light"] .ranking-race>span,[data-theme="light"] .ranking-race>div span{color:#3d4457}
+[data-theme="light"] .ranking-race b{color:var(--gold-ink)}
+[data-theme="light"] .schedule-card:not(.is-next):not(.is-done) .schedule-image{filter:brightness(.62) saturate(.6)}
+[data-theme="light"] .schedule-podium .podium-photo{background:#fff}
+
+/* Pilot kartları: metal çerçeve kalır, kartın durduğu zemin ve iç panel aydınlanır */
+[data-theme="light"] :is(.ovr-set>article,.ovr-showcase){background:radial-gradient(ellipse at 50% 20%,#fff,#dfe3ec 88%);color:var(--ink);border-color:var(--line)}
+[data-theme="light"] .ovr-rank,[data-theme="light"] .ovr-rank span{color:var(--ink)}
+[data-theme="light"] .ovr-photo{background:repeating-linear-gradient(125deg,#fff0 0 16px,#ffffff40 16px 18px),linear-gradient(115deg,transparent 41%,color-mix(in srgb,var(--team) 62%,#fff) 41%,color-mix(in srgb,var(--team) 22%,#fff) 92%)}
+[data-theme="light"] .ovr-photo>em{background:#fffffff2;color:var(--ink)}
+[data-theme="light"] .ovr-name{background:#fffffff0;color:var(--ink)}
+[data-theme="light"] .ovr-name small{color:var(--muted)}
+[data-theme="light"] .ovr-help{background:#fff;color:var(--ink);border-color:var(--line)}
+[data-theme="light"] .ovr-help small{color:var(--gold-ink)}
+
+[data-theme="light"] .roster-metrics>span{background:#ffffffd9;color:var(--ink)}
+[data-theme="light"] .roster-metrics small{color:var(--muted)}
+[data-theme="light"] .trophy-copy span{color:var(--gold-ink)}
+[data-theme="light"] .duel-pilot strong{color:color-mix(in oklab,var(--line-color) 62%,#05070d)}
+[data-theme="light"] .g-speed em{color:color-mix(in oklab,var(--tint) 62%,#05070d)}
+[data-theme="light"] .trace-fastest b span{filter:brightness(.62)}
+[data-theme="light"] .tyre-summary{background-color:transparent}
+
+/* Grafikler */
+[data-theme="light"] .insight-dark{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+[data-theme="light"] .insight-dark [stroke^="#ffffff"]{stroke:#11141d2b}
+[data-theme="light"] .insight-dark text{fill:var(--ink)}
+[data-theme="light"] .plot-tick{color:var(--muted)}
+[data-theme="light"] .plot-point{background:var(--tone);border-color:#fff}
+[data-theme="light"] .plot-point:before{color:var(--ink)}
+[data-theme="light"] .plot-point:is(:hover,:focus-visible){outline-color:var(--ink)}
+[data-theme="light"] #title-view .chart-selects select{background:#fff;color:var(--ink);border-color:var(--line)}
+[data-theme="light"] #title-view .odds-row>div{background:#ccd1dc}
+[data-theme="light"] .lap-chart{--surface:#fff;--line:#d3d7e1;--muted:#555c70}
+[data-theme="light"] .lap-key{background:linear-gradient(105deg,color-mix(in srgb,var(--series) 26%,#fff),#fff 64%);color:var(--ink)}
+[data-theme="light"] .lap-key small{color:var(--muted)}
+[data-theme="light"] .lap-key strong.lap-series{color:var(--ink)}
+[data-theme="light"] .fuel-scrub{background:var(--panel);color:var(--ink)}
+[data-theme="light"] .fuel-scrub button{background:var(--panel-2);color:var(--ink);border-color:var(--line)}
+[data-theme="light"] .fuel-scrub button:enabled:hover{background:#d6dbe6}
+
+/* Hızlı tur analizi */
+[data-theme="light"] .trace-board{--line:#d3d7e1;--dim:#555c70;--a-ink:color-mix(in oklab,var(--a) 70%,#05070d);--b-ink:color-mix(in oklab,var(--b) 70%,#05070d);background:#fff;color:var(--ink);color-scheme:light}
+[data-theme="light"] .trace-board .c0{color:var(--a-ink)}
+[data-theme="light"] .trace-board .c1{color:var(--b-ink)}
+[data-theme="light"] .trace-pilot{background:linear-gradient(105deg,color-mix(in srgb,currentColor 20%,#fff),#fff 61%)}
+[data-theme="light"] .trace-pilot :is(.trace-driver select,.trace-laptime strong){color:var(--ink)}
+[data-theme="light"] .trace-driver select{border-bottom-color:#11141d4d;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2311141d' stroke-width='2'/%3E%3C/svg%3E")}
+[data-theme="light"] :is(.trace-driver,.g-name) option{background:#fff;color:#11141d}
+[data-theme="light"] .trace-map{background-image:radial-gradient(#11141d17 1px,transparent 1px)}
+[data-theme="light"] :is(.trace-fastest,.ers-duo,.trace-splits button){background:#eef0f5}
+[data-theme="light"] .trace-board button:not([data-play]){background:#eef0f5;color:var(--ink)}
+[data-theme="light"] .trace-board button:not([data-play]):is(:hover,[aria-pressed=true]):not(:disabled){background:#d6dbe6;color:var(--ink);border-color:#9aa1b2}
+[data-theme="light"] .trace-splits:before{background:none}
+[data-theme="light"] .ers-meter{background:#ccd1dc}
+[data-theme="light"] .trace-plot{background:linear-gradient(transparent calc(100% - 1px),var(--line) 0) 0 0/100% 20%,linear-gradient(90deg,#11141d14 1px,transparent 1px) 0 0/10% 100%}
+[data-theme="light"] .trace-plot [stroke^="#ffffff"]{stroke:#11141d38}
+[data-theme="light"] .trace-plot i{border-left-color:#11141d;box-shadow:none}
+[data-theme="light"] .trace-plot.locked i,[data-theme="light"] .trace-plot.locked i:before{background:#11141d}
+[data-theme="light"] .trace-range{accent-color:#11141d}
+[data-theme="light"] .trace-nav output{color:var(--muted)}
+[data-theme="light"] .ghost-buttons select,[data-theme="light"] .ghost-buttons button{background:#eef0f5;color:var(--ink);border-color:var(--line)}
+[data-theme="light"] .ghost-buttons [data-play]{background:var(--ink);color:#fff}
+[data-theme="light"] .ghost-link{color:#fff}
+
+/* 3D hayalet tur: sahnenin çevresi */
+[data-theme="light"] .g-panel{background:#fff;color:var(--ink);border-color:var(--line);color-scheme:light}
+[data-theme="light"] .g-cameras button{color:var(--muted)}
+[data-theme="light"] .g-cameras [aria-pressed=true]{background:var(--panel-2);color:var(--ink)}
+[data-theme="light"] .g-build{background:#e6e9f0;color:var(--ink)}
+[data-theme="light"] :is(.g-mini,.g-watermark,.g-delta,.g-tag){background:#ffffffeb;color:var(--ink)}
+[data-theme="light"] .g-mini polyline{stroke:#555c70}
+[data-theme="light"] .g-mini circle{stroke:#fff}
+[data-theme="light"] .g-zoom button,[data-theme="light"] .replay .g-separate{background:#ffffffeb;color:var(--ink);border-color:var(--line)}
+[data-theme="light"] .replay .g-separate[aria-pressed=true]{background:var(--ink);color:#fff}
+[data-theme="light"] .g-buttons :is(button,select):not([data-start]){background:var(--panel-2);color:var(--ink);border-color:transparent}
+[data-theme="light"] .g-buttons [data-start]{color:#fff}
+[data-theme="light"] :is(.g-line span,.g-speed small,.g-pedals){color:var(--muted)}
+[data-theme="light"] .g-pair article{background:linear-gradient(110deg,color-mix(in srgb,var(--tint) 24%,#fff),#fff 86%)}
+[data-theme="light"] .g-name select{color:var(--ink)}
+[data-theme="light"] .g-pedals i{background:#ccd1dc}
+[data-theme="light"] .g-pedals u{background:#0f9d5c}
+
+/* Menü, pencereler ve açılış */
+[data-theme="light"] .menu-panel{background:#fff;color:var(--ink)}
+[data-theme="light"] .menu-panel::backdrop{background:#11141d59}
+[data-theme="light"] .drawer-top{border-color:var(--line)}
+[data-theme="light"] .drawer-close{color:var(--ink);border-color:var(--line)}
+[data-theme="light"] :is(.drawer-links h2,.drawer-social h2,.drawer-links svg,.drawer-hint){color:var(--muted);border-top-color:var(--line)}
+[data-theme="light"] .drawer-links a:hover{background:var(--panel-2);color:var(--ink)}
+[data-theme="light"] .drawer-social .event-action{background:var(--panel-2);color:var(--ink);border-color:transparent}
+[data-theme="light"] .search-panel::backdrop{background:#11141d66}
+[data-theme="light"] .card-dialog{background:#fff;color:var(--ink)}
+[data-theme="light"] .card-dialog::backdrop{background:#11141d8c}
+[data-theme="light"] .card-tools button:not(.cta){background:var(--panel-2);color:var(--ink)}
+[data-theme="light"] .intro-gantry i{background:#f1f3f7;box-shadow:inset -1px 0 #d9dde7}
+[data-theme="light"] .intro-gantry b{background:#c9cfdb;box-shadow:inset 0 0 0 clamp(3px,.5vw,7px) #aab1c1}
+
+@media(max-width:760px){
+ [data-theme="light"] .gp-hero:before{background:linear-gradient(0deg,#f1f3f7 calc(100% - 340px),#f1f3f7b3 calc(100% - 215px),#f1f3f71f calc(100% - 100px),#f1f3f740)}
+ [data-theme="light"] .gp-hero .gp-tag{background:#ffffffe6}
+ [data-theme="light"] .tower-controls{background:#e6e9f0}
+ [data-theme="light"] .is-embedded .tower-controls{background:var(--panel)}
+ [data-theme="light"] .tabbar{border-top-color:var(--line)}
+ [data-theme="light"] .tabbar :is(a,button){color:var(--muted)}
+ [data-theme="light"] .tabbar a[aria-current]{color:var(--ink)}
+}

@@ -10,7 +10,7 @@ function clock(ms){
  const total=Math.round(ms);
  return Math.floor(total/60000)+':'+String(Math.floor(total/1000)%60).padStart(2,'0')+'.'+String(total%1000).padStart(3,'0');
 }
-const axes=['Hız','Yarış','İstikrar','Lastik','Sıralama','Disiplin','Start','ERS'];
+const axes=['Hız','Yarış','İstikrar','Lastik','Sıralama','Disiplin','Start'];
 function radar(series,colors){
  const point=(i,r)=>[180+Math.sin(i*Math.PI*2/axes.length)*r,146-Math.cos(i*Math.PI*2/axes.length)*r];
  const loop=r=>axes.map((_,i)=>point(i,r).join(',')).join(' ');
@@ -19,9 +19,9 @@ function radar(series,colors){
  ${axes.map((label,i)=>{const [x,y]=point(i,110),[a,b]=point(i,135);return `<path d="M180 146L${x} ${y}" stroke="#ffffff25"/><text x="${a}" y="${b+4}" fill="white" text-anchor="middle" font-size="13">${label}</text>`}).join('')}
  ${series.map((values,j)=>{
   const xy=values.map((v,i)=>v==null?null:point(i,v*1.1).join(','));
-  return '<g stroke="'+colors[j]+'" stroke-width="2.5" fill="'+colors[j]+'">'+
-   (xy.every(Boolean)?'<polygon points="'+xy.join(' ')+'" fill-opacity=".14"/>':'')+
-   xy.map((p,i)=>p?(!xy.every(Boolean)&&xy[(i+1)%axes.length]?'<path d="M'+p+'L'+xy[(i+1)%axes.length]+'"/>':'')+'<circle cx="'+p.split(',')[0]+'" cy="'+p.split(',')[1]+'" r="3" stroke="#11121d" stroke-width="1"/>':'').join('')+'</g>';
+  return '<g style="--line-color:'+colors[j]+'" stroke-width="2.5">'+
+   (xy.every(Boolean)?'<polygon data-tone points="'+xy.join(' ')+'" fill-opacity=".14"/>':'')+
+   xy.map((p,i)=>p?(!xy.every(Boolean)&&xy[(i+1)%axes.length]?'<path data-tone d="M'+p+'L'+xy[(i+1)%axes.length]+'"/>':'')+'<circle data-tone cx="'+p.split(',')[0]+'" cy="'+p.split(',')[1]+'" r="3" stroke-width="1"/>':'').join('')+'</g>';
  }).join('')}</svg>`;
 }
 export function trend(labels,series,minimum=0,colors=['#ff524b','#27dcdd']){
@@ -30,9 +30,9 @@ export function trend(labels,series,minimum=0,colors=['#ff524b','#27dcdd']){
  const pos=(v,i)=>[8+84*i/Math.max(labels.length-1,1),80-67*(v-lo)/(hi-lo)];
  return `<div class="season-plot" style="min-width:${Math.max(0,labels.length*46)}px"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
  ${[13,35,57,80].map(y=>'<path d="M8 '+y+'H92" stroke="#ffffff20" stroke-width=".55"/>').join('')}
- ${series.map(({values},j)=>'<polyline fill="none" stroke="'+colors[j]+'" stroke-width="3" vector-effect="non-scaling-stroke" points="'+values.map((v,i)=>pos(v,i).join(',')).join(' ')+'"/>').join('')}</svg>
+ ${series.map(({values},j)=>'<polyline data-tone fill="none" style="--line-color:'+colors[j]+'" stroke-width="3" vector-effect="non-scaling-stroke" points="'+values.map((v,i)=>pos(v,i).join(',')).join(' ')+'"/>').join('')}</svg>
  ${labels.map((label,i)=>`<span class="plot-tick" style="left:${pos(0,i)[0]}%">${label}</span>`).join('')}
- ${series.map(({name,values},j)=>values.map((v,i)=>{const [x,y]=pos(v,i);return `<span tabindex="0" class="plot-point line-${j}" style="left:${x}%;top:${y}%;--line-color:${colors[j]}" data-value="${v}" aria-label="${name} · ${labels[i]} · ${v}" title="${name} · ${labels[i]} · ${v}"></span>`}).join('')).join('')}</div>`;
+ ${series.map(({name,values},j)=>values.map((v,i)=>{const [x,y]=pos(v,i);return `<span data-tone tabindex="0" class="plot-point line-${j}" style="left:${x}%;top:${y}%;--line-color:${colors[j]}" data-value="${v}" aria-label="${name} · ${labels[i]} · ${v}" title="${name} · ${labels[i]} · ${v}"></span>`}).join('')).join('')}</div>`;
 }
 function legend(labels,colors){
  return '<div class="insight-key">'+labels.map((n,i)=>'<b style="--line-color:'+colors[i]+'">'+n+'</b>').join('')+'</div>';
@@ -157,7 +157,7 @@ export function paddock(ui){
    ${row('En yüksek hız',data.map(rr=>rr.length?Math.max(...rr.map(r=>r.d.topSpeedKph)):null),v=>v+' km/sa')}
    ${shared?'<h3>Ortak turlarda ortalama süre</h3>'+shared:'<p class="note">Ortak tur süreleri yarıştan sonra eklenecek.</p>'}
    <p class="note">Düellolar sadece iki pilotun da finiş gördüğü yarışları ve süre kaydettiği sıralamaları sayar. Net sıra, bitirilen yarışlarda starttan finişe değişimdir. Tempo, ortak geçerli turlardan hesaplanır. İlk tur, pit ve güvenlik aracı turları hariçtir.</p></section>
-   <section><h2>${event?'Etap notları':'Kart özellikleri'}</h2><div class="insight-dark">${legend(pair.map(display),colors)}${radar(profiles,colors)}</div>${metrics}<p class="note">${event?'Bu etapta ölçülen performans. Çizgi, yeterli ölçüm olmadığını gösterir.':'Sezonun başından itibaren ölçülen sekiz özellik genel reytingi belirler.'}</p></section></div>${ratingGuide}`;
+   <section><h2>${event?'Etap notları':'Kart özellikleri'}</h2><div class="insight-dark">${legend(pair.map(display),colors)}${radar(profiles,colors)}</div>${metrics}<p class="note">${event?'Bu etapta ölçülen performans. Çizgi, yeterli ölçüm olmadığını gösterir.':'Sezonun başından itibaren ölçülen yedi özellik genel reytingi belirler.'}</p></section></div>${ratingGuide}`;
  }
 
  function profile(p,seasons,key){

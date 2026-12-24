@@ -1,12 +1,12 @@
 import {ghostClock,elapsed} from './ghost.js';
 import {traceColors} from './lap-analysis.js';
 const phase=file=>file.match(/-(s?q[123]?)\.json$/i)?.[1].toUpperCase()||'Yarış';
-const controls=[['duo','İkili'],['a','Takip A'],['b','Takip B'],['free','Serbest'],['wide','Kuş bakışı']];
+const controls=[['duo','İkili'],['a','Takip A'],['b','Takip B'],['cabin','Araç içi A'],['tv','TV'],['free','Serbest'],['wide','Kuş bakışı']];
 const mm=v=>Math.round(v).toLocaleString('tr-TR')+' m';
 export function replayPage(event){
  return event.traces?`<section class="replay" aria-label="3D Hayalet Tur"><h1>3D Hayalet Tur</h1><p role="status">Pist yükleniyor…</p></section>`:'<a href="#sonuclar">Yarış sonuçları</a>';
 }
-export function mountReplay(root,event,session,selection,{esc,nameOf,events}){
+export function mountReplay(root,event,session,selection,{esc,nameOf,events,pilotByName}){
  if(!root)return;
  const file=event.traces.find(f=>phase(f)===session)||event.traces[0];
  const version='?v='+document.querySelector('meta[name=fpl-release]').content;
@@ -25,6 +25,7 @@ export function mountReplay(root,event,session,selection,{esc,nameOf,events}){
  };
  async function load(){
   const [view,run,coords]=await Promise.all([import('./circuit-view.js'+version),data(file),event.coordinates?data(event.coordinates[phase(file)]):event.id==='japonya'?data(phase(file)==='Yarış'?'suzuka-race-xyz.json':'suzuka-xyz.json'):null]);
+  await document.fonts.load('800 40px "Exo 2"').catch(()=>{});
   if(disposed)return;
   const xyz=(event.coordinates||run.label==='Yarış')?coords:coords?.[run.label.slice(1)];
   const id=d=>event.results.find(r=>r.name===d.name&&r.pilotId)?.pilotId;
@@ -42,7 +43,7 @@ export function mountReplay(root,event,session,selection,{esc,nameOf,events}){
     <div class="g-cameras">${controls.map(([k,l])=>`<button data-camera="${k}" aria-pressed="${k==='duo'}">${l}</button>`).join('')}
     <button data-expand aria-label="Tam ekran" title="Tam ekran">⛶</button></div>
     <div class="g-stage">
-     <canvas aria-label="Pist ve iki aracın üç boyutlu görünümü"></canvas>
+     <p class="g-build" role="status">Pist kuruluyor…</p><canvas aria-label="Pist ve iki aracın üç boyutlu görünümü"></canvas>
      <div class="g-delta"></div>
      <svg class="g-mini" viewBox="${minX-100} ${minY-100} ${w+200} ${h+200}" aria-label="Pist haritası">
       <polyline points="${run.map.join(' ')}" fill="none" stroke="#bdcde4" stroke-linejoin="round" stroke-width="${w/58}"/>
@@ -63,9 +64,12 @@ export function mountReplay(root,event,session,selection,{esc,nameOf,events}){
      <div class="g-speed"><b></b><small>km/sa</small><span></span><em></em></div>
      <div class="g-pedals"><span>Gaz</span><i><u></u></i><span>Fren</span><i><u></u></i></div></article>`).join('')}</div>
    </section>
-   <p class="note">Kuş bakışında pisti sürükle, tekerlekle veya iki parmakla yakınlaştır. ⌖ ile pistin tamamına dön. Diğer açılarda sürükleyerek kamerayı çevir. Boşlukla duraklat, yön tuşlarıyla birer saniye ilerle veya geri git.</p>
-   <p class="note">${xyz?'Pist yüksekliği ve sürüş çizgileri pist telemetrisinden hesaplandı. Ayrık görünüm, zaman farkını koruyarak araçları iki ayrı şeritte gösterir.':'Arşivde yükseklik ve ayrı sürüş çizgileri bulunmuyor. Araçlar ortak pist çizgisinin iki yanında temsili olarak gösterilir.'} Ara konumlar tur ve sektör sürelerinden tahmin edilir. Pist çevresi ve araçlar temsilidir. Uzun veri kesintilerinde araç gizlenir.</p>`;
-  stage=view.circuit(root,run,xyz);
+   <p class="note">Kuş bakışında pisti sürükle, tekerlekle veya iki parmakla yakınlaştır. ⌖ ile pistin tamamına dön. Araç içi düğmesine tekrar basınca diğer araca geçersin. Diğer açılarda sürükleyerek kamerayı çevir. Boşlukla duraklat, yön tuşlarıyla birer saniye ilerle veya geri git.</p>
+   <p class="note">${xyz?'Pist yüksekliği ve sürüş çizgileri pist telemetrisinden hesaplandı. Ayrık görünüm, zaman farkını koruyarak araçları iki ayrı şeritte gösterir.':'Arşivde yükseklik ve ayrı sürüş çizgileri bulunmuyor. Araçlar ortak pist çizgisinin iki yanında temsili olarak gösterilir.'} Ara konumlar tur ve sektör sürelerinden tahmin edilir. Direksiyon, fren ışığı ve disk ısısı telemetriden hesaplanır. Pist kenarları, çevre ve araç kaplamaları temsilidir. Uzun veri kesintilerinde araç gizlenir.</p>`;
+  // Sahne kurulurken sayfa donmadan önce düzen ve yazı görünsün.
+  await new Promise(done=>setTimeout(done,40));
+  if(disposed)return;
+  stage=view.circuit(root,run,xyz,event.id);get('.g-build').remove();
   const cards=all('.g-pair article'),tags=all('.g-tag'),dots=all('.g-mini circle'),slider=get('input');
   let pair,clocks,duration,colors;
   function render(){
@@ -90,7 +94,7 @@ export function mountReplay(root,event,session,selection,{esc,nameOf,events}){
    });
   }
   let separate=false;
-  function setModels(){stage.select(pair.map(id),colors,separate);render()}
+  function setModels(){stage.select(pair.map((d,n)=>({id:id(d),color:colors[n],team:d.team,series:d.series,number:String(pilotByName(d.name)?.raceNumber??'')})),separate);render()}
   if(xyz)get('.g-separate').onclick=e=>{
    separate=!separate;e.currentTarget.setAttribute('aria-pressed',separate);
    e.currentTarget.textContent=separate?'Sürüş çizgilerine dön':'Ayrık görünüm';setModels();

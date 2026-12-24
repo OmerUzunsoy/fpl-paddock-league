@@ -2,9 +2,8 @@ import {raceForm,rounds,mean,at,rowsOf,finished,qualified} from './form.js';
 import {exclusions} from './rating-laps.js';
 
 // Rating inputs are separate from the 10-point race reports, forecasts and standings.
-import {energy} from './rating-energy.js';
-export const skills=['Saf hız','Yarış becerisi','İstikrar','Lastik yönetimi','Sıralama','Yarış disiplini','Start becerisi','ERS yönetimi'];
-export const weights=[20,20,15,10,15,10,5,5];
+export const skills=['Saf hız','Yarış becerisi','İstikrar','Lastik yönetimi','Sıralama','Yarış disiplini','Start becerisi'];
+export const weights=[20,20,15,15,15,10,5];
 const initial=65,prior=3;
 const cap=n=>Math.max(0,Math.min(99,n));
 const dec=n=>n.toLocaleString('tr-TR',{maximumFractionDigits:3});
@@ -27,16 +26,6 @@ function qualifying(event,driver,kind){
  return {mark:.7*rank+.3*pace,description:(kind==='Sprint sıralaması'?'Sprint sıralaması · ':'')+(gap?'P'+r.position+' · En hızlı turdan '+dec(gap/1000)+' sn geride':r.position===1?'En hızlı turu attı ve pole pozisyonunu aldı':'P'+r.position+' · Bölümün en hızlı turunu attı')};
 }
 
-// Compare deployment only on official laps in the same phase and within 1.5% pace.
-function efficiency(e,p){
- const field=energy[e.id]||{},ratios=[];
- for(const [phase,ms,kj] of field[p.id]||[]){
-  const peers=Object.entries(field).flatMap(([id,laps])=>id===p.id?[]:
-   laps.filter(([q,t])=>q===phase&&Math.abs(ms-t)<=ms*.015).map(([,t,k])=>k*(t/ms)**3));
-  if(peers.length>=2)ratios.push(kj/mean(peers));
- }
- return ratios.length>=2?{ratio:mean(ratios),count:ratios.length}:null;
-}
 function analyse(p,e,field,previous){
  const row=field?.find(r=>r.d.pilotId===p.id);
  const race=at(e,p,'Yarış'),sprint=at(e,p,'Sprint');
@@ -72,10 +61,6 @@ function analyse(p,e,field,previous){
  if(race?.status!=='DNS'&&row?.start!=null&&row.d.lapsCompleted>=1){
   add(6,76+row.start*5+(row.raw.first===1?8:0),1,
    row.start===0?'İlk turda yerini korudu':'İlk turda '+Math.abs(row.start)+' sıra '+(row.start>0?'kazandı':'kaybetti'));
- }
- const ers=efficiency(e,p);
- if(ers&&qualified(at(e,p,'Sıralama'))){
-  add(7,80+150*(1-ers.ratio),1,ers.count+' bölümde yakın tempodaki rakiplerine göre '+(Math.abs(1-ers.ratio)<.005?'aynı düzeyde tüketim':'%'+dec(Math.round(Math.abs(1-ers.ratio)*1000)/10)+(ers.ratio<1?' daha az':' daha fazla')+' enerji kullandı'));
  }
  if(positioned(sprint)&&finished(sprint)){
   add(1,48+48*relative(sprint.position,countFor(e,'Sprint')),.3,'Sprint P'+sprint.position+' · '+sprint.points+' puan');

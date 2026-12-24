@@ -1,6 +1,7 @@
 import {averages} from './lap-averages.js';
 import {fuelView,hasFuel} from './fuel.js';
 import {analysisShell,traceColors} from './lap-analysis.js';
+import {towerEmbed} from './kule.js';
 const TABS = [
  ['sonuc','Yarış sonucu'],['siralama','Sıralama'],['turlar','Tur karşılaştırması'],['lastikler','Lastik karşılaştırması'],
  ['yakit','Yakıt'],['analiz','Hızlı tur analizi'],['akis','Yarış akışı'],['performans','Performans puanları'],
@@ -37,7 +38,7 @@ function resultView(data,ui){
  const rows=[...data.drivers,...(data.nonStarters||[])].map(row=>{
   const gained=row.grid!=null&&row.position!=null?row.grid-row.position:null;
   return `<tr><td>${rankCell(row.position)}</td><td>${resultDriver(row.name,false,row.team)}${row.fiaSeconds||row.gridPenalty?`<a class="race-fia" href="#cezalar">FIA · ${row.gridPenalty?'Katılacağı ilk GP +'+row.gridPenalty+' sıra':'+'+row.fiaSeconds+' sn'}</a>`:''}</td>
-   ${timed?`<td class="gap-time ${row.status==='DNF'?'loss':''}">${esc(row.finishTime)}</td>`:''}<td>${resultTeam(row.team,false)}</td><td>${row.grid?'P'+row.grid:'—'}</td><td class="${gainClass(gained)}">${gained==null?'—':rankDiff(gained)}</td>
+   ${timed?`<td class="gap-time ${['DNF','DSQ'].includes(row.status)?'loss':''}">${esc(row.finishTime)}</td>`:''}<td>${resultTeam(row.team,false)}</td><td>${row.grid?'P'+row.grid:'—'}</td><td class="${gainClass(gained)}">${gained==null?'—':rankDiff(gained)}</td>
    <td>${row.lapsCompleted??'—'}</td><td>${lapTime(row.bestLapMs)}</td><td>${row.pitStops??'—'}</td>
    <td>${row.gamePenaltySeconds?row.gamePenaltySeconds+' sn':'—'}</td>
    ${timed?'':`<td><span class="race-status ${row.status==='FIN'?'':'loss'}">${esc(raceStatus(row.status))}</span></td>`}
@@ -49,7 +50,7 @@ function resultView(data,ui){
    ${driverFeature(fastest,'En hızlı geçerli tur',`${lapTime(fastest.bestLapMs)} · Tur ${fastest.bestLapNumber}`,ui)}
    ${['jeddah','bahrain'].includes(data.finishSource)&&winner===day?driverFeature(data.drivers[1],'İkinci',data.drivers[1].finishTime+' sn',ui):ui.weekLeader && winner===day?driverFeature(ui.weekLeader,'Haftanın pilotu',ui.weekLeader.score.toFixed(2).replace('.',',')+' / 10',ui):driverFeature(day,'Günün sürücüsü',decimal(day.performance.score)+' / 10',ui)}
   </div>
-  <h2>Yarış sonucu</h2><p class="note">${data.totalLaps} tur · ${data.finishSource==='jeddah'?'Oyun cezaları farklara dahildir. Kerem 47. turda yarış dışı kaldı ve oyun klasmanında 10. olarak 1 puan aldı.':data.finishSource==='bahrain'?'Oyun cezaları farklara dahildir. Miras 55 tur tamamladı. Son tur süresi kayda girmediği için analizde 54 tur var.':suzuka?'Süre ve farklara oyun cezaları ile FIA kararları dahildir. Efe Candan’ın 5 sıra cezası katılacağı ilk ana yarışta uygulanacak.':timed?'Süre ve farklara cezalar dahildir. Talha Aydınlık’ın farkı telemetriden, diğer süreler lig listesinden alındı.':data.finishSource==='league'?'FPL’nin kesin klasmanında Efe Candan diskalifiye edildi (DSQ). Asım Çakır 8. sırada 4 puan aldı. Oyun cezası sütunu yalnızca oyundaki süre cezalarını gösterir.':'Bitiş sırası oyunun son tur verisinden alınmıştır. Ceza sütunu oyunun bildirdiği süreyi gösterir.'}</p>
+  <h2>Yarış sonucu</h2><p class="note">${data.totalLaps} tur · ${data.finishSource==='jeddah'?'Oyun cezaları farklara dahildir. Emir Yaltırak ve Kerem Dakın, araçları bota kaldığı için diskalifiye edildi (DSQ).':data.finishSource==='bahrain'?'Oyun cezaları farklara dahildir. Miras 55 tur tamamladı. Son tur süresi kayda girmediği için analizde 54 tur var.':suzuka?'Süre ve farklara oyun cezaları ile FIA kararları dahildir. Efe Candan’ın 5 sıra cezası katılacağı ilk ana yarışta uygulanacak.':timed?'Süre ve farklara cezalar dahildir. Talha Aydınlık’ın farkı telemetriden, diğer süreler lig listesinden alındı.':data.finishSource==='league'?'FPL’nin kesin klasmanında Efe Candan diskalifiye edildi (DSQ). Asım Çakır 8. sırada 4 puan aldı. Oyun cezası sütunu yalnızca oyundaki süre cezalarını gösterir.':'Bitiş sırası oyunun son tur verisinden alınmıştır. Ceza sütunu oyunun bildirdiği süreyi gösterir.'}</p>
   ${table(['Sıra','Pilot',...(timed?['Süre / Fark']:[]),'Takım','Grid','Değişim','Tur','En iyi tur','Pit','Oyun cezası',...(timed?[]:['Durum']),'Puan'],rows,'race-report-table')}
  </section>`;
 }
@@ -75,7 +76,7 @@ function timelineView(data,{esc,nameOf}){
  const winner=data.drivers[0];
  const events=[{lap:1,type:'start' },...data.timeline,{lap:data.totalLaps,type:'finish',driver:winner.name}];
  const labels={...names,start:'Yarış başladı',finish:'Yarış tamamlandı'};
- return `<section class="race-report"><h2>Yarış akışı</h2><ol class="race-timeline">
+ return towerEmbed()+`<section class="race-report"><h2>Yarış akışı</h2><ol class="race-timeline">
   ${events.map(event=>`<li><b>Tur ${event.lap}</b>
     <div><strong>${labels[event.type]}</strong>
      ${event.driver?`<span>${esc(nameOf(event.driver))}</span>`:''}</div></li>`).join('')}
@@ -101,7 +102,7 @@ function performanceView(data,ui){
    <div><h3>${esc(nameOf(day.name))} · P${day.grid} → P${day.position}</h3>
     <p>FPL’nin günün sürücüsü seçimi. ${gained>0?gained+' sıra kazandı. ':''}En iyi turu ${lapTime(day.bestLapMs)}.</p>
     <p>FPL puanı yarış temposu, bitiş sırası, grid değişimi ve geçerli tur oranından hesaplanır. Tempo hesabında pit, güvenlik aracı ve oyunun yapay zekâ kontrolünde bildirdiği turlar dışarıda bırakılır.</p>
-    <p>Genel reyting sekiz özellikten hesaplanır. <a class="text-link" href="#pilotlar/2/kartlar">Pilot kartlarını incele ↗</a></p>
+    <p>Genel reyting yedi özellikten hesaplanır. <a class="text-link" href="#pilotlar/2/kartlar">Pilot kartlarını incele ↗</a></p>
    </div>
   </div>
   ${table(['Sıra','Pilot','Performans','Kıyaslanan tur','Grid → Bitiş','Sezon reytingi'],rows,'race-power-table')}
@@ -202,7 +203,10 @@ function drawChart(canvas,series,range,mode,active){
  if(!ctx)return;
  ctx.scale(ratio,ratio);
  const theme=getComputedStyle(canvas);
- const colors=['--lap-a','--lap-b'].map(key=>theme.getPropertyValue(key).trim());
+ const light=document.documentElement.dataset.theme==='light';
+ // Beyaz zeminde okunması için takım renkleri koyulaştırılır.
+ const ink=hex=>light&&/^#[\da-f]{6}$/i.test(hex)?'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*.66).toString(16).padStart(2,'0')).join(''):hex;
+ const colors=['--lap-a','--lap-b'].map(key=>ink(theme.getPropertyValue(key).trim()));
  const padding={top:17,left:mode==='ers'?81:width<420?53:67,right:16,bottom:35};
  const plotWidth=width-padding.left-padding.right;
  const plotHeight=height-padding.top-padding.bottom;

@@ -25,6 +25,8 @@ export function traceColors(pair){
  return colors;
 }
 const meters=m=>m.toLocaleString('tr-TR')+' m';
+// Açık temada çizgi tonları stil dosyasında koyulaştırılır.
+const tone=['var(--a-ink)','var(--b-ink)'];
 const pct=v=>'%'+v.toFixed(1).replace('.',',');
 const baseChannels=[['Hız','km/sa',1,0,360],['Gaz','%',2,0,100],['Fren','%',3,0,100],['Vites','',4,0,8],['Fark','sn',0]];
 const label=file=>file.match(/-(s?q[123]?)\.json$/i)?.[1].toUpperCase()||'Yarış';
@@ -147,7 +149,7 @@ export function mountAnalysis(root,event,ui,phase){
   for(let i=0;i<last;i+=20){
    const j=Math.min(i+20,last),a=gap(i),b=gap(j);
    const gain=a===null||b===null||pair.some(d=>d.series.slice(i,j+1).includes(null))?0:b-a;
-   const color=!gain?'#788392':col[gain>0?0:1];
+   const color=!gain?'#788392':tone[gain>0?0:1];
    paths+=`<polyline stroke="${color}" fill="none" stroke-width="${pad*.4}" stroke-linecap="round" stroke-linejoin="round" points="${run.map.slice(i,j+1).join(' ')}"/>`;
   }
   const marks=bounds().slice(0,3).map((i,k)=>{
@@ -187,7 +189,7 @@ export function mountAnalysis(root,event,ui,phase){
       segment(+(b<0),cross,y(0),right,y(b));
      }else segment(+((a||b)<0),left,y(a),right,y(b));
     }
-    paths+=ink.map((d,n)=>`<path data-gap="${n}" fill="none" stroke="${col[n]}" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" d="${d}"/>`).join('');
+    paths+=ink.map((d,n)=>`<path data-gap="${n}" fill="none" stroke="${tone[n]}" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" d="${d}"/>`).join('');
     continue;
    }
    for(const n of [0,1]){
@@ -197,7 +199,7 @@ export function mountAnalysis(root,event,ui,phase){
      if(val==null){line=false;continue}
      d+=(line?'L':'M')+x(i).toFixed(2)+' '+y(val).toFixed(2);line=true;
     }
-    paths+=`<path fill="none" stroke="${col[n]}" stroke-width="1.85" vector-effect="non-scaling-stroke" ${n?'stroke-dasharray="5 3"':''} d="${d}"/>`;
+    paths+=`<path fill="none" stroke="${tone[n]}" stroke-width="1.85" vector-effect="non-scaling-stroke" ${n?'stroke-dasharray="5 3"':''} d="${d}"/>`;
    }
   }
   get('.trace-plot svg').innerHTML=paths;
@@ -231,7 +233,7 @@ export function mountAnalysis(root,event,ui,phase){
   const fastest=run.drivers.filter(d=>!d.series.slice(lo,hi+1).includes(null))
    .map(d=>({driver:d,time:d.series[hi][0]-d.series[lo][0]})).sort((a,b)=>a.time-b.time);
   get('.trace-fastest').innerHTML='<small>'+point(lo)+'–'+meters(point(hi))+' · Tüm pilotlarda en hızlı</small><b>'+
-   (fastest.length>1?fastest.filter(d=>d.time===fastest[0].time).map(({driver})=>`<span style="color:${pair.includes(driver)?col[pair.indexOf(driver)]:teamColor(driver)}">${name(driver)}</span>`).join(' / ')+' · ≈ '+sec(fastest[0].time)+' sn':'Yetersiz veri')+'</b>';
+   (fastest.length>1?fastest.filter(d=>d.time===fastest[0].time).map(({driver})=>`<span style="color:${pair.includes(driver)?tone[pair.indexOf(driver)]:teamColor(driver)}">${name(driver)}</span>`).join(' / ')+' · ≈ '+sec(fastest[0].time)+' sn':'Yetersiz veri')+'</b>';
   const slider=get('.trace-range');slider.value=i;slider.setAttribute('aria-valuetext',text);
   root.querySelectorAll('.trace-values>div').forEach((row,r)=>{
    row.querySelectorAll('span').forEach((span,n)=>{

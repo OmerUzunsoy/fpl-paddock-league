@@ -1,27 +1,28 @@
 /* FPL race weekend */
 .league-mark{display:block;object-fit:contain;width:144px;height:48px}
 .brand.small .league-mark{width:120px;height:40px}
+/* Açılış: beş start ışığı sırayla yanar, sayfa hazır olunca söner ve perdeler kalkar. */
 #race-intro{display:none}
+.welcome #race-intro{display:block;position:fixed;z-index:1000;inset:0;overflow:hidden;cursor:pointer}
+.intro-gantry{position:absolute;inset:0 0 -5px;display:grid;grid-template-columns:repeat(5,1fr)}
+.intro-gantry i{position:relative;margin-right:-1px;border-bottom:4px solid #ff2a1f;background:#0b0d13;box-shadow:inset -1px 0 #1c202c;overflow:hidden}
+.intro-gantry i:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 130% 58% at 50% 25%,#e10600d9,#e1060038 46%,transparent 74%);opacity:0}
+.intro-gantry b{position:absolute;left:50%;top:25%;width:clamp(38px,8.6vw,132px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#171a25;box-shadow:inset 0 0 0 clamp(3px,.5vw,7px) #232838}
+.intro-gantry b:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 38%,#ff9a92,#ff2a1f 34%,#d40600 72%);box-shadow:0 0 clamp(24px,5vw,80px) #ff2a1f;opacity:0}
+.intro-mark{position:absolute;left:50%;top:62%;width:min(74vw,620px);transform:translate(-50%,-50%)}
+.intro-mark img{display:block;width:100%;height:auto}
+.is-go .intro-gantry i:before,.is-go .intro-gantry b:after{animation:none;opacity:0}
+#race-intro.is-go{pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
- .welcome #race-intro{display:grid;place-items:center;position:fixed;z-index:1000;inset:0;background:radial-gradient(ellipse at 50% 56%,#22232e,transparent 62%),#07080c;overflow:hidden;animation:lights-out .42s 1.42s cubic-bezier(.65,0,.35,1) forwards}
- #race-intro:before,#race-intro:after{content:"";position:absolute;inset:-25% -64%;background:repeating-linear-gradient(115deg,transparent 0 80px,#ffffff05 80px 93px,transparent 93px 101px,#ffffff08 101px 104px);animation:track-slide 2s ease-out both}
- #race-intro:after{background:linear-gradient(115deg,transparent 47%,#fa2219 47% 48%,transparent 48% 48.5%,#fa2219 48.5% 51%,transparent 51%);animation:start-sweep .55s 1.27s ease-in both}
- .intro-center{position:relative;width:min(65vw,520px)}
- .intro-center img{width:100%;height:auto;display:block;animation:mark-in .58s cubic-bezier(.2,.75,.22,1) both}
- .start-lights{display:flex;justify-content:center;gap:clamp(11px,2vw,23px);margin-top:clamp(18px,4vw,38px)}
- .start-lights i{display:block;border-radius:50%;width:clamp(12px,2vw,19px);aspect-ratio:1;background:#393940;animation:ignite .09s .35s forwards}
- .start-lights i:nth-child(2){animation-delay:.52s}
- .start-lights i:nth-child(3){animation-delay:.69s}
- .start-lights i:nth-child(4){animation-delay:.86s}
- .start-lights i:nth-child(5){animation-delay:1.03s}
- .start-lights{animation:go .05s 1.33s forwards}
+ .intro-gantry i:before,.intro-gantry b:after{animation:light-on .07s calc(.3s + var(--n)*.27s) linear forwards}
+ .intro-mark img{animation:mark-in .6s cubic-bezier(.2,.75,.22,1) both}
+ .is-go .intro-gantry i{animation:gantry-up .62s calc(.16s + var(--n)*.055s) cubic-bezier(.7,0,.2,1) forwards}
+ .is-go .intro-mark{animation:mark-launch .5s .1s cubic-bezier(.7,0,.9,.5) forwards}
 }
-@keyframes mark-in{from{opacity:0;transform:translateX(-12%);clip-path:polygon(0 0,15% 0,0 100%,0 100%)}to{opacity:1;transform:none;clip-path:polygon(0 0,118% 0,100% 100%,0 100%)}}
-@keyframes track-slide{from{transform:translateX(-10%)}to{transform:translateX(4%)}}
-@keyframes ignite{to{background:#ff2820;box-shadow:0 0 18px #ff2618b8,inset 0 1px 2px #ffaea4}}
-@keyframes go{to{filter:brightness(.15)}}
-@keyframes start-sweep{from{transform:translateX(-40%)}to{transform:translateX(40%)}}
-@keyframes lights-out{from{clip-path:polygon(-30% 0,100% 0,100% 100%,-55% 100%)}to{clip-path:polygon(130% 0,130% 0,130% 100%,100% 100%);visibility:hidden}}
+@keyframes light-on{to{opacity:1}}
+@keyframes mark-in{from{opacity:0;transform:translateX(-10%)}to{opacity:1;transform:none}}
+@keyframes gantry-up{to{transform:translateY(-101%)}}
+@keyframes mark-launch{to{transform:translate(120vw,-50%) skewX(-16deg)}}
 .ranking-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:24px 0}
 .ranking-race{isolation:isolate;display:flex;position:relative;flex-direction:column;align-items:flex-start;overflow:hidden;gap:10px;min-height:245px;background:#13141b;padding:26px;color:white;border-radius:5px 22px 5px 5px;border-left:4px solid var(--signal)}
 .ranking-race:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#0b0c14 5%,#11121cda 40%,#14141c44 100%)}

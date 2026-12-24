@@ -14,7 +14,9 @@ const records=[
  [8,3,'p10','Yarış · Tur 53','5 sn','13. virajda geç frenleyerek Talha Söyü’nün spin atmasına neden oldu.'],
  [9,3,'efe-candan','Yarış · Tur 1','5 sıra grid','Güvenli olmayan şekilde piste döndü. Yarışı bitiremediği için 10 saniye ceza, katılacağı ilk ana yarışta 5 sıra grid cezasına çevrildi.'],
  [10,3,'p2','Yarış · Tur 5','5 sn','Start düzlüğünde Kerem Dakın’ın önünde yön değiştirerek yeterli alan bırakmadı.'],
- [null,5,'p7','Yarış','5 sıra grid','Kerem Dakın pite girerken kasıtlı olarak yavaşlayıp Ahmet ve Miras’a yaklaşık 20’şer saniye kaybettirdi (Madde 9.3 ve 12.1). Yarışı bitiremediği için süre cezası verilmedi. Grid cezası katılacağı ilk Grand Prix’de uygulanacak (Madde 20.2).',3]
+ [null,5,'p7','Yarış','5 sıra grid','Kerem Dakın pite girerken kasıtlı olarak yavaşlayıp Ahmet ve Miras’a yaklaşık 20’şer saniye kaybettirdi (Madde 9.3 ve 12.1). Yarışı bitiremediği için süre cezası verilmedi. Grid cezası katılacağı ilk Grand Prix’de uygulanacak (Madde 20.2).',3],
+ [null,5,'emir-yaltirak','Yarış','Diskalifiye','Yarışta aracı bota kaldığı için sonucu silindi. 9. sırası ve 2 puanı iptal edildi. Ceza puanı verilmedi.',0],
+ [null,5,'p10','Yarış','Diskalifiye','Yarışta aracı bota kaldığı için sonucu silindi. 10. sırası ve 1 puanı iptal edildi. Ceza puanı verilmedi.',0]
 ];
 // Site assessments are separate from the stewards’ decisions. Explicit points take precedence.
 const assessments={
@@ -57,12 +59,12 @@ export function licenceState(rows,completed){
  return {points,ban,active,ledger,status:ban?'1 yarış men':points>=9?'Son uyarı':points>=6?'Disiplin takibi':points?'Normal':'Puan yok'};
 }
 const completed=Math.max(0,...newSeason.races.filter(e=>e.completed).map(e=>e.round),...decisions.filter(d=>d.session.startsWith('Yarış')).map(d=>d.round));
-const standing=pilots.filter(p=>p.rosterStatus!=='former').map(p=>({...p,...licenceState(decisions.filter(d=>d.pilotId===p.id),completed)}))
+export const licences=pilots.filter(p=>p.rosterStatus!=='former').map(p=>({...p,...licenceState(decisions.filter(d=>d.pilotId===p.id),completed)}))
  .sort((a,b)=>b.points-a.points||a.displayName.localeCompare(b.displayName,'tr'));
 const eventName=n=>gp(n)?gp(n)+' GP':n+'. yarış';
 const mark=d=>d.assessment?'*':'';
 export function pointsView(){
- const rows=standing.map(p=>{
+ const rows=licences.map(p=>{
   const expiry=p.ledger.map(e=>{
    const end=e.reset??e.expiry;
    return `<div><b>${e.gp} GP · +${e.points}${mark(e)}</b><br>${eventName(end)} sonunda ${e.reset?'sıfırlandı':end<=completed?'silindi':'silinir'}</div>`;
@@ -85,7 +87,7 @@ export function pointsView(){
 }
 export function decisionView(rows){
  const item=d=>`<details class="fia-decision"><summary><span>${d.gp} GP <small>· ${d.session}</small></span><strong>#${d.no} ${d.driver}</strong><b>${d.action}${d.points?' · +'+d.points+' puan'+mark(d):''}</b></summary>
- <p>${d.number==null?'24 Aralık 2026':'Karar #'+d.number} · ${d.reason} ${d.assessment?'<br><b>* Puan gerekçesi</b> · '+d.assessment+' Bu puan karar belgesinde yer almıyor. ':''}${d.points&&standing.some(p=>p.id===d.pilotId)?'<a href="#cezalar/puanlar">Ceza puanını gör ↗</a>':''}</p></details>`;
+ <p>${d.number==null?'24 Aralık 2026':'Karar #'+d.number} · ${d.reason} ${d.assessment?'<br><b>* Puan gerekçesi</b> · '+d.assessment+' Bu puan karar belgesinde yer almıyor. ':''}${d.points&&licences.some(p=>p.id===d.pilotId)?'<a href="#cezalar/puanlar">Ceza puanını gör ↗</a>':''}</p></details>`;
  const other=rows.filter(x=>x.review);
  return rows.length?rows.filter(x=>!x.review).map(item).join('')+(other.length?`<details class="fia-other" ${other.length===rows.length?'open':''}><summary>İptaller ve ek yaptırım verilmeyen kararlar (${other.length})</summary>${other.map(item).join('')}</details>`:''):'<p class="empty">Bu seçim için karar yok.</p>';
 }

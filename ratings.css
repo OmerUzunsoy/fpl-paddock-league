@@ -26,9 +26,10 @@
 .ovr-name{display:grid;place-items:center;background:#151620;border-top:1.6cqw solid var(--team);color:white;padding:3cqw 0;gap:.4cqw;text-align:center}
 .ovr-name strong{font:800 7cqw/1.1 var(--display);letter-spacing:-.04em}
 .ovr-name small{font:600 4.6cqw var(--body);color:#e2e4ec}
-.ovr-attributes{display:grid;grid-template-columns:repeat(4,1fr);padding:4.6cqw 1cqw 3.2cqw;row-gap:3cqw}
-.ovr-attributes .ovr-metric{display:grid;justify-items:center;font:700 3.9cqw/1.15 var(--body);gap:1cqw}
-.ovr-attributes .ovr-metric:not(:nth-child(4n)){border-right:1px solid #17172235}
+.ovr-attributes{display:grid;grid-template-columns:repeat(12,1fr);padding:4.6cqw 1cqw 3.2cqw;row-gap:3cqw}
+.ovr-attributes .ovr-metric{grid-column:span 3;display:grid;justify-items:center;font:700 3.9cqw/1.15 var(--body);gap:1cqw}
+.ovr-attributes .ovr-metric:nth-child(n+5){grid-column:span 4}
+.ovr-attributes .ovr-metric:not(:nth-child(4),:last-child){border-right:1px solid #17172235}
 .ovr-attributes b{font:900 8cqw/1 var(--display);font-variant-numeric:tabular-nums}
 .ovr-series{width:75%;margin:auto;border-top:1px solid #15162255;display:flex;align-items:center;justify-content:center;gap:2cqw;font-size:3.65cqw;font-weight:800;letter-spacing:.08em;padding:2.5cqw 0 8cqw}
 .ovr-series i{width:2.8cqw;height:2.8cqw;background:#171826;transform:skew(-20deg)}

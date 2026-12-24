@@ -1,0 +1,207 @@
+/* Mini oyunlar */
+.oyunlar{--good:#12a05c;--bad:#d7263d}
+.oyunlar button{font-family:var(--body)}
+.o-hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+.o-tile{display:grid;grid-template-rows:150px auto 1fr auto;gap:6px;background:var(--panel);border-radius:var(--r);overflow:hidden;padding-bottom:18px}
+.o-tile>:not(.o-art){padding-inline:20px}
+.o-tile strong{font:800 italic 1.7rem/1.1 var(--display);letter-spacing:-.03em;margin-top:12px}
+.o-tile small{color:var(--muted);font-weight:600;margin-top:8px}
+.o-tile:hover{background:var(--panel-2)}
+.o-tile:hover strong{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.o-tile:is(.is-draft,.is-kim){grid-column:span 2}
+.o-art{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--panel-2);overflow:hidden}
+.o-art>b{font:900 italic 6rem/1 var(--display);color:var(--ink)}
+.is-kim .o-art>b{font-size:3.6rem;font-style:normal;color:var(--gain)}.is-kim .o-art>b+b{color:var(--loss)}
+.is-draft .o-art{gap:0;align-items:stretch}
+.is-draft .o-art i{flex:1;display:grid;place-items:end center;background:linear-gradient(0deg,color-mix(in srgb,var(--team) 70%,var(--panel)),var(--panel-2))}
+.is-draft .o-art .o-face{height:150px;width:auto}
+.o-face{object-fit:contain;object-position:50% 100%}
+.o-face.monogram{display:grid;place-items:center;font:800 2.2rem var(--display)}
+.lamp{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#ff8f86,#ff2a1f 36%,#c80500 74%)}
+.wheel{width:52px;height:52px;border-radius:50%;border:12px solid #20242f;outline:3px solid #ff3640;outline-offset:-15px;background:#c9cfdb}
+.o-track{width:100%;object-fit:contain}
+.o-art .o-track{height:118px}
+[data-theme="light"] .o-track{filter:invert(1)}
+.oyunlar .back{display:inline-block;margin-bottom:14px}
+.o-game{margin-top:20px;touch-action:manipulation}
+.o-game h2{font:800 1.6rem/1.15 var(--display);letter-spacing:-.02em;margin:0}
+.o-board{margin-top:36px;max-width:560px}
+.o-board:empty{display:none}
+.o-board ol{list-style:none;margin:12px 0;padding:0;counter-reset:sira}
+.o-board li{counter-increment:sira;display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-weight:600}
+.o-board li:before{content:counter(sira);min-width:1.6em;font:800 1.05rem var(--display)}
+.o-board li b{margin-left:auto}
+
+/* Draft */
+.d-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.d-top p{margin-top:4px}
+.d-pitch{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.d-slot{grid-column:span 2;position:relative;display:grid;justify-items:center;align-content:end;gap:4px;min-height:216px;padding:10px 8px 12px;border:2px dashed var(--line);border-radius:var(--r);background:none;color:var(--ink);text-align:center;cursor:pointer}
+.d-slot>small{position:absolute;top:10px;left:12px;font:700 .95rem var(--display);color:var(--muted)}
+.d-slot:enabled:hover{border-color:var(--ink)}
+.d-slot strong{font:700 1rem/1.15 var(--display)}
+.d-slot .d-plus{align-self:center;font:700 2.4rem/1 var(--display)}
+.d-slot:not(.is-full) strong{color:var(--muted);font-weight:600}
+.d-slot.is-full{border:0;border-top:4px solid var(--team);cursor:default;background:linear-gradient(175deg,color-mix(in srgb,var(--team) 58%,var(--panel)) 5%,var(--panel) 64%)}
+.d-slot.is-full>small{color:var(--ink)}
+.d-slot .o-face{height:118px;width:100%}
+.d-slot span{display:flex;align-items:center;gap:9px}
+.d-slot span b{font:800 1.3rem/1 var(--display)}
+.d-slot.is-wide{grid-column:span 5;min-height:132px}
+.d-slot.is-wide img{height:62px;max-width:80%;object-fit:contain}
+.d-slot em{font-style:normal;color:var(--muted)}
+.d-chem{display:inline-flex!important;gap:4px!important}
+.d-chem i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.d-chem i.on{background:var(--gain)}
+.d-offer{background:var(--panel);border-radius:14px;padding:clamp(14px,2vw,24px);margin-bottom:22px}
+.d-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+.d-cards>button{display:block;padding:8px 6px 10px;border:2px solid transparent;border-radius:12px;background:none;color:var(--ink);cursor:pointer;min-width:0}
+.d-cards>button:is(:hover,:focus-visible){background:var(--panel-2);border-color:var(--ink)}
+.d-cards>button>span{display:block;margin-top:8px;font-weight:600}
+.d-cards>button>span b{font:800 1.15rem var(--display)}
+.d-cards.is-car{grid-template-columns:repeat(2,minmax(0,1fr))}
+.d-cards.is-tactic{grid-template-columns:repeat(3,minmax(0,1fr))}
+.d-cards .d-car,.d-cards .d-tactic{background:var(--panel-2);padding:16px}
+.d-car img{width:100%;height:90px;object-fit:contain}
+.d-car{border-bottom:5px solid var(--team)!important}
+.d-car strong,.d-tactic strong{display:block;font:800 1.2rem var(--display)}
+.ovr-card.etap{--base:#ff6a5e;--shine:#ffe0db;--shade:#a50f08}
+.d-ovr{display:grid;justify-items:center}
+.d-ovr b{font:900 17cqw/.95 var(--display);letter-spacing:-.08em}
+.d-ovr small{font:800 4.6cqw var(--display);letter-spacing:.08em}
+.d-metric{grid-column:span 3;display:grid;justify-items:center;gap:1cqw;font:700 3.9cqw/1.15 var(--body)}
+.d-metric:nth-child(n+5){grid-column:span 4}
+.d-metric small{font:inherit}
+.d-metric.is-key{background:#15141c;color:#fff;border-radius:2cqw;padding:1.6cqw 0;margin:-1.6cqw 1cqw}
+.d-race{background:var(--panel);border-radius:14px;padding:clamp(16px,2.4vw,30px);max-width:980px;margin-inline:auto}
+.d-race header{background:none;color:var(--ink);border:0;padding:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px}
+.d-race header h2{display:flex;align-items:center;gap:12px;font-size:clamp(1.8rem,4vw,2.8rem);font-style:italic}
+.d-race header p,.d-race header small{color:var(--muted);font-weight:600}
+.d-versus{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:14px;font-weight:600}
+.d-versus b{min-width:7.2em;text-align:center;font:800 1.5rem var(--display);font-variant-numeric:tabular-nums}
+.d-road{position:relative;height:170px;margin:20px calc(clamp(16px,2.4vw,30px)*-1);background:linear-gradient(0deg,#0000 calc(50% - 2px),#ffffffb3 0 calc(50% + 2px),#0000 0) 0 0/70px 100%,#343945;overflow:hidden}
+.d-road:before{content:"";position:absolute;inset:0;border-block:7px solid #e10600;border-image:repeating-linear-gradient(90deg,#e10600 0 34px,#fff 34px 68px) 7}
+.d-road img{position:absolute;width:clamp(120px,24%,210px);height:62px;object-fit:contain;top:14px;left:var(--you);transform:translateX(-50%);transition:left .9s cubic-bezier(.3,.7,.3,1)}
+.d-road img.is-me{top:92px;left:var(--me)}
+.d-log{list-style:none;margin:0 0 18px;padding:0}
+.d-log li{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-weight:600}
+.d-log small{color:var(--muted)}
+.d-log i{font-style:normal;color:var(--muted);font-weight:500}
+.d-log i:before{content:"karşısında "}
+.d-log b,.oyunlar .gain,.oyunlar .loss{font-family:var(--display);font-variant-numeric:tabular-nums}
+.d-log .gain{color:var(--gain)}.d-log .loss{color:var(--loss)}
+.d-ask h3{margin:0 0 10px;font-size:1.25rem}
+.d-ask>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.d-ask button{display:grid;gap:4px;padding:15px;border:0;border-radius:var(--r);background:var(--panel-2);color:var(--ink);text-align:left;cursor:pointer}
+.d-ask button:hover{background:var(--red);color:#fff}
+.d-ask button b{font:800 1.15rem var(--display)}
+.d-end{text-align:center;padding:clamp(26px,5vw,56px) 16px;margin-bottom:20px;background:var(--panel);border-radius:14px}
+.d-end h2{font-size:clamp(2rem,5vw,3.4rem);font-style:italic}
+.d-end p{margin:10px 0 22px;font-size:1.1rem}
+.d-end.is-won{background:var(--caution);color:#1a1500}
+
+/* Günün pilotu */
+.g-day label{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:700}
+.g-day select{min-height:50px;min-width:min(340px,100%);padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 1.05rem var(--body)}
+.g-table{width:100%;max-width:900px;border-collapse:separate;border-spacing:4px;margin-top:20px}
+.g-table th{padding:4px 8px;color:var(--muted);font:600 .94rem var(--body);background:none;text-align:center;text-transform:none;letter-spacing:0}
+.g-table th:first-child{text-align:left}
+.g-table td{padding:10px;border:0;border-radius:6px;background:var(--panel);text-align:center;font:700 1.06rem var(--display);white-space:nowrap}
+.g-table td:first-child{padding:4px 12px 4px 4px;text-align:left}
+.g-table [data-mark=eq]{background:var(--good);color:#fff}
+.g-table td i{font-style:normal;font-size:.78rem;margin-left:7px}
+.g-who{display:flex;align-items:center;gap:10px}
+.g-goal{display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:center;max-width:700px;background:linear-gradient(100deg,color-mix(in srgb,var(--team) 62%,var(--panel)),var(--panel) 60%);border-radius:14px;padding:14px 22px 0}
+.g-goal .o-face{width:100%;height:170px}
+.g-goal p{margin:8px 0 16px}
+.g-goal>div{padding-bottom:16px}
+.g-goal .f-link{margin-left:14px}
+
+/* Işıklar söndü */
+.l-pad{display:grid;justify-items:center;align-content:center;gap:16px;width:100%;min-height:min(56vh,480px);border:0;border-radius:14px;background:#12151e;color:#fff;cursor:pointer;touch-action:manipulation;user-select:none}
+.l-pad strong{font:800 clamp(1.5rem,4vw,2.6rem)/1.1 var(--display);text-align:center;padding-inline:14px}
+.l-pad>span:last-child{min-height:1.5em;font-weight:600;font-size:1.1rem}
+.l-pad.is-go{background:#0c8a4d}
+.l-gantry{display:flex;gap:clamp(8px,2vw,24px);padding:clamp(12px,2vw,22px);background:#05070c;border-radius:14px}
+.l-gantry i{width:clamp(40px,9vw,96px);aspect-ratio:1;border-radius:50%;background:#1c202c}
+.l-gantry i.lit{background:radial-gradient(circle at 50% 38%,#ff8f86,#ff2a1f 36%,#c80500 74%)}
+.l-runs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;list-style:none;margin:14px 0;padding:0}
+.l-runs li,.p-wheels li{background:var(--panel);border-radius:8px;padding:12px 16px}
+.l-runs small,.p-wheels small{display:block;color:var(--muted);font-weight:600}
+.l-runs b,.p-wheels b{font:800 1.3rem var(--display);font-variant-numeric:tabular-nums}
+
+/* Pit ekibi */
+.p-box{display:grid;justify-items:center;gap:20px;padding:clamp(20px,4vw,44px) clamp(14px,3vw,34px);background:var(--panel);border-radius:14px;margin-bottom:14px}
+.p-box.is-green{background:#0c8a4d;color:#fff}
+.p-box h2{font-size:clamp(1.6rem,4vw,2.5rem);text-align:center}
+.p-wheels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;list-style:none;margin:0;padding:0}
+.p-wheels li{background:var(--panel-2);color:var(--ink)}
+.p-wheels .is-now{outline:3px solid var(--caution)}
+.p-bar{position:relative;width:100%;height:56px;border-radius:8px;overflow:hidden;background:var(--panel-2)}
+.p-box:not(.is-wheel) .p-bar{visibility:hidden}
+.p-bar u{position:absolute;inset-block:0;left:var(--target);width:16%;transform:translateX(-50%);background:linear-gradient(90deg,#12a05c55,#12a05c 40% 60%,#12a05c55)}
+.p-bar i{position:absolute;inset-block:0;left:var(--x);width:6px;margin-left:-3px;background:var(--ink)}
+.p-box .cta{min-width:min(320px,100%);min-height:76px;font-size:1.5rem;touch-action:manipulation;user-select:none}
+.p-box.is-green .cta{background:#fff;color:#0b0d13}
+
+/* Hangi pist? */
+.q-start{padding:clamp(20px,4vw,40px);background:var(--panel);border-radius:14px;margin-bottom:14px}
+.q-start p{margin-bottom:18px;font-size:1.1rem}
+.q-play{max-width:760px;margin-inline:auto}
+.q-head{display:flex;justify-content:space-between;font:800 1.4rem var(--display)}
+.q-time{height:8px;margin:10px 0 16px;border-radius:4px;background:var(--panel-2);overflow:hidden}
+.q-time i{display:block;height:100%;background:var(--red);transform-origin:0 0;animation:q-time 10s linear forwards}
+.q-play:has(:disabled) .q-time i{animation-play-state:paused}
+@keyframes q-time{to{transform:scaleX(0)}}
+.q-play .o-track{height:min(42vh,360px)}
+.q-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.q-options button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border:0;border-radius:var(--r);background:var(--panel);color:var(--ink);font:700 1.1rem var(--display)!important;cursor:pointer}
+.q-options button:enabled:hover{background:var(--panel-2)}
+.oyunlar button.is-right{background:var(--good);color:#fff}
+.oyunlar button.is-wrong{background:var(--bad);color:#fff}
+
+/* Kim daha iyi? */
+.k-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:16px}
+.k-head b{font:800 1.4rem var(--display)}
+.k-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.k-pair button{display:grid;justify-items:center;gap:4px;padding:16px 10px 20px;border:0;border-radius:14px;background:linear-gradient(0deg,var(--panel) 38%,color-mix(in srgb,var(--team) 60%,var(--panel)));color:var(--ink);cursor:pointer}
+.k-pair button:enabled:hover{outline:3px solid var(--ink)}
+.k-pair .o-face{height:clamp(150px,26vw,280px);width:100%}
+.k-pair strong{font:800 clamp(1.15rem,2.6vw,1.9rem)/1.1 var(--display)}
+.k-pair span{font-weight:700;font-size:1.1rem}
+.k-over{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:18px}
+.o-game>.note{margin-top:14px}
+
+@media(max-width:900px){
+ .o-hub{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .d-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+ .d-cards>button{flex:0 0 214px;scroll-snap-align:start}
+ .d-cards.is-tactic,.d-cards.is-car{display:grid;grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ .o-tile{grid-template-rows:104px auto 1fr auto}
+ .o-tile>:not(.o-art){padding-inline:14px}
+ .o-tile strong{font-size:1.25rem}
+ .o-art .o-track{height:84px}.is-draft .o-art .o-face{height:104px}
+ .o-art>b{font-size:4rem}.lamp{width:22px;height:22px}.o-art{gap:7px}
+ .wheel{width:32px;height:32px;border-width:8px;outline-offset:-10px;outline-width:2px}
+ .d-pitch{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+ .d-slot{min-height:164px}
+ .d-slot:nth-child(-n+2),.d-slot.is-wide{grid-column:span 3}
+ .d-slot .o-face{height:78px}
+ .d-slot>small{position:static;align-self:start}
+ .d-slot strong{font-size:.92rem}
+ .d-slot.is-wide{min-height:120px}
+ .d-cards.is-car{grid-template-columns:1fr 1fr}
+ .d-car img{height:52px}
+ .d-road{height:130px}.d-road img{top:10px;height:46px}.d-road img.is-me{top:72px}
+ .d-log li{grid-template-columns:74px 1fr auto;gap:8px}
+ .d-versus{gap:8px}.d-versus b{font-size:1.2rem;min-width:6em}
+ .g-goal{grid-template-columns:104px 1fr;padding-inline:12px;gap:12px}
+ .g-goal .o-face{height:120px}
+ .g-table{border-spacing:3px}.g-table td{padding:8px 7px;font-size:.92rem}
+ .g-who strong{white-space:normal;font-size:.9rem}
+ .p-wheels{grid-template-columns:repeat(6,1fr)}
+ .p-wheels li{grid-column:span 2;padding:8px 10px}.p-wheels li:nth-child(n+4){grid-column:span 3}
+ .l-runs li{padding:9px 10px}.l-runs b,.p-wheels b{font-size:1.05rem}
+}

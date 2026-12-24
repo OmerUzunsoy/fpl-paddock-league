@@ -6,7 +6,7 @@ Formula Paddock League’in yarış takvimi, pilot ve takım profilleri, sezon a
 
 ## Yayın
 
-Siteyi güncelledikten sonra `node scripts/release.mjs` çalıştır ve güncellenen `index.html` dosyasını da aynı değişiklikle gönder. Bu adım tarayıcının yeni sürüm için stil, veri ve uygulama dosyalarını birlikte yenilemesini sağlar.
+Siteyi güncelledikten sonra `node scripts/release.mjs` çalıştır (Node yoksa `powershell -ExecutionPolicy Bypass -File scripts\release.ps1` aynı işi yapar) ve güncellenen `index.html` dosyasını da aynı değişiklikle gönder. Bu adım tarayıcının yeni sürüm için stil, veri ve uygulama dosyalarını birlikte yenilemesini sağlar.
 
 GitHub Pages, `main` dalındaki kök dizini kullanır. Site statik dosyalardan oluşur. Yerel önizleme için depo kökünde `python -m http.server 8080` çalıştırıp [yerel siteyi aç](http://localhost:8080/).
 
@@ -16,3 +16,23 @@ GitHub Pages, `main` dalındaki kök dizini kullanır. Site statik dosyalardan o
 - `china.js` ve `australia-weekend.js` oturum sonuçlarını içerir.
 - `lap-analysis.js` karşılaştırma verilerini seçilen oturumun JSON dosyasından okur.
 - [İlk sezonun yarış analizleri](https://omeruzunsoy.github.io/fpl-paddock-league/analiz/) eski bağlantıda erişilebilir.
+
+## Arayüz
+
+- `tema.css` renkleri, yazıları ve yerleşimi belirler. `acik.css` açık tema düzeltmeleridir ve en son yüklenir.
+- `vitrin.js` ana sayfayı, yarış ön izlemesini, takvim dosyasını ve aramayı oluşturur.
+- `kule.js` yarışı telemetriden tur tur yeniden oynatır.
+- `grid.js` sıralama sonucuna bekleyen grid cezalarını ekleyip start dizilişini hesaplar. Miami sıralaması `miami.js` içine yazılır.
+- `pilotum.js` ana sayfadaki “Hangi pilotsun?” bölümüdür. Seçim yalnızca ziyaretçinin tarayıcısında saklanır.
+- `hesap.js` puan hesaplayıcıdır (`#hesapla`). Seçim adrese yazılır; yarıştan sonra açılan bağlantı tahmini gerçek sonuçla karşılaştırır.
+- `seyir.js` her etaptan sonraki klasman sırasını çizer.
+- `manifest.webmanifest` ve `assets/uygulama-*.png` sitenin telefona uygulama gibi eklenmesini sağlar.
+- `kart.js` pilotun sezon özetini hikâye boyutunda PNG olarak çizer. Düğmeler ana sayfadaki pilot kartında ve profil sayfasındadır.
+- 3D hayalet tur: `circuit-view.js` kamera ve görüntüyü, `pist3d.js` pist ile çevreyi, `arac3d.js` aracı kurar. Yeni bir pistin havası (gece, ağaç, duvar uzaklığı) `pist3d.js` içindeki `themes` tablosuna eklenir; satır yoksa gündüz teması kullanılır.
+
+## Fantasy ve oyunlar
+
+- `fantasy-puan.js` puanları, fiyatları, transferleri ve özel hakları hesaplar. Sonuçlar siteye girilince fantasy puanı kendiliğinden oluşur.
+- `fantasy.js` ve `fantasy.css` Fantasy sayfalarıdır (`#fantasy`).
+- `oyunlar.js` mini oyunları, `draft.js` FPL Draft kurallarını içerir (`#oyunlar`).
+- `bulut.js` Discord girişi ve ortak lig bağlantısıdır. `ayar.js` boşken kapalıdır, her şey ziyaretçinin tarayıcısında kalır. Açmak için [KURULUM.md](KURULUM.md) dosyasını izle.

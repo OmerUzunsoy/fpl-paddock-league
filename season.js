@@ -1,5 +1,5 @@
 import jeddahPasses from './jeddah-passes.js';
-import jeddahRace from './jeddah-race.js';
+import jeddahRace from './jeddah-weekend.js';
 import {jeddahQualifying} from './jeddah.js';
 import japanPasses from './suzuka-passes.js';
 import bahrainPasses from './bahrain-passes.js';
@@ -10,6 +10,7 @@ import bahrainRace from './bahrain-race.js';
 import {bahrainQualifying} from './bahrain.js';
 import {japanQualifying} from './japan.js';
 import {china} from './china.js';
+import {miamiQualifying} from './miami.js';
 
 const jeddahResults=[...jeddahQualifying,...jeddahRace.drivers.map(({name,pilotId,team,position,grid,status,points})=>
  ({name,pilotId,team,position,grid,status,points,session:'Yarış'}))];
@@ -75,7 +76,7 @@ export const newSeason = {
    ...(sprint&&id!=='cin'?[{name:'Sprint sıralaması',startsAt:time(raceDay,'19:00')}]:[]),
    {name:'Yarış',startsAt:time(raceDay,'20:00')}
   ],
-  results:id==='japonya'?suzukaResults:id==='bahreyn'?bahrainResults:id==='suudi-arabistan'?jeddahResults:[],
+  results:id==='japonya'?suzukaResults:id==='bahreyn'?bahrainResults:id==='suudi-arabistan'?jeddahResults:id==='miami'?miamiQualifying:[],
   ...(id==='cin'?china:{}),
   ...(id==='avustralya'?{
    telemetry:australia,

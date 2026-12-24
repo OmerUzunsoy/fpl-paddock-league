@@ -145,5 +145,13 @@ export function titleRace(ui){
   const el=root.querySelector('#odds');
   projection().then(result=>showOdds(el,team,result));
  }
- return {page,bind,prediction};
+ // Ana sayfa ve yarış ön izlemesi aynı simülasyonu paylaşır.
+ async function favourites(){
+  if(!next)return null;
+  const result=await projection();
+  const show=n=>pct(100*n/result.runs);
+  return drivers.map((p,i)=>({p,...result.next[i]})).sort((a,b)=>b.wins-a.wins||b.podiums-a.podiums)
+   .map(({p,wins,podiums})=>({p,wins,win:show(wins),podium:show(podiums)}));
+ }
+ return {page,bind,prediction,favourites};
 }
