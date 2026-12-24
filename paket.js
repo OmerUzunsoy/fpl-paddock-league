@@ -60,7 +60,7 @@ export function paketOyunu(o){
   let s=json(albumKey);
   // Yeni sürümde herkes sıfırdan başlar, kartlar da görevler de silinir.
   if(s.v!==edition){s={v:edition,day:today(),packs:3,rev:1};store(albumKey,JSON.stringify(s));}
-  for(const k of ['cards','shine','earned','did','claimed','got','out','back'])s[k]??={};
+  for(const k of ['cards','shine','earned','did','claimed','got','out','back','won'])s[k]??={};
   for(const k of ['packs','gold','dry'])s[k]??=0;
   s.risk??={n:0,won:0};
   s.opens??=0;
@@ -74,19 +74,22 @@ export function paketOyunu(o){
  const signed=()=>cloud.ready&&cloud.user()?.known?cloud.user().id:null;
  function push(){if(!signed())return;clearTimeout(timer);timer=setTimeout(pull,900);}
  const larger=(a={},b={})=>{const out={...a};for(const k in b)out[k]=Math.max(out[k]||0,b[k]);return out;};
- // Arenaya giden (out) ve dönen (back) kartlar deftere yazılır. Geride kalan albüm önce deftere yetişir, silinen kart geri gelmez.
+ // Arenaya giden (out), dönen (back) ve rakipten kazanılan (won) kartlar deftere yazılır. Geride kalan albüm önce deftere yetişir, silinen kart geri gelmez.
  function settle(x,y){
-  x={...x,cards:{...x.cards},shine:{...x.shine},out:{...x.out},back:{...x.back}};
-  const move=(id,n)=>{for(const e of y.out[id]||[]){const k=e.replace('*','');for(const list of e===k?[x.cards]:[x.cards,x.shine]){list[k]=(list[k]||0)+n;if(list[k]<1)delete list[k];}}};
-  for(const id in y.out)if(!x.out[id]){move(id,-1);x.out[id]=y.out[id];}
-  for(const id in y.back)if(!x.back[id]){move(id,1);x.back[id]=1;}
+  x={...x,cards:{...x.cards},shine:{...x.shine},out:{...x.out},back:{...x.back},won:{...x.won}};
+  const move=(keys,n)=>{for(const e of keys||[]){const k=e.replace('*','');for(const list of e===k?[x.cards]:[x.cards,x.shine])list[k]=(list[k]||0)+n;}};
+  for(const id in y.out)if(!x.out[id]){move(y.out[id],-1);x.out[id]=y.out[id];}
+  for(const id in y.back)if(!x.back[id]){move(y.out[id],1);x.back[id]=1;}
+  for(const id in y.won)if(!x.won[id]){move([y.won[id]],1);x.won[id]=y.won[id];}
+  // Sıfırın altı en sonda atılır, yoksa üst üste iki maçta fazladan kart doğar.
+  for(const list of [x.cards,x.shine])for(const k in list)if(list[k]<1)delete list[k];
   return x;
  }
  // İki cihazda ayrı ayrı oynanmışsa hiçbir kart kaybolmaz.
  function merge(a,b){
   a=settle(a,b);b=settle(b,a);
   const same=a.day===b.day,late=a.day>b.day?a:b;
-  return {...late,out:a.out,back:a.back,cards:larger(a.cards,b.cards),shine:larger(a.shine,b.shine),got:larger(a.got,b.got),opens:Math.max(a.opens||0,b.opens||0),risk:larger(a.risk,b.risk),
+  return {...late,out:a.out,back:a.back,won:a.won,cards:larger(a.cards,b.cards),shine:larger(a.shine,b.shine),got:larger(a.got,b.got),opens:Math.max(a.opens||0,b.opens||0),risk:larger(a.risk,b.risk),
    packs:Math.max(a.packs||0,b.packs||0),gold:Math.max(a.gold||0,b.gold||0),dry:Math.max(a.dry||0,b.dry||0),
    ...(same?{earned:larger(a.earned,b.earned),claimed:larger(a.claimed,b.claimed),did:{...b.did,...a.did}}:{})};
  }

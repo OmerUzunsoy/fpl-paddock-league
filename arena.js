@@ -1,4 +1,4 @@
-// VS arenası: iki üye beşer kartla girer, sırası gelen kartını kapalı koyup bir özellik söyler, kaybedenin beş kartı silinir.
+// VS arenası: iki üye beşer kartla girer, sırası gelen kartını kapalı koyup bir özellik söyler, kaybedenin beş kartı gider, biri kazananın olur.
 // Kurallar ve kapalı kart sunucudadır (supabase/arena.sql). Bu dosya yalnızca ekranı çizer.
 import * as cloud from './bulut.js';
 import {attributes} from './draft.js';
@@ -70,7 +70,7 @@ export function arenaOyunu(o,packs){
  /* ---- Görünüm ---- */
  const say=()=>error?`<p class="ar-error" role="alert">${esc(error)}</p>`:'';
  const names=list=>list.map(k=>cardOf(k)).filter(Boolean).map(c=>esc(packs.label(c)+' ('+packs.kind(c)+')')).join(', ');
- const rules=`<details class="pk-odds"><summary>Kurallar</summary><ul class="ar-rules"><li>İki taraf da albümünden beş pilot kartı koyar. Maç bitene kadar bu kartlar arenada durur.</li><li>İlk hamleyi kura belirler, sonra sıra değişir. Sırası gelen bir kartını kapalı koyar ve bir özellik söyler.</li><li>Rakip kartı görmeden, yalnızca özelliği bilerek kendi destesinden cevap verir. Büyük olan turu alır.</li><li>Her kart ve her özellik maçta bir kez kullanılır. Turlar eşitse toplam farka bakılır.</li><li>Kaybedenin beş kartı da albümünden silinir. Kazananın kartları geri döner, berabere biterse herkes kartını alır.</li><li>Sırası gelen 24 saat oynamazsa rakibi maçı alabilir.</li></ul></details>`;
+ const rules=`<details class="pk-odds"><summary>Kurallar</summary><ul class="ar-rules"><li>İki taraf da albümünden beş pilot kartı koyar. Maç bitene kadar bu kartlar arenada durur.</li><li>İlk hamleyi kura belirler, sonra sıra değişir. Sırası gelen bir kartını kapalı koyar ve bir özellik söyler.</li><li>Rakip kartı görmeden, yalnızca özelliği bilerek kendi destesinden cevap verir. Büyük olan turu alır.</li><li>Her kart ve her özellik maçta bir kez kullanılır. Turlar eşitse toplam farka bakılır.</li><li>Kaybedenin beş kartı da albümünden çıkar. Kazananın kartları geri döner, üstüne kaybedenin beş kartından biri kurayla onun olur.</li><li>Berabere biterse herkes kartını geri alır.</li><li>Sırası gelen 24 saat oynamazsa rakibi maçı alabilir.</li></ul></details>`;
 
  function builder(){
   const s=packs.album(),own=packs.cards().filter(c=>s.cards[c.key]);
@@ -82,7 +82,7 @@ export function arenaOyunu(o,packs){
  }
  function lobby(){
   const open=live.filter(m=>m.state==='open'&&fresh(m)&&(!m.rival||m.rival===me())),playing=live.filter(m=>m.state==='play');
-  return `<div class="ar-hero"><div><h2>Kartını ortaya koy</h2><p>Beş kart, beş tur. Kaybedenin kartları silinir.</p><button type="button" class="cta" data-act="build">Meydan oku</button></div><div class="ar-fan" aria-hidden="true"><i class="pk-back">FPL</i><b>VS</b><i class="pk-back">FPL</i></div></div>${say()}
+  return `<div class="ar-hero"><div><h2>Kartını ortaya koy</h2><p>Beş kart, beş tur. Kaybedenin kartları silinir, biri kazanana geçer.</p><button type="button" class="cta" data-act="build">Meydan oku</button></div><div class="ar-fan" aria-hidden="true"><i class="pk-back">FPL</i><b>VS</b><i class="pk-back">FPL</i></div></div>${say()}
    <h2>Bekleyen rakipler</h2>${open.length?`<ul class="ar-list">${open.map(m=>`<li class="${m.rival?'is-mine':''}"><div><strong>${esc(who(m.a))}</strong><small>${m.rival?'Sana meydan okudu · ':''}Deste gücü ${m.power_a}</small></div><button type="button" class="cta" data-join="${m.id}">Karşısına çık</button></li>`).join('')}</ul>`:'<p class="note">Şu an bekleyen yok. Meydan oku, ilk gelen rakibin olsun.</p>'}
    ${playing.length?`<h2>Süren maçlar</h2><ul class="ar-list">${playing.map(row).join('')}</ul>`:''}
    ${recent.length?`<h2>Son maçlar</h2><ul class="ar-list">${recent.map(row).join('')}</ul>`:''}${rules}`;
@@ -105,8 +105,8 @@ export function arenaOyunu(o,packs){
   return `<div class="r-head"><h2 role="status">${attributes[r.t]}: ${r.x>r.y?'bu tur senin':r.x<r.y?'bu tur rakibin':'berabere'}</h2><b>${tally(m)}</b></div>${strip(m)}${face(m,r)}<div class="tk-act"><button type="button" class="cta" data-act="next">${m.state==='done'?'Sonucu gör':'Devam'}</button></div>`;
  }
  function ended(){
-  const m=match,won=m.winner===me(),draw=!m.winner,list=names(hand?.deck||[]);
-  return `<div class="ar-end ${won?'is-won':draw?'':'is-lost'}"><h2 role="status">${won?'Kazandın!':draw?'Berabere':'Kaybettin'}</h2><b>${tally(m)}</b><p>${m.ended==='pes'?won?esc(who(foeOf(m)))+' maçtan çekildi. ':'Maçtan çekildin. ':m.ended==='sure'?won?'Rakibin süresi doldu. ':'24 saat içinde oynamadın. ':''}${won?esc(who(foeOf(m)))+' beş kartını kaybetti, seninkiler albümüne döndü.':draw?'Herkes kartını geri aldı.':'Silinen kartların: '+list+'.'}</p>
+  const m=match,won=m.winner===me(),draw=!m.winner,list=names(hand?.deck||[]),prize=m.prize&&cardOf(m.prize);
+  return `<div class="ar-end ${won?'is-won':draw?'':'is-lost'}"><h2 role="status">${won?'Kazandın!':draw?'Berabere':'Kaybettin'}</h2><b>${tally(m)}</b><p>${m.ended==='pes'?won?esc(who(foeOf(m)))+' maçtan çekildi. ':'Maçtan çekildin. ':m.ended==='sure'?won?'Rakibin süresi doldu. ':'24 saat içinde oynamadın. ':''}${won?esc(who(foeOf(m)))+' beş kartını kaybetti, seninkiler albümüne döndü.'+(prize?' Bu kart da artık senin:':''):draw?'Herkes kartını geri aldı.':'Giden kartların: '+list+'.'+(prize?' '+esc(who(foeOf(m)))+' bunlardan '+names([m.prize])+' kartını kaptı.':'')}</p>${won&&prize?`<div class="ar-prize">${packs.view(prize,m.prize!==prize.key)}</div>`:''}
    <div class="pk-buttons"><button type="button" class="cta" data-act="again">Yeni maç</button><button type="button" class="tk-turn" data-act="back">Arenaya dön</button></div></div>${strip(m)}`;
  }
  function play(){
@@ -124,7 +124,7 @@ export function arenaOyunu(o,packs){
  }
  function view(){
   if(!cloud.ready)return '<p class="note">Arena şu an kapalı.</p>';
-  if(!me())return `<div class="ar-hero"><div><h2>Kartını ortaya koy</h2><p>Beş kart, beş tur, gerçek rakip. Kaybedenin kartları silinir.</p>${cloud.user()||cloud.status().busy?'<p>Hesabın yükleniyor…</p>':'<button type="button" class="cta" data-login>Discord ile giriş yap</button>'}</div><div class="ar-fan" aria-hidden="true"><i class="pk-back">FPL</i><b>VS</b><i class="pk-back">FPL</i></div></div>${rules}`;
+  if(!me())return `<div class="ar-hero"><div><h2>Kartını ortaya koy</h2><p>Beş kart, beş tur, gerçek rakip. Kaybedenin kartları silinir, biri kazanana geçer.</p>${cloud.user()||cloud.status().busy?'<p>Hesabın yükleniyor…</p>':'<button type="button" class="cta" data-login>Discord ile giriş yap</button>'}</div><div class="ar-fan" aria-hidden="true"><i class="pk-back">FPL</i><b>VS</b><i class="pk-back">FPL</i></div></div>${rules}`;
   if(!loaded)return failed?'<p class="ar-error" role="alert">Arenaya bağlanılamadı, birazdan yeniden denenecek.</p>':'<p class="note" role="status">Arena yükleniyor…</p>';
   if(match){
    if(match.state==='open')return waiting();
