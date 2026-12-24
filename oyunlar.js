@@ -13,7 +13,7 @@ const ms=n=>(n/1000).toFixed(3).replace('.',',')+' sn';
 export const games=[
  {id:'kur',group:'lig',name:'Takımını kur',text:'Üç takım çıkar, birini al. Sonra pilotlar, patron ve mühendis. Ardından 24 yarışlık sezon oynanır.',show:s=>s+' puan',label:'En iyi sezon'},
  {id:'wordle',group:'lig',name:'FPL Wordle',text:'Her gün ligden bir isim. Altı tahminde bul.',show:s=>s+' gün',label:'En uzun seri'},
- {id:'paket',group:'lig',name:'Paket aç',text:'Nadir kartları yakala, görevleri ve takım setlerini tamamla.',show:s=>s+' kart',label:'Albümün'},
+ {id:'paket',board:'kasa',group:'lig',name:'Paket aç',text:'Şerit döner, kartın gelir. İkonları yakala, setleri tamamla.',show:s=>s+' kart',label:'Albümün'},
  {id:'duello',group:'lig',name:'Kart düellosu',text:'Beş kart, beş tur. Rakibinin kartını geç.',show:s=>s+' galibiyet',label:'En uzun seri'},
  {id:'gunun',group:'lig',name:'Günün pilotu',text:'Her gün yeni bir FPL pilotu, bulmak için beş tahmin.',show:s=>s+' gün',label:'En uzun seri'},
  {id:'draft',group:'lig',name:'FPL Draft',text:'Kart seç, ekibini kur, dört yarışlık elemeyi kazan.',show:s=>Math.floor(s/1000)+' galibiyet · '+s%1000+' güç',label:'En iyi seri'},
@@ -27,7 +27,9 @@ export const games=[
 ];
 const storeKey='fpl-oyun',dayKey='fpl-gunun';
 const json=k=>{try{return JSON.parse(load(k))||{};}catch{return {};}};
-const bestOf=id=>json(storeKey)[id]??null;
+// Oyun sıfırlanınca rekorlar yeni bir adla (board) tutulur, eskiler karışmaz.
+const boardOf=id=>games.find(g=>g.id===id).board||id;
+const bestOf=id=>json(storeKey)[boardOf(id)]??null;
 const better=(g,a,b)=>b==null||(g.low?a<b:a>b);
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul'}).format(new Date());
 const dayNumber=()=>Math.floor(Date.parse(today()+'T00:00:00Z')/864e5);
@@ -49,10 +51,10 @@ export function oyunlar(ui){
  function record(id,score,detail=''){
   lig.note(id,score);
   const g=games.find(x=>x.id===id),all=json(storeKey);
-  fresh=better(g,score,all[id]);
+  fresh=better(g,score,all[boardOf(id)]);
   if(fresh){
-   all[id]=score;save(storeKey,JSON.stringify(all));
-   if(cloud.ready&&cloud.user())cloud.saveScore(id,score,detail).then(()=>showBoard(id),console.error);
+   all[boardOf(id)]=score;save(storeKey,JSON.stringify(all));
+   if(cloud.ready&&cloud.user())cloud.saveScore(boardOf(id),score,detail).then(()=>showBoard(id),console.error);
   }
   return fresh;
  }
@@ -63,10 +65,10 @@ export function oyunlar(ui){
   if(!cloud.ready||!box)return;
   const g=games.find(x=>x.id===id);
   try{
-   let rows=await cloud.board(id,g.low);
+   let rows=await cloud.board(boardOf(id),g.low);
    // Girişten önce kırılan rekor, ilk açılışta hesaba yazılır.
    const mine=bestOf(id),who=cloud.user()?.id,saved=rows.find(r=>r.user_id===who);
-   if(who&&mine!=null&&(!saved||better(g,mine,+saved.score))&&!sent.has(id)){sent.add(id);await cloud.saveScore(id,mine).catch(console.error);rows=await cloud.board(id,g.low);}
+   if(who&&mine!=null&&(!saved||better(g,mine,+saved.score))&&!sent.has(id)){sent.add(id);await cloud.saveScore(boardOf(id),mine).catch(console.error);rows=await cloud.board(boardOf(id),g.low);}
    box.innerHTML=`<h2>Lig sıralaması</h2>${rows.length?`<ol>${rows.map(r=>`<li><span>${esc(r.profiles?cloud.person(r.profiles,nameOf).name:'')}</span><b>${g.show(+r.score)}</b></li>`).join('')}</ol>`:'<p>İlk skoru sen yaz.</p>'}${cloud.user()?'':'<p class="note">Skorunun burada görünmesi için <button type="button" class="f-link" data-login>Discord ile giriş yap</button>.</p>'}`;
   }catch(error){console.error(error);box.innerHTML='<p class="note">Lig sıralaması şu an yüklenemedi.</p>';}
  }
@@ -97,9 +99,9 @@ export function oyunlar(ui){
  const newRun=()=>({phase:'pick',squad:Array(5).fill(null),car:null,tactic:null,open:null,offer:null,round:0,rivals:draft.rivals(),tracks:draft.circuits(),wins:0});
  function cardView(c,role,marked){
   const metal=c.event?'etap':c.ovr>=75?'gold':c.ovr>=65?'silver':'bronze',key=marked||(role==null?[]:Object.keys(roles[role][2]).map(Number));
-  return `<div class="ovr-card ${metal}" style="--team:${colour(c.team)}"><div class="ovr-inlay"><div class="ovr-photo"><div><span class="d-ovr"><b>${c.ovr}</b><small>OVR</small></span>${teamLogo(ui.currentTeam(c.team))}</div><em>#${c.pilot.raceNumber}</em>${portrait(c.pilot,'ovr-face')}</div>
+  return `<div class="ovr-card ${metal}" style="--team:${colour(c.team)}"><div class="ovr-inlay"><div class="ovr-photo"><div><span class="d-ovr"><b>${c.ovr}</b><small>OVR</small></span>${teamLogo(ui.currentTeam(c.team))}</div>${c.pilot.raceNumber==null?'':`<em>#${c.pilot.raceNumber}</em>`}${c.art?`<img class="ovr-face" src="${c.art}" alt="">`:portrait(c.pilot,'ovr-face')}</div>
    <div class="ovr-name"><strong>${esc(name(c.pilot))}</strong><small>${c.sub?esc(c.sub):c.event?esc(c.event.name)+' etap kartı':esc(c.team)}</small></div>
-   <div class="ovr-attributes">${c.attributes.map((v,i)=>`<span class="d-metric${key.includes(i)?' is-key':''}"><b>${v}</b><small>${attributes[i]}</small></span>`).join('')}</div><div class="ovr-series"></div></div></div>`;
+   <div class="ovr-attributes">${c.attributes.map((v,i)=>`<span class="d-metric${key.includes(i)?' is-key':''}"><b>${v}</b><small>${(c.labels||attributes)[i]}</small></span>`).join('')}</div><div class="ovr-series">${c.foot||''}</div></div></div>`;
  }
  const dots=n=>`<span class="d-chem" aria-label="Uyum ${n} / 3">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
  function slotView(i){
