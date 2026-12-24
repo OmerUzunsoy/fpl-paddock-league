@@ -162,4 +162,34 @@ create policy "kilide kadar ekle" on public.predictions for insert to authentica
 create policy "kilide kadar degistir" on public.predictions for update to authenticated
  using(user_id=(select auth.uid()) and exists(select 1 from public.locks l where l.event_id=predictions.event_id and l.lock_at>now()))
  with check(user_id=(select auth.uid()) and exists(select 1 from public.locks l where l.event_id=predictions.event_id and l.lock_at>now()));
+-- 7) Takım patronları. Bir hesap ya pilottur ya patron, ikisi de değilse izleyicidir.
+alter table public.profiles add column boss_team text unique
+ check(boss_team in ('McLaren','Red Bull','Aston Martin','Haas','Williams','Ferrari','Mercedes','Alpine','Racing Bulls','Kick Sauber'));
+alter table public.profiles add constraint tek_rol check(pilot_id is null or boss_team is null);
+grant select(boss_team),update(boss_team) on public.profiles to authenticated;
+grant select(boss_team) on public.profiles to anon;
+
+-- Patron hedefi: takımın pazar yarışından alacağı puan. Kilide kadar gizli, yalnızca patronlar yazabilir.
+create table public.boss_targets(
+ user_id uuid not null references public.profiles(id) on delete cascade,
+ season int not null check(season=2),
+ event_id text not null references public.locks(event_id),
+ target int not null check(target between 0 and 43),
+ updated_at timestamptz not null default now(),
+ primary key(user_id,season,event_id)
+);
+create index boss_targets_event on public.boss_targets(event_id);
+alter table public.boss_targets enable row level security;
+revoke all on public.boss_targets from anon,authenticated;
+grant select on public.boss_targets to anon,authenticated;
+grant insert(user_id,season,event_id,target),update(user_id,season,event_id,target) on public.boss_targets to authenticated;
+create policy "kilitten sonra acik" on public.boss_targets for select
+ using(user_id=(select auth.uid()) or exists(select 1 from public.locks l where l.event_id=boss_targets.event_id and l.lock_at<=now()));
+create policy "patron kilide kadar ekler" on public.boss_targets for insert to authenticated
+ with check(user_id=(select auth.uid()) and exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.boss_team is not null)
+  and exists(select 1 from public.locks l where l.event_id=boss_targets.event_id and l.lock_at>now()));
+create policy "patron kilide kadar degistirir" on public.boss_targets for update to authenticated
+ using(user_id=(select auth.uid()) and exists(select 1 from public.locks l where l.event_id=boss_targets.event_id and l.lock_at>now()))
+ with check(user_id=(select auth.uid()) and exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.boss_team is not null)
+  and exists(select 1 from public.locks l where l.event_id=boss_targets.event_id and l.lock_at>now()));
 commit;
