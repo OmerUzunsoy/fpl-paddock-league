@@ -384,6 +384,8 @@ main:has(.pk-open){overflow-x:clip}
 @keyframes ar-prize{from{transform:scale(.3) rotateY(180deg);opacity:0}}
 .ar-rules{margin:10px 0;padding-left:20px;line-height:1.7}
 .o-tile small.is-hot{color:var(--red);font-weight:800}
+.tk-card.is-gizli{color:#d6ffe6;background:radial-gradient(80% 60% at 50% 32%,#0c6b38,#020705);box-shadow:inset 0 0 0 2px #39ff88,0 0 20px #39ff8890}
+.tk-card.is-gizli :is(strong,span,em,b){color:#d6ffe6}.tk-card.is-gizli .o-face{filter:grayscale(1) sepia(1) hue-rotate(82deg) saturate(2.1) contrast(1.12)}
 .tk-card.is-ikon{background:linear-gradient(170deg,#fff,#d9dbdf)}
 .tk-card.is-ikon :is(strong,span,em,b){color:#0b0b0d}.tk-card.is-ikon .o-face{filter:grayscale(1)}
 @media(max-width:760px){.ar-hero{padding:18px}.ar-fan{gap:6px}.ar-fan .pk-back{width:46px;font-size:.8rem}.ar-fan b{font-size:1.2rem}.ar-pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ar-hand{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ar-bar{flex-wrap:wrap;top:62px;gap:8px}.ar-attrs{grid-template-columns:repeat(4,minmax(0,1fr))}.ar-list .ar-score{grid-template-columns:1fr auto 1fr}.ar-score small{grid-column:1/-1;text-align:center}.ar-score small:empty{display:none}}

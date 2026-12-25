@@ -1,7 +1,7 @@
 // İkon kartları: Paket aç, FPL Draft, Takımını kur, Kart düellosu ve VS arenası aynı listeyi kullanır.
 // Puanlar elle verilir (hız, yarış, istikrar, lastik, sıralama, disiplin, start). Alt satırdaki sayılar gerçek sonuçlardan gelir.
 // Buradaki bir puan değişirse supabase/arena.sql içindeki arena_cards tablosu da güncellenir.
-import {currentPilots,seasonRoster} from './roster.js';
+import {currentPilots,seasonRoster,academyPilots} from './roster.js';
 import {L,championshipPoints} from './logic.js';
 import {newSeason} from './season.js';
 
@@ -23,3 +23,12 @@ function card(x){
   foot:`${points} puan · ${races.filter(r=>r.position===1).length} galibiyet · ${races.filter(r=>r.position&&r.position<=3).length} podyum`};
 }
 export const icons=list.map(card).filter(Boolean);
+export const zero={key:'x0',tier:5,secret:true,pilot:{...academyPilots[0],raceNumber:'??'},team:null,ovr:100,event:null,sub:'Admin Power',labels:Array(7).fill('????'),attributes:Array(7).fill(100),art:'assets/drivers/p8.webp'};
+export const zeroOdds=1e-4;
+export const shown=(c,v)=>c.secret?'??':v;
+// Dağıtılan her kart aynı küçük ihtimalle değişir. Aynı pilot elde iki kez bulunmaz.
+export function slip(list,taken=[]){
+ const i=list.findIndex(()=>Math.random()<zeroOdds),id=zero.pilot.id;
+ if(i>=0&&!taken.includes(id)&&!list.some((c,j)=>j!==i&&c.pilot.id===id))list[i]=zero;
+ return list;
+}

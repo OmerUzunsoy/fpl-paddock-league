@@ -6,6 +6,7 @@ import {forms,rounds,passStats} from './form.js';
 import {priceAt,currentRound,money} from './fantasy-puan.js';
 import {draftGame,roles,attributes,tactics,stages} from './draft.js';
 import {ligOyunlari} from './lig-oyunlari.js';
+import {shown} from './ikonlar.js';
 import * as cloud from './bulut.js';
 import {load,save,myPilot} from './pilotum.js';
 
@@ -99,17 +100,17 @@ export function oyunlar(ui){
  let run=null;
  const newRun=()=>({phase:'pick',squad:Array(5).fill(null),car:null,tactic:null,open:null,offer:null,round:0,rivals:draft.rivals(),tracks:draft.circuits(),wins:0});
  function cardView(c,role,marked,bare){
-  const metal=c.event?'etap':c.ovr>=75?'gold':c.ovr>=65?'silver':'bronze',key=marked||(role==null?[]:Object.keys(roles[role][2]).map(Number));
-  const html=`<div class="ovr-card ${metal}" style="--team:${colour(c.team)}"><div class="ovr-inlay"><div class="ovr-photo"><div><span class="d-ovr"><b>${c.ovr}</b><small>OVR</small></span>${teamLogo(ui.currentTeam(c.team))}</div>${c.pilot.raceNumber==null?'':`<em>#${c.pilot.raceNumber}</em>`}${c.art?`<img class="ovr-face" src="${c.art}" alt="">`:portrait(c.pilot,'ovr-face')}</div>
+  const metal=c.event?'etap':c.secret?'bronze':c.ovr>=75?'gold':c.ovr>=65?'silver':'bronze',key=marked||(role==null?[]:Object.keys(roles[role][2]).map(Number));
+  const html=`<div class="ovr-card ${metal}" style="--team:${colour(c.team)}"><div class="ovr-inlay"><div class="ovr-photo"><div><span class="d-ovr"><b>${shown(c,c.ovr)}</b><small>OVR</small></span>${teamLogo(ui.currentTeam(c.team))}</div>${c.pilot.raceNumber==null?'':`<em>#${c.pilot.raceNumber}</em>`}${c.art?`<img class="ovr-face" src="${c.art}" alt="">`:portrait(c.pilot,'ovr-face')}</div>
    <div class="ovr-name"><strong>${esc(name(c.pilot))}</strong><small>${c.sub?esc(c.sub):c.event?esc(c.event.name)+' etap kartı':esc(c.team)}</small></div>
-   <div class="ovr-attributes">${c.attributes.map((v,i)=>`<span class="d-metric${key.includes(i)?' is-key':''}"><b>${v}</b><small>${(c.labels||attributes)[i]}</small></span>`).join('')}</div><div class="ovr-series">${c.foot||''}</div></div></div>`;
+   <div class="ovr-attributes">${c.attributes.map((v,i)=>`<span class="d-metric${key.includes(i)?' is-key':''}"><b>${shown(c,v)}</b><small>${(c.labels||attributes)[i]}</small></span>`).join('')}</div><div class="ovr-series">${c.foot||''}</div></div></div>`;
   // İkonlar her oyunda siyah beyaz görünür. Paket aç kendi çerçevesini ekler.
-  return c.sub&&!bare?`<div class="pk-r is-ikon">${html}</div>`:html;
+  return c.sub&&!bare?`<div class="pk-r is-${c.secret?'gizli':'ikon'}">${html}</div>`:html;
  }
  const dots=n=>`<span class="d-chem" aria-label="Uyum ${n} / 3">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
  function slotView(i){
   const c=run.squad[i],[title,text]=roles[i];
-  return `<button type="button" class="d-slot${c?' is-full':''}" data-slot="${i}" ${c||run.phase!=='pick'?'disabled':''} style="--team:${c?colour(c.team):'transparent'}"><small>${title}</small>${c?`${portrait(c.pilot,'o-face')}<strong>${esc(name(c.pilot))}</strong><span><b>${Math.round(draft.power(c,i))}</b>${dots(draft.chemistry(run.squad,run.car,i))}</span>`:`<b class="d-plus" aria-hidden="true">+</b><strong>${text}</strong>`}</button>`;
+  return `<button type="button" class="d-slot${c?' is-full':''}" data-slot="${i}" ${c||run.phase!=='pick'?'disabled':''} style="--team:${c?colour(c.team):'transparent'}"><small>${title}</small>${c?`${portrait(c.pilot,'o-face')}<strong>${esc(name(c.pilot))}</strong><span><b>${shown(c,Math.round(draft.power(c,i)))}</b>${dots(draft.chemistry(run.squad,run.car,i))}</span>`:`<b class="d-plus" aria-hidden="true">+</b><strong>${text}</strong>`}</button>`;
  }
  function pitch(){
   const t=tactics.find(x=>x.id===run.tactic);
@@ -122,7 +123,7 @@ export function oyunlar(ui){
   if(run.open==null)return '';
   const kind=typeof run.open==='number'?'pilot':run.open;
   const head=kind==='pilot'?roles[run.open][0]+' pilotunu seç':kind==='car'?'Aracını seç':'Taktiğini seç';
-  return `<div class="d-offer" role="group" aria-label="${head}"><h2>${head}</h2>${kind==='pilot'?`<p class="note">Bu görevde ${Object.keys(roles[run.open][2]).map(i=>attributes[i]).join(' ve ')} önemli.</p>`:''}<div class="d-cards is-${kind}">${run.offer.map((o,i)=>kind==='pilot'?`<button type="button" data-take="${i}" aria-label="${esc(name(o.pilot))} · bu görevde ${Math.round(draft.power(o,run.open))}">${cardView(o,run.open)}<span>Görev gücü <b>${Math.round(draft.power(o,run.open))}</b></span></button>`:kind==='car'?`<button type="button" class="d-car" data-take="${i}" style="--team:${colour(o.team)}"><img src="${esc(o.car.car)}" alt=""><strong>${esc(o.team)}</strong><span>Güç <b>${o.power}</b> · ${run.squad.filter(c=>c?.team===o.team).length} pilotunla uyumlu</span></button>`:`<button type="button" class="d-tactic" data-take="${i}"><strong>${o.name}</strong><span>${o.text}</span></button>`).join('')}</div></div>`;
+  return `<div class="d-offer" role="group" aria-label="${head}"><h2>${head}</h2>${kind==='pilot'?`<p class="note">Bu görevde ${Object.keys(roles[run.open][2]).map(i=>attributes[i]).join(' ve ')} önemli.</p>`:''}<div class="d-cards is-${kind}">${run.offer.map((o,i)=>kind==='pilot'?`<button type="button" data-take="${i}" aria-label="${esc(name(o.pilot))} · bu görevde ${shown(o,Math.round(draft.power(o,run.open)))}">${cardView(o,run.open)}<span>Görev gücü <b>${shown(o,Math.round(draft.power(o,run.open)))}</b></span></button>`:kind==='car'?`<button type="button" class="d-car" data-take="${i}" style="--team:${colour(o.team)}"><img src="${esc(o.car.car)}" alt=""><strong>${esc(o.team)}</strong><span>Güç <b>${o.power}</b> · ${run.squad.filter(c=>c?.team===o.team).length} pilotunla uyumlu</span></button>`:`<button type="button" class="d-tactic" data-take="${i}"><strong>${o.name}</strong><span>${o.text}</span></button>`).join('')}</div></div>`;
  }
  function draftView(){
   run??=newRun();
@@ -139,8 +140,8 @@ export function oyunlar(ui){
   return `<div class="d-race"><header><div><small>${stages[run.round]}</small><h2>${raceFlag(event)}${esc(track[0])}</h2><p>${track[3]}</p></div><div class="d-versus"><span>Senin ekibin</span><b>${r.done?(gap>=0?'Kazandın':'Kaybettin'):r.step?signed(gap)+' sn':'Işıklar yanıyor'}</b><span>${esc(rival.team)}</span></div></header>
    <div class="d-road" style="--me:${50+pos*34}%;--you:${50-pos*34}%"><img class="is-me" src="${esc(run.car.car.car)}" alt="Senin aracın"><img src="${esc(rival.car.car.car)}" alt="${esc(rival.team)}"></div>
    <ol class="d-log">${r.log.map(l=>`<li><small>${l.title}</small><span>${l.html}</span><b class="${l.gap>=0?'gain':'loss'}">${signed(l.gap)} sn</b></li>`).join('')}</ol>
-   ${r.ask==='pit'?`<div class="d-ask"><h3>Pit stratejin?</h3><div><button type="button" data-pit="erken"><b>Erken gir</b><span>Tutarsa büyük kazanç, tutmazsa trafik</span></button><button type="button" data-pit="normal"><b>Plana uy</b><span>Risk yok, kazanç yok</span></button><button type="button" data-pit="uzun"><b>Uzat</b><span>${esc(name(run.squad[3].pilot))} · Lastik ${run.squad[3].attributes[3]}</span></button></div></div>`:''}
-   ${r.ask==='son'?`<div class="d-ask"><h3>Son turlar. ${gap>=0?'Öndesin':'Geridesin'}.</h3><div><button type="button" data-end="atak"><b>Saldır</b><span>${esc(name(run.squad[4].pilot))} · Yarış ${run.squad[4].attributes[1]}, Disiplin ${run.squad[4].attributes[5]}</span></button><button type="button" data-end="koru"><b>Tempoyu koru</b><span>Güvenli sürüş</span></button></div></div>`:''}
+   ${r.ask==='pit'?`<div class="d-ask"><h3>Pit stratejin?</h3><div><button type="button" data-pit="erken"><b>Erken gir</b><span>Tutarsa büyük kazanç, tutmazsa trafik</span></button><button type="button" data-pit="normal"><b>Plana uy</b><span>Risk yok, kazanç yok</span></button><button type="button" data-pit="uzun"><b>Uzat</b><span>${esc(name(run.squad[3].pilot))} · Lastik ${shown(run.squad[3],run.squad[3].attributes[3])}</span></button></div></div>`:''}
+   ${r.ask==='son'?`<div class="d-ask"><h3>Son turlar. ${gap>=0?'Öndesin':'Geridesin'}.</h3><div><button type="button" data-end="atak"><b>Saldır</b><span>${esc(name(run.squad[4].pilot))} · Yarış ${shown(run.squad[4],run.squad[4].attributes[1])}, Disiplin ${shown(run.squad[4],run.squad[4].attributes[5])}</span></button><button type="button" data-end="koru"><b>Tempoyu koru</b><span>Güvenli sürüş</span></button></div></div>`:''}
    ${r.done?`<button type="button" class="cta" data-act="${gap>=0?'next':'over'}">${gap>=0?(run.round===3?'Kupayı kaldır':'Sonraki tur'):'Sonucu gör'}</button>`:''}</div>`;
  }
  function endView(){

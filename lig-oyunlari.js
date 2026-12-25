@@ -4,6 +4,7 @@ import {newSeason} from './season.js';
 import {currentTeams} from './roster.js';
 import {racePoints} from './puan.js';
 import {attributes} from './draft.js';
+import {slip,shown} from './ikonlar.js';
 import {paketOyunu} from './paket.js';
 import {arenaOyunu} from './arena.js';
 
@@ -68,15 +69,15 @@ export function ligOyunlari(o){
   // İkonlar seyrek çıkar.
   const list=shuffle(draft.base.filter(c=>!taken.includes(c.key))).slice(0,3),rare=draft.icons.filter(c=>!taken.includes(c.pilot.id)&&!list.some(x=>x.key===c.pilot.id));
   if(rare.length&&Math.random()<.08)list[Math.floor(Math.random()*3)]=pick(rare);
-  return list;
+  return slip(list,taken);
  }
  function newBuild(){st={phase:'pick',step:0,picks:[],turns:2,offer:null};st.offer=offer();}
  function optionView(x,i){
   const n=st.step,team=ui.currentTeam(x.team);
   const inner=n===0?`<img src="${esc(x.car.car)}" alt=""><b>${x.power}</b><strong>${esc(x.team)}</strong><span>Araç gücü</span>`
    :n===3?`<i class="tk-crest">${teamLogo(team)}</i><strong>${esc(x.boss)}</strong><em>${x.style.name}</em><span>${x.style.text}</span>`
-   :`${face(x.pilot)}<b>${x.ovr}</b><strong>${esc(name(x.pilot))}</strong>${n===4?`<em>Strateji ${engineer(x)>=0?'+':'−'}${Math.abs(engineer(x)).toFixed(1).replace('.',',')}</em><span>Lastik ${x.attributes[3]} · İstikrar ${x.attributes[2]}</span>`:`<em>${esc(x.sub||x.team)}</em><span>Hız ${x.attributes[0]} · Yarış ${x.attributes[1]}</span>`}`;
-  return `<button type="button" class="tk-card${x.sub?' is-ikon':''}" data-pick="${i}" style="--team:${colour(x.team)};--i:${i}">${inner}</button>`;
+   :`${face(x.pilot)}<b>${shown(x,x.ovr)}</b><strong>${esc(name(x.pilot))}</strong>${n===4?`<em>Strateji ${x.secret?'??':(engineer(x)>=0?'+':'−')+Math.abs(engineer(x)).toFixed(1).replace('.',',')}</em><span>Lastik ${shown(x,x.attributes[3])} · İstikrar ${shown(x,x.attributes[2])}</span>`:`<em>${esc(x.sub||x.team)}</em><span>Hız ${shown(x,x.attributes[0])} · Yarış ${shown(x,x.attributes[1])}</span>`}`;
+  return `<button type="button" class="tk-card${x.secret?' is-gizli':x.sub?' is-ikon':''}" data-pick="${i}" style="--team:${colour(x.team)};--i:${i}">${inner}</button>`;
  }
  function crewView(){
   return `<ol class="tk-crew">${short.map((label,i)=>{const x=st.picks[i];
@@ -264,7 +265,7 @@ export function ligOyunlari(o){
  function hand(){
   const out=[];
   for(const c of shuffle([...draft.icons.filter(()=>Math.random()<.2),...draft.special.filter(()=>Math.random()<.35),...draft.base])){if(out.length===5)break;if(!out.some(x=>x.pilot.id===c.pilot.id))out.push(c);}
-  return out;
+  return slip(out);
  }
  const newDuel=(streak=0)=>({streak,rival:pick(pilots.filter(p=>p.id!==duel?.rival.id)),tests:shuffle(attributes.map((_,i)=>i)).slice(0,5),mine:hand(),foe:hand(),rounds:[],show:false,over:false});
  const tally=d=>d.rounds.reduce((n,r)=>n+Math.sign(r.gap),0);
@@ -276,7 +277,7 @@ export function ligOyunlari(o){
   const rival=`<p class="dl-rival">${portrait(d.rival,'b-face')}<span>Rakibin <b>${esc(name(d.rival))}</b></span></p>`;
   if(d.show||d.over)return head+strip+`<div class="dl-face"><div>${cardView(last.a,null,[last.test])}<span>Sen</span></div><b>${last.me} - ${last.them}</b><div>${cardView(last.b,null,[last.test])}<span>${esc(name(d.rival))}</span></div></div>
    <div class="tk-act">${d.over?`<p>${sum===0?`Turlar eşit, toplam fark ${margin>0?'+':''}${margin}.`:`Turlar ${d.rounds.filter(r=>r.gap>0).length} - ${d.rounds.filter(r=>r.gap<0).length}.`}${!d.won&&isFresh()?' Yeni rekor!':''}</p><button type="button" class="cta" data-act="${d.won?'nextduel':'newduel'}">${d.won?'Sıradaki rakip':'Yeniden başla'}</button>`:'<button type="button" class="cta" data-act="round">Sıradaki tur</button>'}</div>${d.over?bestLine('duello'):''}`;
-  return head+strip+rival+`<div class="d-cards dl-hand">${d.mine.map((c,i)=>`<button type="button" data-card="${i}" aria-label="${esc(name(c.pilot))}, ${attributes[test]} ${c.attributes[test]}">${cardView(c,null,[test])}</button>`).join('')}</div>
+  return head+strip+rival+`<div class="d-cards dl-hand">${d.mine.map((c,i)=>`<button type="button" data-card="${i}" aria-label="${esc(name(c.pilot))}, ${attributes[test]} ${shown(c,c.attributes[test])}">${cardView(c,null,[test])}</button>`).join('')}</div>
    <p class="note">Beş tur, beş özellik. Her kartı bir kez oynarsın, iyi kartını hangi özelliğe saklayacağını düşün. Turlar eşitse toplam farka bakılır.</p>${bestLine('duello')}`;
  }
  function duelClick(b){

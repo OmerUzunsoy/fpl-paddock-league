@@ -1,6 +1,6 @@
 // Paket aç: nadirlikler, görevler, setler ve kart albümü. Giriş yapan üyenin albümü hesabında da saklanır.
 import {currentTeams} from './roster.js';
-import {icons} from './ikonlar.js';
+import {icons,zero,zeroOdds} from './ikonlar.js';
 import {currentRound} from './fantasy-puan.js';
 import * as cloud from './bulut.js';
 
@@ -34,7 +34,6 @@ export function paketOyunu(o){
 
  /* ---- Kartlar ---- */
  const tierOf=c=>c.sub?4:c.kind==='patron'?1:c.kind==='arac'?c.ovr>=85?2:c.ovr>=75?1:0:c.event?c.ovr>=90?3:2:c.ovr>=76?2:c.ovr>=69?1:0;
- const zero={key:'x0',tier:5,pilot:{name:'Miras',raceNumber:'??'},team:null,ovr:'??',event:null,sub:'Admin Power',labels:Array(7).fill('????'),attributes:Array(7).fill('??'),art:'assets/drivers/p8.webp'};
  function all(){
   return cards??=[...icons,...draft.special,...draft.base,
    ...draft.cars.map(c=>({key:'arac-'+c.team,kind:'arac',team:c.team,car:c.car,ovr:c.power})),
@@ -200,7 +199,7 @@ export function paketOyunu(o){
  const any=list=>list[Math.floor(Math.random()*list.length)];
  function draw(gold,sure){
   const type=gold?'gold':'normal',row=odds[type],shine=Math.random()<shineOdds[type];
-  if(Math.random()<1e-3)return {c:zero,shine:false};
+  if(Math.random()<zeroOdds)return {c:zero,shine:false};
   let x=Math.random()*100,tier=row.findIndex(n=>(x-=n)<0);
   if(tier<0)tier=row.findLastIndex(n=>n>0);
   if(sure)tier=Math.max(3,tier);

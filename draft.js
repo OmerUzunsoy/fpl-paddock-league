@@ -3,7 +3,7 @@
 import {newSeason} from './season.js';
 import {currentPilots,currentTeams,academyPilots} from './roster.js';
 import {weights} from './driver-ratings.js';
-import {icons} from './ikonlar.js';
+import {icons,slip} from './ikonlar.js';
 
 export const attributes=['Hız','Yarış','İstikrar','Lastik','Sıralama','Disiplin','Start'];
 // [ad, açıklama, özellik ağırlıkları]
@@ -71,7 +71,7 @@ export function draftGame(ui){
   // İkonlar seyrek çıkar.
   const rare=icons.filter(c=>!taken.has(c.pilot.id)&&!out.some(o=>o.pilot.id===c.pilot.id));
   if(rare.length&&Math.random()<.08)out[out.length-1]=pick(rare);
-  return shuffle(out);
+  return slip(shuffle(out),[...taken]);
  }
  const carOptions=()=>shuffle(cars).slice(0,4),tacticOptions=()=>shuffle(tactics).slice(0,3);
  function rivals(){
