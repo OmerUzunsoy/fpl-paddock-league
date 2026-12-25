@@ -78,7 +78,8 @@ export const currentTeams = drivers.map(([name])=>{
 export const academyTeams=[{name:'Rodin Motorsport',series:'F2',color:'#d9b25e'}];
 export const academyPilots=[{
  id:'p8',name:'Miras Old',displayName:'Miras',gameName:'Miras',raceNumber:97,
- team:'Rodin Motorsport',academy:'McLaren',rosterStatus:'academy'
+ team:'Rodin Motorsport',academy:'McLaren',rosterStatus:'academy',
+ portrait:'assets/drivers/p8.webp',thumbnail:'assets/drivers/p8-thumb.webp',leaguePortrait:true
 }];
 export const currentTeam = name => currentTeams.find(t=>t.name===name) || academyTeams.find(t=>t.name===name) || team(name);
 export const seasonRoster = drivers.flatMap(([teamName,entries])=>entries.map(([id,displayName,raceNumber],i)=>{

@@ -255,7 +255,7 @@ function rankCell(rank,change=0) {
 function table(labels,rows,cls='') {
  return '<div class="table-wrap"><table class="'+cls+'"><thead><tr>'+labels.map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
 }
-const leaguePortraits=new Map(seasonRoster.filter(p=>p.leaguePortrait&&!hidden(p)).map(p=>[p.id,p]));
+const leaguePortraits=new Map([...seasonRoster,...academyPilots].filter(p=>p.leaguePortrait&&!hidden(p)).map(p=>[p.id,p]));
 const portraitEntry=p=>leaguePortraits.get(p?.id)||p;
 const portraitUrl = p => p?.thumbnail||p?.portrait?.replace('assets/', 'assets/portrait-');
 const portraitAlt = p => p.leaguePortrait ? nameOf(p.name) : p.representative ? 'Temsilî portre: '+p.representative : nameOf(p.name);
