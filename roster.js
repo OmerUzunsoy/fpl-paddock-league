@@ -70,8 +70,8 @@ const bosses={'Ferrari':'Nikilay L.','McLaren':'Mete Toprak','Aston Martin':'Ç�
 const departed=['umut-kaan-cin','p31','p32','efe-candan','talha-aydinlik'];
 // Bunların pilot kartı da paketlerden kalktı, sahibinde koleksiyon kartı olarak durur.
 const collectible=['p31','p32','efe-candan','talha-aydinlik'];
-// Kendi fotoğrafı olmayan pilot, aynı koltuğun önceki fotoğrafını kullanır.
-const photos={p12:'p32'};
+// Lig fotoğrafı olmayan pilot, takımının gerçek F1 pilotuyla temsil edilir: [fotoğraf dosyası, sürücü].
+const stand={p12:['lance-stroll-2026','Lance Stroll']};
 // Sezon içinde gelen pilot: yapay fantasy rakiplerinin onu seçebileceği ilk etap. Kilitli kadrolar sonradan değişmez.
 const joined={p12:7};
 
@@ -95,9 +95,9 @@ export const seasonRoster = drivers.flatMap(([teamName,entries])=>entries.map(([
   id, name:archive?.name||displayName, displayName, team:teamName,
   seat:i+1, raceNumber, active:!former, rosterStatus:former?'former':'confirmed',
   previousTeam:archive?.team ?? archive?.formerTeam ?? null, since:joined[id]||1,
-  portrait:`assets/drivers/${photos[id]||id}.webp`,
-  thumbnail:`assets/drivers/${photos[id]||id}-thumb.webp`,
-  leaguePortrait:true, archived:Boolean(archive),
+  portrait:stand[id]?`assets/${stand[id][0]}.webp`:`assets/drivers/${id}.webp`,
+  thumbnail:stand[id]?`assets/portrait-${stand[id][0]}.webp`:`assets/drivers/${id}-thumb.webp`,
+  leaguePortrait:!stand[id], representative:stand[id]?.[1]??archive?.representative, archived:Boolean(archive),
   ...(id==='efe-candan'?{gameName:'dacci06',archiveName:'dacci06'}:{})
  };
 }));
