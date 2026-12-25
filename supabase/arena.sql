@@ -254,7 +254,7 @@ end $$;
 -- Kadrodan ayrılan pilotların kartlarından ligde kaçar adet kaldığını döner. Liste roster.js içindeki collectible ile aynıdır.
 create function public.koleksiyon() returns table(kart text,adet int)
 language sql stable security definer set search_path='' as $$
- select k,sum((a.data->'cards'->>k)::int)::int from public.albums a cross join unnest(array['p31','p32','efe-candan']) k
+ select k,sum((a.data->'cards'->>k)::int)::int from public.albums a cross join unnest(array['p31','p32','efe-candan','talha-aydinlik']) k
  where a.data->'cards'->>k ~ '^[0-9]{1,4}$' and a.data->>'v'='5' group by k
 $$;
 revoke execute on function public.koleksiyon() from public,anon;
