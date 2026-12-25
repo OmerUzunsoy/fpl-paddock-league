@@ -200,7 +200,7 @@ export function paketOyunu(o){
  const any=list=>list[Math.floor(Math.random()*list.length)];
  function draw(gold,sure){
   const type=gold?'gold':'normal',row=odds[type],shine=Math.random()<shineOdds[type];
-  if(Math.random()<5e-5)return {c:zero,shine:false};
+  if(Math.random()<1e-4)return {c:zero,shine:false};
   let x=Math.random()*100,tier=row.findIndex(n=>(x-=n)<0);
   if(tier<0)tier=row.findLastIndex(n=>n>0);
   if(sure)tier=Math.max(3,tier);
