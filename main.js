@@ -492,9 +492,12 @@ function calendar(seasonKey){
   '<p>Sprint etapları, paylaşılan lig takvimindeki işaretleri izler.</p></details>'))+'</section>';
 }
 function newEventDetail(event,tab,fromResults=false){
- const qualified=event.results.some(r=>r.session==='Sıralama');
  if(tab==='Sıralama'&&!event.telemetry)tab='siralama';
- if(!event.completed&&!event.telemetry&&!(tab==='siralama'&&qualified)&&!(tab==='analiz'&&event.traces))return showcase.preview(event);
+ // Yarış yapılmadan önce girilen oturumlar kendi sekmelerinde görünür.
+ const early=event.completed||event.telemetry?[]:[['Sıralama','siralama','Q'],['Sprint','sprint',''],['Sprint sıralaması','sprint-siralama','SQ']].filter(([name])=>event.results.some(r=>r.session===name));
+ if(!event.completed&&!event.telemetry&&fromResults&&!tab&&early.length)tab=early[0][1];
+ const shown=early.find(([name,slug])=>tab===slug||tab===name);
+ if(!event.completed&&!event.telemetry&&!shown&&!(tab==='analiz'&&event.traces))return showcase.preview(event);
  const rankings=tab==='performans'?'<a class="back" href="#power-ranking">Power Ranking · Yarış seç</a>':'';
  if(event.id==='cin'||event.id==='japonya'||event.id==='bahreyn'||event.id==='suudi-arabistan'){
   const japan=event.id==='japonya';
@@ -519,11 +522,12 @@ function newEventDetail(event,tab,fromResults=false){
  const url=href(fromResults?'sonuclar':'yaris',event.id);
  const head=(fromResults?'':'<a class="back" href="#takvim/2">Yarış takvimi</a>')+heading(event.name,event.circuit||'Pist açıklanacak','2. SEZON',event)+
   (fromResults?resultsFilter(false,event.id):'')+
-  (event.traces?'<nav class="race-data-tabs" aria-label="Etap verileri"><a href="'+url+(qualified?'/siralama':'')+'"'+(tab==='analiz'?'':' aria-current="page"')+'>'+(event.results.some(r=>r.session==='Sıralama')?'Sıralama':'Program ve sonuçlar')+'</a><a href="'+url+'/analiz"'+(tab==='analiz'?' aria-current="page"':'')+'>Hızlı tur analizi</a></nav>':'');
+  (early.length||event.traces?'<nav class="race-data-tabs" aria-label="Etap verileri">'+[...early.map(([name,slug])=>[slug,name]),...(early.length?[]:[['','Program ve sonuçlar']]),...(event.traces?[['analiz','Hızlı tur analizi']]:[])].map(([slug,name])=>'<a href="'+url+(slug?'/'+slug:'')+'"'+((tab==='analiz'?slug==='analiz':shown?slug===shown[1]:!slug)?' aria-current="page"':'')+'>'+name+'</a>').join('')+'</nav>':'');
  if(tab==='analiz'&&event.traces)return head+analysisShell();
- const qualifying=event.results.filter(r=>r.session==='Sıralama');
- if(!event.completed&&qualifying.length){
-  return head+sessionTable(qualifying,'Sıralama','Q',false,shortDate(sessions.find(s=>s.name==='Sıralama'))+(qualifying.every(r=>r.times?.length===1)?' · Tek seans · ':' · ')+qualifying.length+' pilot',event.traces?url:null,{table,rankCell,resultDriver,resultTeam});
+ if(shown){
+  const [name,,prefix]=shown,rows=event.results.filter(r=>r.session===name),at=sessions.find(s=>s.name===name&&s.startsAt);
+  const info=event.notes?.[name]||(at?shortDate(at)+' · ':'')+(rows.every(r=>r.times?.length===1)?'Tek seans · ':'')+rows.length+' pilot';
+  return head+(name==='Sprint'?raceTools(event,'Sprint'):'')+sessionTable(rows,name,prefix,name==='Sprint',info,event.traces?url:null,{table,rankCell,resultDriver,resultTeam});
  }
  return head+
   '<section class="profile-section"><h2>Oturum programı</h2>'+table(['Oturum','Türkiye saati'],program.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.label||raceDateLabel(s)+' · '+raceTimeLabel(s))+'</td></tr>'))+
@@ -942,7 +946,7 @@ const showcase=vitrin({...insightsUI,fantasyBlock:()=>oracle.block()+league.bloc
 function raceTools(event,tab){
  const sprint=['sprint','Sprint'].includes(tab);
  const label=sprint?'Sprint':'Yarış';
- return '<div class="pit-tools">'+(event.telemetry&&!sprint&&tab!=='akis'?'<a href="#sonuclar/'+event.id+'/akis">▶ Yarışı tur tur oynat</a>':'')+(!event.archived?'<a href="#oduller/'+event.id+'">Yarış ödülleri ↗</a><a href="#karsilastir/p1/p2/'+event.id+'">Pilotları karşılaştır</a>':'')+
+ return '<div class="pit-tools">'+(event.telemetry&&!sprint&&tab!=='akis'?'<a href="#sonuclar/'+event.id+'/akis">▶ Yarışı tur tur oynat</a>':'')+(!event.archived&&(event.completed||event.telemetry)?'<a href="#oduller/'+event.id+'">Yarış ödülleri ↗</a><a href="#karsilastir/p1/p2/'+event.id+'">Pilotları karşılaştır</a>':'')+
   '<button type="button" data-poster="'+label+'">↓ '+label+' hikâyesini indir · PNG</button></div>';
 }
 function hallPage(){

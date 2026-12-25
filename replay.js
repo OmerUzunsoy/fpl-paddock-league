@@ -1,6 +1,5 @@
 import {ghostClock,elapsed} from './ghost.js';
-import {traceColors} from './lap-analysis.js';
-const phase=file=>file.match(/-(s?q[123]?)\.json$/i)?.[1].toUpperCase()||'Yarış';
+import {traceColors,label as phase} from './lap-analysis.js';
 const controls=[['duo','İkili'],['a','Takip A'],['b','Takip B'],['cabin','Araç içi A'],['tv','TV'],['free','Serbest'],['wide','Kuş bakışı']];
 const mm=v=>Math.round(v).toLocaleString('tr-TR')+' m';
 export function replayPage(event){

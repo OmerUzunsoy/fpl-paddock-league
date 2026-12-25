@@ -35,7 +35,7 @@ function driverLines(e){
   if(!r.pilotId||absent(r))continue;
   if(!lines.has(r.pilotId))lines.set(r.pilotId,[]);
   if(r.session==='Sıralama'){
-   if(['NT','DSQ'].includes(r.status)||r.gapMs===null)add(r,'Sıralama','Süre yok',-5);
+   if(['NT','DSQ'].includes(r.status)||r.gapMs===null)add(r,'Sıralama',r.status==='DSQ'?'Diskalifiye':'Süre yok',-5);
    else if(r.position<=10)add(r,'Sıralama','P'+r.position,11-r.position);
   }
   if(r.session==='Sprint'){

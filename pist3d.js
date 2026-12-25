@@ -10,6 +10,7 @@ const themes={
  'cin':{...day,zenith:'#5f86ad',sky:'#9dbdd3',horizon:'#dfe5e6',haze:.0017,cloud:.7,sunPower:2.7,hills:0,towers:60,trees:1700},
  'japonya':{...day,trees:3600,hills:38,cloud:.46,wheel:true},
  'bahreyn':{...night,half:7.3,wall:17,wallOut:30,ground:'sand',soil:[.3,.215,.125],soil2:[.36,.27,.17],apron:.19,tree:'palm',trees:190,hills:9,towers:14},
+ 'miami':{...day,half:7,wall:10.5,wallOut:15,street:true,tree:'palm',trees:900,hills:0,towers:60,cloud:.4},
  'suudi-arabistan':{...night,half:6.6,wall:8.9,wallOut:11.5,street:true,ground:'sand',soil:[.17,.145,.11],soil2:[.22,.19,.145],tree:'palm',trees:520,hills:0,towers:150},
 };
 export const themeFor=id=>themes[id]||day;

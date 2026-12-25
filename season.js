@@ -10,7 +10,7 @@ import bahrainRace from './bahrain-race.js';
 import {bahrainQualifying} from './bahrain.js';
 import {japanQualifying} from './japan.js';
 import {china} from './china.js';
-import {miamiQualifying} from './miami.js';
+import {miami} from './miami.js';
 
 const jeddahResults=[...jeddahQualifying,...jeddahRace.drivers.map(({name,pilotId,team,position,grid,status,points})=>
  ({name,pilotId,team,position,grid,status,points,session:'Yarış'}))];
@@ -71,13 +71,13 @@ export const newSeason = {
   ...(id==='cin'?{photo:'assets/shanghai-sprint.webp'}:{}),
   startsAt:time(raceDay,'20:00'), completed:i<5, hasSprint:Boolean(sprint),
   sessions:[
-   ...(id==='cin'?[{name:'Sprint sıralaması',label:'11 Aralık · Tamamlandı'},{name:'Sprint',label:'11 Aralık · Tamamlandı'}]:[]),
-   {name:'Sıralama',startsAt:time(qualifyingDay,'21:00'),...(id==='japonya'?{label:'15 Aralık · Tamamlandı'}:id==='suudi-arabistan'?{label:'22 Aralık · Tamamlandı'}:id==='bahreyn'?{label:'18 Aralık · Tamamlandı'}:{})},
-   ...(sprint&&id!=='cin'?[{name:'Sprint sıralaması',startsAt:time(raceDay,'19:00')}]:[]),
+   ...(id==='cin'||id==='miami'?['Sprint sıralaması','Sprint'].map(name=>({name,label:(id==='cin'?11:25)+' Aralık · Tamamlandı'})):[]),
+   {name:'Sıralama',startsAt:time(qualifyingDay,'21:00'),...(id==='japonya'?{label:'15 Aralık · Tamamlandı'}:id==='suudi-arabistan'?{label:'22 Aralık · Tamamlandı'}:id==='bahreyn'?{label:'18 Aralık · Tamamlandı'}:id==='miami'?{label:'25 Aralık · Tamamlandı'}:{})},
+   ...(sprint&&id!=='cin'&&id!=='miami'?[{name:'Sprint sıralaması',startsAt:time(raceDay,'19:00')}]:[]),
    {name:'Yarış',startsAt:time(raceDay,'20:00')}
   ],
-  results:id==='japonya'?suzukaResults:id==='bahreyn'?bahrainResults:id==='suudi-arabistan'?jeddahResults:id==='miami'?miamiQualifying:[],
-  ...(id==='cin'?china:{}),
+  results:id==='japonya'?suzukaResults:id==='bahreyn'?bahrainResults:id==='suudi-arabistan'?jeddahResults:[],
+  ...(id==='cin'?china:id==='miami'?miami:{}),
   ...(id==='avustralya'?{
    telemetry:australia,
    traces:['avustralya-yaris.json'],

@@ -13,7 +13,7 @@ GitHub Pages, `main` dalındaki kök dizini kullanır. Site statik dosyalardan o
 ## Veriler
 
 - `roster.js` ve `season.js` güncel kadroları ve takvimi tanımlar. Sezon içinde ayrılan pilot silinmez, `departed` listesine yazılır: eski sonuçları kalır, klasmandan ve oyunlardan çıkar. `collectible` listesine de yazılırsa pilot kartı paketlerden kalkar ve sahibinde koleksiyon kartı olur. O zaman `supabase/arena.sql` içindeki `koleksiyon` işlevine eklenir, `arena_cards` tablosundan silinir.
-- `china.js` ve `australia-weekend.js` oturum sonuçlarını içerir.
+- `china.js`, `miami.js` ve `australia-weekend.js` oturum sonuçlarını içerir.
 - `lap-analysis.js` karşılaştırma verilerini seçilen oturumun JSON dosyasından okur.
 - [İlk sezonun yarış analizleri](https://omeruzunsoy.github.io/fpl-paddock-league/analiz/) eski bağlantıda erişilebilir.
 

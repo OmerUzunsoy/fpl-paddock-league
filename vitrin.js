@@ -126,12 +126,14 @@ export function vitrin(ui){
     ${gain?`<i class="b-move ${gain>0?'up':'down'}" title="Starta göre">${gain>0?'▲':'▼'}${Math.abs(gain)}</i>`:'<i></i>'}
     <b class="s-value">${timed?(r.bestLapMs?lapClock(r.bestLapMs):'Süresiz'):done?(r.points??0)+' p':esc(r.status==='DNP'?'Yok':r.status)}</b></li>`;}).join('')}</ol>`;
  }
- function sheet(event){
-  if(!event.completed&&!event.archived)return `<div class="shell"><div class="block-head"><h2>${esc(event.name)} ön izlemesi</h2><a href="#yaris/${event.id}">Etap sayfası</a></div>${previewSections(event)}</div>`;
+ function sheetTabs(event){
   const list=sheetSessions(event);
+  return list.length?`<div class="calc-tabs" role="group" aria-label="Oturum"${list.length>1?'':' hidden'}>${list.map((s,i)=>`<button type="button" data-sheet-session="${esc(s)}" aria-pressed="${!i}">${esc(s)}</button>`).join('')}</div><div data-sheet-rows>${sheetRows(event,list[0])}</div>`:'';
+ }
+ function sheet(event){
+  if(!event.completed&&!event.archived)return `<div class="shell"><div class="block-head"><h2>${esc(event.name)} ön izlemesi</h2><a href="#yaris/${event.id}">Etap sayfası</a></div>${sheetTabs(event)}${previewSections(event)}</div>`;
   return `<div class="shell"><div class="block-head"><h2>${esc(event.name)} sonucu</h2><a href="#sonuclar/${event.id}">Tüm ayrıntılar</a></div>
-   ${ui.predictionNote(event)}${list.length>1?`<div class="calc-tabs" role="group" aria-label="Oturum">${list.map((s,i)=>`<button type="button" data-sheet-session="${esc(s)}" aria-pressed="${!i}">${esc(s)}</button>`).join('')}</div>`:''}
-   <div data-sheet-rows>${sheetRows(event,list[0])}</div></div>`;
+   ${ui.predictionNote(event)}${sheetTabs(event)}</div>`;
  }
 
  // Sıralama bittiğinde görünür, yarış sonucu girilince kalkar.
@@ -170,7 +172,11 @@ export function vitrin(ui){
     '<p class="note">Ligimiz bu pistte ilk kez yarışacak.</p>'}</section>
   </div>`;
  }
- const preview=event=>hero(event,{preview:true})+gridBlock(event)+'<div class="shell">'+previewSections(event)+'</div>';
+ const early=event=>{
+  const list=sheetSessions(event).map(s=>[s,{'Sıralama':'siralama','Sprint':'sprint','Sprint sıralaması':'sprint-siralama'}[s]]).filter(x=>x[1]);
+  return list.length?`<section class="shell"><div class="block-head"><h2>${esc(event.name)} oturumları</h2><span>${list.map(([s,slug])=>`<a href="#sonuclar/${event.id}/${slug}">${esc(s)}</a>`).join('')}</span></div>${sheetTabs(event)}</section>`:'';
+ };
+ const preview=event=>hero(event,{preview:true})+gridBlock(event)+early(event)+'<div class="shell">'+previewSections(event)+'</div>';
 
  function calendarFile(event){
   const stamp=iso=>new Date(iso).toISOString().replace(/[-:]|\.\d{3}/g,'');
@@ -248,8 +254,9 @@ export function vitrin(ui){
    if(e.target.closest('[data-sheet]'))openSheet(panel.hidden,true);
    const tab=e.target.closest('[data-sheet-session]');
    if(!tab)return;
-   panel.querySelectorAll('[data-sheet-session]').forEach(b=>b.setAttribute('aria-pressed',String(b===tab)));
-   panel.querySelector('[data-sheet-rows]').innerHTML=sheetRows(shown,tab.dataset.sheetSession);
+   const group=tab.parentElement;
+   group.querySelectorAll('[data-sheet-session]').forEach(b=>b.setAttribute('aria-pressed',String(b===tab)));
+   group.nextElementSibling.innerHTML=sheetRows(shown,tab.dataset.sheetSession);
    ui.pilotum.mark(root);
   },{signal:controller.signal});
   const list=root.querySelector('.season-strip ol');
