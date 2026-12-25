@@ -317,7 +317,8 @@ main:has(.pk-open){overflow-x:clip}
 .pk-r.is-gizli .ovr-card{color:#d6ffe6;background:linear-gradient(120deg,#39ff88,#04331a 30%,#39ff88 50%,#04331a 70%,#39ff88) 0 0/300% 100%;animation:pk-rim 4s linear infinite}
 @keyframes pk-rim{to{background-position:300% 0}}
 .pk-r.is-gizli .ovr-inlay{background:#020705}
-.oyunlar .pk-r.is-gizli .ovr-photo{background:repeating-linear-gradient(0deg,#39ff8814 0 1px,#0000 1px 5px),radial-gradient(70% 80% at 64% 56%,#0c6b38,#020705)}
+.pk-r.is-gizli .ovr-photo .ovr-face{height:83%;filter:grayscale(1) sepia(1) hue-rotate(82deg) saturate(2.1) contrast(1.12) drop-shadow(0 0 1.2cqw #39ff88)}
+.oyunlar .pk-r.is-gizli .ovr-photo{background:url(assets/x0.svg) 29cqw 1cqw/66cqw auto no-repeat,repeating-linear-gradient(0deg,#39ff8814 0 1px,#0000 1px 5px),radial-gradient(70% 80% at 64% 56%,#0c6b38,#020705)}
 .oyunlar .pk-r.is-gizli .ovr-name{background:#020705;color:#39ff88;border-top-color:#39ff88}
 .oyunlar .pk-r.is-gizli .ovr-name small{color:#d6ffe6}
 .pk-r.is-gizli .ovr-series{border-top-color:#39ff8855}

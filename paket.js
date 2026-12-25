@@ -5,10 +5,10 @@ import {currentRound} from './fantasy-puan.js';
 import * as cloud from './bulut.js';
 
 // edition artınca herkesin albümü bir kez sıfırlanır.
-const albumKey='fpl-album',edition=5,lucky=100,swap=10,swapGold=30;
+const albumKey='fpl-album',edition=5,lucky=150,swap=10,swapGold=30;
 export const tiers=[['yaygin','Yaygın'],['nadir','Nadir'],['epik','Epik'],['efsane','Efsane'],['ikon','İkon'],['gizli','????'],['koleksiyon','Koleksiyon']];
 // Her paketten tek kart çıkar: yaygın, nadir, epik, efsane, ikon yüzdeleri.
-const odds={normal:[74,20,5.3,.6,.1],gold:[0,75,21.5,3.2,.3]},shineOdds={normal:.04,gold:.1};
+const odds={normal:[82,14.5,3.1,.35,.05],gold:[0,84,14,1.8,.2]},shineOdds={normal:.025,gold:.06};
 const pool=[
  {id:'trafik',goal:25,text:'Trafik oyununda tek seferde 25 araç geç'},
  {id:'fren',goal:200,text:'Geç fren oyununda 200 puan topla'},
@@ -34,7 +34,7 @@ export function paketOyunu(o){
 
  /* ---- Kartlar ---- */
  const tierOf=c=>c.sub?4:c.kind==='patron'?1:c.kind==='arac'?c.ovr>=85?2:c.ovr>=75?1:0:c.event?c.ovr>=90?3:2:c.ovr>=76?2:c.ovr>=69?1:0;
- const zero={key:'x0',tier:5,pilot:{name:'Miras',raceNumber:'??'},team:null,ovr:'??',event:null,sub:'Admin Power',labels:Array(7).fill('????'),attributes:Array(7).fill('??'),art:'assets/x0.svg'};
+ const zero={key:'x0',tier:5,pilot:{name:'Miras',raceNumber:'??'},team:null,ovr:'??',event:null,sub:'Admin Power',labels:Array(7).fill('????'),attributes:Array(7).fill('??'),art:'assets/drivers/p8.webp'};
  function all(){
   return cards??=[...icons,...draft.special,...draft.base,
    ...draft.cars.map(c=>({key:'arac-'+c.team,kind:'arac',team:c.team,car:c.car,ovr:c.power})),
@@ -200,7 +200,7 @@ export function paketOyunu(o){
  const any=list=>list[Math.floor(Math.random()*list.length)];
  function draw(gold,sure){
   const type=gold?'gold':'normal',row=odds[type],shine=Math.random()<shineOdds[type];
-  if(Math.random()<1e-4)return {c:zero,shine:false};
+  if(Math.random()<5e-5)return {c:zero,shine:false};
   let x=Math.random()*100,tier=row.findIndex(n=>(x-=n)<0);
   if(tier<0)tier=row.findLastIndex(n=>n>0);
   if(sure)tier=Math.max(3,tier);
@@ -230,7 +230,7 @@ export function paketOyunu(o){
  const party=t=>`<div class="pk-party is-${tiers[t][0]}" aria-hidden="true"><strong>${t>4?'????':tiers[t][1].toLocaleUpperCase('tr')+'!'}</strong>${Array.from({length:t>3?70:40},(_,i)=>`<i style="--x:${Math.random().toFixed(3)};--d:${(Math.random()*1.1).toFixed(2)}s;--s:${(.7+Math.random()).toFixed(2)};--c:${i%3}"></i>`).join('')}</div>`;
 
  /* ---- Riske at: beş kart gider, tutarsa bir üst nadirlikten kart gelir ---- */
- const chances=[40,25,15,8];
+ const chances=[30,18,10,5];
  let risk={tier:0,pick:[],run:null};
  const left=(s,c)=>(s.cards[c.key]||0)-risk.pick.filter(k=>k===c.key).length;
  function riskView(s){
@@ -320,7 +320,7 @@ export function paketOyunu(o){
    <div class="pk-trade"><h3>Tekrar kartların: ${extra}</h3><button type="button" class="tk-turn" data-act="trade" ${extra>=swap?'':'disabled'}>${swap} tekrar → paket</button><button type="button" class="tk-turn" data-act="tradegold" ${extra>=swapGold?'':'disabled'}>${swapGold} tekrar → altın paket</button></div></div>
    <div class="calc-tabs pk-tabs" role="group" aria-label="Bölüm">${[['gorev','Görevler',wait.quest],['risk','Riske at',0],['set','Setler',wait.set],['album','Albüm '+size(s)+'/'+all().length,0]].map(([id,n,k])=>`<button type="button" data-tab="${id}" aria-pressed="${tab===id}">${n}${k?` <b aria-label="${k} ödül bekliyor">${k}</b>`:''}</button>`).join('')}</div>
    ${tab==='risk'?riskView(s):tab==='set'?setView(s):tab==='album'?albumView(s):questView(s)}
-   <details class="pk-odds"><summary>Çıkma ihtimalleri</summary><div class="table-wrap"><table class="f-table"><thead><tr><th>Kart</th>${tiers.slice(0,5).map(t=>`<th>${t[1]}</th>`).join('')}</tr></thead><tbody>${[['Paket',odds.normal],['Altın paket',odds.gold]].map(([n,r])=>`<tr><td>${n}</td>${r.map(x=>`<td>${x?'%'+String(x).replace('.',','):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Her paketten bir kart çıkar. Kart normal pakette %4, altın pakette %10 ihtimalle parlak gelir. ${lucky} paket boyunca efsane çıkmazsa sonraki kesin efsane verir. Tekrarları pakete çevirince en düşük nadirlikten başlanır.</p></details>
+   <details class="pk-odds"><summary>Çıkma ihtimalleri</summary><div class="table-wrap"><table class="f-table"><thead><tr><th>Kart</th>${tiers.slice(0,5).map(t=>`<th>${t[1]}</th>`).join('')}</tr></thead><tbody>${[['Paket',odds.normal],['Altın paket',odds.gold]].map(([n,r])=>`<tr><td>${n}</td>${r.map(x=>`<td>${x?'%'+String(x).replace('.',','):'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Her paketten bir kart çıkar. Kart normal pakette %${String(shineOdds.normal*100).replace('.',',')}, altın pakette %${shineOdds.gold*100} ihtimalle parlak gelir. ${lucky} paket boyunca efsane çıkmazsa sonraki kesin efsane verir. Tekrarları pakete çevirince en düşük nadirlikten başlanır.</p></details>
    <p class="note">${saved||(signed()?'Albümün hesabında saklanıyor, başka cihazdan da açabilirsin.':'Albümün şimdilik yalnızca bu tarayıcıda. ')}${cloud.ready&&!cloud.user()?'Kaybolmaması için <button type="button" class="f-link" data-login>Discord ile giriş yap</button>.':''} Lig sıralaması farklı kart sayısını gösterir, parlaklar ayrıca sayılır.</p>${bestLine('paket')}`;
  }
  function click(b){
