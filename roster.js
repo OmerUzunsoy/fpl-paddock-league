@@ -13,6 +13,7 @@ const drivers = [
  ]],
  ['Aston Martin', [
   ['p27','Fatih Arslantaş',46],
+  ['p12','Arda A.',57],
   ['p32','Ömer Asarkaya',26]
  ]],
  ['Haas', [
@@ -63,12 +64,16 @@ const cars = {
  'Kick Sauber':['kick-sauber','C45']
 };
 
-// Discord'daki takımlar kanalından, 25 Aralık 2026. Listede yazmayan takımın patronu yoktur.
+// Discord'daki takımlar kanalından, 26 Aralık 2026. Listede yazmayan takımın patronu yoktur.
 const bosses={'Ferrari':'Nikilay L.','McLaren':'Mete Toprak','Aston Martin':'Çınar Ulu','Alpine':'Alper Sağ','Williams':'Civan Demir'};
 // Sezon içinde F1 koltuğundan ayrılanlar. Klasmanda, oyunlarda ve kadro seçiminde görünmezler.
-const departed=['umut-kaan-cin','p31','p32','efe-candan'];
+const departed=['umut-kaan-cin','p31','p32','efe-candan','talha-aydinlik'];
 // Bunların pilot kartı da paketlerden kalktı, sahibinde koleksiyon kartı olarak durur.
-const collectible=['p31','p32','efe-candan'];
+const collectible=['p31','p32','efe-candan','talha-aydinlik'];
+// Fotoğrafı henüz gelmeyenler kasklı çizimle görünür. Fotoğraf eklenince buradan silinir.
+const drawn=['p12'];
+// Sezon içinde gelen pilot: yapay fantasy rakiplerinin onu seçebileceği ilk etap. Kilitli kadrolar sonradan değişmez.
+const joined={p12:7};
 
 export const currentTeams = drivers.map(([name])=>{
  const [asset,model]=cars[name];
@@ -89,9 +94,9 @@ export const seasonRoster = drivers.flatMap(([teamName,entries])=>entries.map(([
   ...archive,
   id, name:archive?.name||displayName, displayName, team:teamName,
   seat:i+1, raceNumber, active:!former, rosterStatus:former?'former':'confirmed',
-  previousTeam:archive?.team ?? null,
-  portrait:`assets/drivers/${id}.webp`,
-  thumbnail:`assets/drivers/${id}-thumb.webp`,
+  previousTeam:archive?.team ?? archive?.formerTeam ?? null, since:joined[id]||1,
+  portrait:`assets/drivers/${id}.${drawn.includes(id)?'svg':'webp'}`,
+  thumbnail:`assets/drivers/${id}${drawn.includes(id)?'.svg':'-thumb.webp'}`,
   leaguePortrait:true, archived:Boolean(archive),
   ...(id==='efe-candan'?{gameName:'dacci06',archiveName:'dacci06'}:{})
  };

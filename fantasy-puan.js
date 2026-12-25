@@ -188,7 +188,7 @@ export function walk(entries,until=Infinity){
 
 // Verilen puanlamaya göre bütçeye sığan en iyi kadro. base verilirse en fazla limit kadar değişiklik yapar.
 export function bestSquad(round,value,{budget=startBudget,base=null,limit=Infinity}={}){
- const pool=pilots.map(p=>({id:p.id,price:priceAt(p.id,round),v:value(p.id),old:base&&members(base).includes(p.id)?0:1})).sort((a,b)=>b.v-a.v);
+ const pool=pilots.filter(p=>(p.pilot.since||1)<=round).map(p=>({id:p.id,price:priceAt(p.id,round),v:value(p.id),old:base&&members(base).includes(p.id)?0:1})).sort((a,b)=>b.v-a.v);
  const cheap=pool.toSorted((a,b)=>a.price-b.price||b.v-a.v),pairs=[];
  const cars=teams.map(t=>({id:t.id,price:priceAt(t.id,round),v:value(t.id),old:base&&members(base).includes(t.id)?0:1}));
  cars.forEach((a,i)=>cars.slice(i+1).forEach(b=>pairs.push({ids:[a.id,b.id],price:a.price+b.price,v:a.v+b.v,moves:a.old+b.old})));
