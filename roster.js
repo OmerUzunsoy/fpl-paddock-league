@@ -13,7 +13,7 @@ const drivers = [
  ]],
  ['Aston Martin', [
   ['p27','Fatih Arslantaş',46],
-  ['p12','Arda A.',57],
+  ['p12','Arda Akın',57],
   ['p32','Ömer Asarkaya',26]
  ]],
  ['Haas', [
@@ -22,6 +22,7 @@ const drivers = [
  ]],
  ['Williams', [
   ['yagiz-a','Yağız A.',9],
+  ['emir-barutcu','Emir Barutcu',49],
   ['p31','Yusuf Yıldırım',9]
  ]],
  ['Ferrari', [
@@ -71,9 +72,9 @@ const departed=['umut-kaan-cin','p31','p32','efe-candan','talha-aydinlik'];
 // Bunların pilot kartı da paketlerden kalktı, sahibinde koleksiyon kartı olarak durur.
 const collectible=['p31','p32','efe-candan','talha-aydinlik'];
 // Lig fotoğrafı olmayan pilot, takımının gerçek F1 pilotuyla temsil edilir: [fotoğraf dosyası, sürücü].
-const stand={p12:['lance-stroll-2026','Lance Stroll']};
+const stand={};
 // Sezon içinde gelen pilot: yapay fantasy rakiplerinin onu seçebileceği ilk etap. Kilitli kadrolar sonradan değişmez.
-const joined={p12:7};
+const joined={p12:7,'emir-barutcu':7};
 
 export const currentTeams = drivers.map(([name])=>{
  const [asset,model]=cars[name];
