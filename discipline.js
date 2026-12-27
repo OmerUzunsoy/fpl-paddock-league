@@ -1,7 +1,7 @@
 import {seasonRoster,academyPilots,currentTeam} from './roster.js';
 import {newSeason} from './season.js';
 
-// FPL Hakemler Kurulu, 2. sezon, belgeler 1–10. İptaller yeni ceza oluşturmaz.
+// FPL Hakemler Kurulu, 2. sezon, belgeler 1–11. İptaller yeni ceza oluşturmaz.
 const records=[
  [1,1,'asim-cakir','Q1','10 sıra grid','Hızlı turdaki iki aracı engelledi. Sonraki yarış için iki ayrı 5 sıra grid cezası verildi.'],
  [2,1,'p4','Q2','3 sıra grid','Hızlı turdaki rakibini engelledi ve temasa neden oldu. Ceza sonraki yarış için verildi.'],
@@ -16,7 +16,8 @@ const records=[
  [10,3,'p2','Yarış · Tur 5','5 sn','Start düzlüğünde Kerem Dakın’ın önünde yön değiştirerek yeterli alan bırakmadı.'],
  [null,5,'p7','Yarış','5 sıra grid','Kerem Dakın pite girerken kasıtlı olarak yavaşlayıp Ahmet ve Miras’a yaklaşık 20’şer saniye kaybettirdi (Madde 9.3 ve 12.1). Yarışı bitiremediği için süre cezası verilmedi. Grid cezası katılacağı ilk Grand Prix’de uygulanacak (Madde 20.2).',3],
  [null,5,'emir-yaltirak','Yarış','Diskalifiye','Yarışta aracı bota kaldığı için sonucu silindi. 9. sırası ve 2 puanı iptal edildi. Ceza puanı verilmedi.',0],
- [null,5,'p10','Yarış','Diskalifiye','Yarışta aracı bota kaldığı için sonucu silindi. 10. sırası ve 1 puanı iptal edildi. Ceza puanı verilmedi.',0]
+ [null,5,'p10','Yarış','Diskalifiye','Yarışta aracı bota kaldığı için sonucu silindi. 10. sırası ve 1 puanı iptal edildi. Ceza puanı verilmedi.',0],
+ [11,6,'p1','Yarış · Tur 45','10 sn','Sanal güvenlik aracı sırasında Kaan Kayra’ya yaklaşık 4 saniye içinde dört kez arkadan temas etti. Hasar ve kasıt tespit edilmedi, ancak temaslar tekrarlandığı ve rakibinin yarışını olumsuz etkilediği için uyarı talebi reddedildi.']
 ];
 // Site assessments are separate from the stewards’ decisions. Explicit points take precedence.
 const assessments={
@@ -25,7 +26,8 @@ const assessments={
  4:[3,'İlk turda birden fazla rakibi etkileyen temas için 2, beşinci turdaki ayrı temas için 1 puan.'],
  8:[2,'Temas rakibin spin atmasına yol açtığı için 2 puan.'],
  9:[2,'Güvenli olmayan piste dönüşün yarattığı tehlike için 2 puan. Grid cezasına çevrilmesi ayrıca puan getirmedi.'],
- 10:[1,'Rakibe yeterli alan bırakmayan yön değişikliği için 1 puan.']
+ 10:[1,'Rakibe yeterli alan bırakmayan yön değişikliği için 1 puan.'],
+ 11:[2,'Sanal güvenlik aracı altında tekrarlanan arkadan temas için 2 puan (Madde 15.1 ve 15.3).']
 };
 const pilots=[...seasonRoster,...academyPilots];
 const gp=n=>newSeason.races.find(r=>r.round===n)?.name;

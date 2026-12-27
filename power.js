@@ -5,7 +5,7 @@ export function weekendRanking(results,drivers){
  for(const [session,weight] of sessions){
   const order=results.filter(row=>row.session===session);
   for(const {pilotId,position,name,team} of order){
-   if(!pilotId)continue;
+   if(!pilotId||(session!=='Yarış'&&position==null))continue;
    const race=drivers.find(d=>d.pilotId===pilotId);
    const score=session==='Yarış'?race?.performance?.score:10-5*(position-1)/Math.max(1,order.length-1);
    if(score==null)continue;
@@ -17,19 +17,27 @@ export function weekendRanking(results,drivers){
  return Array.from(pilots.values(),p=>({...p,score:+(p.sum/p.weight).toFixed(2)}))
   .sort((a,b)=>b.score-a.score||b.weight-a.weight);
 }
+// Etap kartlarındaki iki cümle: [haftanın pilotu, günün sürücüsü].
+const leads={
+ cin:['İki sıralamada da pole pozisyonu, sprintte zafer ve ana yarışta üçüncülük.','İkinci sıradan başlayıp tek pit stopla kazandı. 56 turun tamamı geçerli, oyun cezası yok.'],
+ japonya:['Suzuka’da pole pozisyonu ve yarış galibiyeti.','53 turu oyun veya hakem süre cezası almadan tamamladı.'],
+ bahreyn:['Sakhir’de sıralama ve yarış puanlarının ağırlıklı ortalaması.','İkinci sıradan başladı, üç pit stopla yarışı kazandı.'],
+ 'suudi-arabistan':['Cidde’de sıralama ve yarış puanlarının ağırlıklı ortalaması.','İkinci sıradan başladı, 50 turu cezasız tamamlayarak kazandı.'],
+ miami:['İki sıralamada ve sprintte birinci oldu. Yarışta liderken 48. turda yarış dışı kaldı.','Üçüncü sıradan başladı, 57 turu ceza almadan tamamlayarak kazandı.']
+};
 const num=(n,d=1)=>n.toFixed(d).replace('.',',');
 export function powerView(event,ui){
  const {table,rankCell,resultDriver,rating,nameOf,esc,portrait,pilotByName,currentTeam}=ui;
  const {telemetry}=event;
- const japan=event.id==='japonya',bahrain=event.id==='bahreyn';
+ const bahrain=event.id==='bahreyn',copy=leads[event.id];
  const active=sessions.filter(([kind])=>event.results.some(r=>r.session===kind));
  const power=event.power.filter(p=>ui.pilotByName(p.name)?.rosterStatus!=='former');
  const best=power[0],day=telemetry.drivers.find(d=>d.name===telemetry.driverOfTheDay);
- const feature=(p,label,metric,copy)=>`<article style="--accent:${currentTeam(p.team).color}"><div><small>${label}</small><h3>${esc(nameOf(p.name))}</h3><strong>${metric} <small>/ 10</small></strong><p>${copy}</p></div>${portrait(pilotByName(p.name),'power-face')}</article>`;
+ const feature=(p,label,metric,text)=>`<article style="--accent:${currentTeam(p.team).color}"><div><small>${label}</small><h3>${esc(nameOf(p.name))}</h3><strong>${metric} <small>/ 10</small></strong><p>${text}</p></div>${portrait(pilotByName(p.name),'power-face')}</article>`;
  return `<section class="race-report"><h2>Power Ranking</h2>
  <div class="power-leads">
- ${feature(best,'Haftanın pilotu',num(best.score,2),event.id==='suudi-arabistan'?'Cidde’de sıralama ve yarış puanlarının ağırlıklı ortalaması.':bahrain?'Sakhir’de sıralama ve yarış puanlarının ağırlıklı ortalaması.':japan?'Suzuka’da pole pozisyonu ve yarış galibiyeti.':'İki sıralamada da pole pozisyonu, sprintte zafer ve ana yarışta üçüncülük.')}
- ${ui.pilotByName(day.name)?.rosterStatus==='former'?'':feature(day,'Günün sürücüsü · Yarış',num(day.performance.score),event.id==='suudi-arabistan'?'İkinci sıradan başladı, 50 turu cezasız tamamlayarak kazandı.':bahrain?'İkinci sıradan başladı, üç pit stopla yarışı kazandı.':japan?'53 turu oyun veya hakem süre cezası almadan tamamladı.':'İkinci sıradan başlayıp tek pit stopla kazandı. 56 turun tamamı geçerli, oyun cezası yok.')}
+ ${feature(best,'Haftanın pilotu',num(best.score,2),copy[0])}
+ ${ui.pilotByName(day.name)?.rosterStatus==='former'?'':feature(day,'Günün sürücüsü · Yarış',num(day.performance.score),copy[1])}
  </div>
  ${bahrain?'<p class="note">Talha Söyü için yapay zekâ kontrolündeki turlar çıkarılınca tempo puanı hesaplanamadı. Yarış sonucu ve şampiyona puanları korunur.</p>':''}
  <details class="scoring-guide"><summary>Puanlar ve reytingler nasıl hesaplandı?</summary>

@@ -69,7 +69,7 @@ export const newSeason = {
    ratingAssessments:bahrainPower.map(({pilotId,score})=>({pilotId,score})),
    traces:['bahreyn-yaris.json','bahreyn-q.json'],coordinates:{'Yarış':'bahrain-race-xyz.json',Q:'bahreyn-xyz.json'}}:{}),
   ...(id==='cin'?{photo:'assets/shanghai-sprint.webp'}:{}),
-  startsAt:time(raceDay,'20:00'), completed:i<5, hasSprint:Boolean(sprint),
+  startsAt:time(raceDay,'20:00'), completed:i<6, hasSprint:Boolean(sprint),
   sessions:[
    ...(id==='cin'||id==='miami'?['Sprint sıralaması','Sprint'].map(name=>({name,label:(id==='cin'?11:25)+' Aralık · Tamamlandı'})):[]),
    {name:'Sıralama',startsAt:time(qualifyingDay,'21:00'),...(id==='japonya'?{label:'15 Aralık · Tamamlandı'}:id==='suudi-arabistan'?{label:'22 Aralık · Tamamlandı'}:id==='bahreyn'?{label:'18 Aralık · Tamamlandı'}:id==='miami'?{label:'25 Aralık · Tamamlandı'}:{})},

@@ -1,6 +1,10 @@
 import {seasonRoster,academyPilots} from './roster.js';
+import telemetry from './miami-race.js';
+import passes from './miami-passes.js';
+import {weekendRanking} from './power.js';
 
-// Miami, 25 Aralık. Sonuçlar oyunun telemetri kaydından alındı.
+// Miami, 25–26 Aralık. Sonuçlar oyunun telemetri kaydından alındı.
+// Yarış: oyun cezaları ve FIA belgesi 11 (Ömer Uzunsoy, 10 saniye) toplam süreye eklendi.
 // Miras Old bu etapta McLaren'de, boş koltukta yarıştı.
 const seats={p8:'McLaren'};
 const entrant=id=>{const {name,team}=[...seasonRoster,...academyPilots].find(p=>p.id===id);return {pilotId:id,name,team:seats[id]||team};};
@@ -26,10 +30,15 @@ export const miamiQualifying=timed([
  ['p3',85990],['p1',86003],['p10',86698],['p5',87307],['p7',87435],['p4',88184],['emir-yaltirak',88746],['yagiz-a',89772],['p8',90173],['p9',87270]
 ],'Sıralama').map(r=>r.pilotId==='p9'?{...r,status:'DSQ',classified:false}:r);
 
+const race=telemetry.drivers.map(({name,pilotId,team,position,grid,status,points})=>
+ ({name,pilotId,team,position,grid,status,points,session:'Yarış'}));
+const results=[...sprintQualifying,...sprint,...miamiQualifying,...race];
+const power=weekendRanking(results,telemetry.drivers);
+
 export const miami={
- results:[...sprintQualifying,...sprint,...miamiQualifying],
- traces:['q','sprint','sq3','sq2','sq1'].map(x=>'miami-'+x+'.json'),
- coordinates:Object.fromEntries(['Q','Sprint','SQ3','SQ2','SQ1'].map(x=>[x,'miami-'+x.toLowerCase()+'-xyz.json'])),
+ results,telemetry,passes,power,ratingAssessments:power.map(({pilotId,score})=>({pilotId,score})),
+ traces:['yaris','q','sprint','sq3','sq2','sq1'].map(x=>'miami-'+x+'.json'),
+ coordinates:{'Yarış':'miami-race-xyz.json',...Object.fromEntries(['Q','Sprint','SQ3','SQ2','SQ1'].map(x=>[x,'miami-'+x.toLowerCase()+'-xyz.json']))},
  notes:{
   'Sprint sıralaması':'25 Aralık · Emir Yaltırak iki bölümde de, Miras son bölümde süre yapamadı.',
   Sprint:'25 Aralık · 19 tur · İlk start iptal edildi, sonuç yeniden başlatılan sprinte ait. Süre cezaları eklendi, sıralama değişmedi.',

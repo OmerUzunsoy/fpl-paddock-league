@@ -19,7 +19,7 @@ import {paddock,outline} from './paddock.js';
 import {titleRace} from './title-race.js';
 import {protectImages} from './media.js';
 import {poster} from './poster.js';
-import {chinaReport} from './china.js';
+import {sprintReport} from './china.js';
 import {vitrin,mountSearch} from './vitrin.js';
 import {pilotum,myPilot} from './pilotum.js';
 import {seyir} from './seyir.js';
@@ -499,11 +499,11 @@ function newEventDetail(event,tab,fromResults=false){
  const shown=early.find(([name,slug])=>tab===slug||tab===name);
  if(!event.completed&&!event.telemetry&&!shown&&!(tab==='analiz'&&event.traces))return showcase.preview(event);
  const rankings=tab==='performans'?'<a class="back" href="#power-ranking">Power Ranking · Yarış seç</a>':'';
- if(event.id==='cin'||event.id==='japonya'||event.id==='bahreyn'||event.id==='suudi-arabistan'){
-  const japan=event.id==='japonya';
+ const stage={cin:'Shanghai · 11–12 Aralık 2026',japonya:'Suzuka · 15–16 Aralık 2026',bahreyn:'Sakhir · 18–19 Aralık 2026','suudi-arabistan':'Cidde · 22–23 Aralık 2026',miami:'Miami · 25–26 Aralık 2026'}[event.id];
+ if(stage){
   const nav=rankings||(fromResults?resultsFilter(false,event.id):'<a class="back" href="#takvim/2">Yarış takvimi</a>');
-  return nav+heading(event.name+' Grand Prix',japan?'Suzuka · 15–16 Aralık 2026':event.id==='bahreyn'?'Sakhir · 18–19 Aralık 2026':event.id==='suudi-arabistan'?'Cidde · 22–23 Aralık 2026':'Shanghai · 11–12 Aralık 2026','2. SEZON · ETAP '+pad(event.round),event)+
-   raceTools(event,tab)+(event.id==='cin'?chinaReport:suzukaReport)(event,tab,href(fromResults?'sonuclar':'yaris',event.id),{table,rankCell,resultDriver,resultTeam,esc,nameOf,pilotByName,portrait,currentTeam,rating:id=>currentRatings.get(id)?.history.find(r=>r.round===event.round)});
+  return nav+heading(event.name+' Grand Prix',stage,'2. SEZON · ETAP '+pad(event.round),event)+
+   raceTools(event,tab)+(event.hasSprint?sprintReport:suzukaReport)(event,tab,href(fromResults?'sonuclar':'yaris',event.id),{table,rankCell,resultDriver,resultTeam,esc,nameOf,pilotByName,portrait,currentTeam,rating:id=>currentRatings.get(id)?.history.find(r=>r.round===event.round)});
  }
  if(event.telemetry){
   const nav=rankings||(fromResults?resultsFilter(false,event.id):'<a class="back" href="'+href('sonuclar',event.id)+'">Yarış sonuçları</a>');

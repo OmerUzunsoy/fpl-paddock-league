@@ -39,24 +39,25 @@ export const china={
  traces:['cin-yaris.json',...['Q3','Q2','Q1','SQ3','SQ2','SQ1'].map(label=>'cin-'+label.toLowerCase()+'.json')]
 };
 const time=ms=>ms?Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(ms%1000).padStart(3,'0'):'—';
-export function chinaReport(event,tab,url,ui){
+// Sprint etaplarının (Çin, Miami) ortak raporu.
+export function sprintReport(event,tab,url,ui){
  const {table,rankCell,resultDriver,resultTeam}=ui;
  const tabs=[['Yarış','sonuc'],['Power Ranking','performans'],['Sıralama','siralama'],['Sprint','sprint'],['Sprint sıralaması','sprint-siralama'],['Hızlı tur analizi','analiz'],['Tur karşılaştırması','turlar'],['Lastikler','lastikler'],['Yakıt','yakit'],['Yarış akışı','akis'],['Temaslar','temaslar']];
  const [label,key]=tabs.find(([name,slug])=>tab===name||slug===tab)||tabs[0];
  const nav='<nav class="race-data-tabs" aria-label="Etap verileri">'+tabs.map(([text,slug])=>`<a href="${url}/${slug}"${key===slug?' aria-current="page"':''}>${text}</a>`).join('')+'</nav>';
  if(key==='performans')return nav+powerView(event,ui);
  if(key==='yakit')return nav+fuelView(event,ui);
- if(key==='temaslar')return nav+contactView(telemetry,ui);
+ if(key==='temaslar')return nav+contactView(event.telemetry,ui);
  if(['sonuc','turlar','lastikler','akis'].includes(key)){
-  const correction=key==='sonuc'?'<p class="note"><strong>Klasman düzeltmesi</strong> · Talha Aydınlık 56 turla 10. (1 puan), Yusuf Aksu 55 turla 11. (0 puan). Sıralamada önce tamamlanan tur sayısı dikkate alındı.</p>':'';
-  return nav+correction+raceBody(telemetry,key,{...ui,weekLeader:event.power[0]});
+  const correction=key==='sonuc'&&event.id==='cin'?'<p class="note"><strong>Klasman düzeltmesi</strong> · Talha Aydınlık 56 turla 10. (1 puan), Yusuf Aksu 55 turla 11. (0 puan). Sıralamada önce tamamlanan tur sayısı dikkate alındı.</p>':'';
+  return nav+correction+raceBody(event.telemetry,key,{...ui,weekLeader:event.power[0]});
  }
  if(key==='analiz')return nav+analysisShell();
  const rows=event.results.filter(r=>r.session===label);
 
  const race=key==='sprint',prefix=key==='siralama'?'Q':'SQ';
 
- const info=race?'11 Aralık · Güncellenen sprint klasmanında Ege Tuna 6. (3 puan), Yusuf Aksu 7. (2 puan).':prefix==='Q'?'11 Aralık · Q3’te ilk iki pilot arasındaki fark 0,027 sn.':'11 Aralık · SQ1 ve SQ2 oyun klasmanından, SQ3 son zamanlama kaydından alındı. SQ2’de bazı turlar son klasmanda yer almıyor.';
+ const info=event.notes?.[label]??(race?'11 Aralık · Güncellenen sprint klasmanında Ege Tuna 6. (3 puan), Yusuf Aksu 7. (2 puan).':prefix==='Q'?'11 Aralık · Q3’te ilk iki pilot arasındaki fark 0,027 sn.':'11 Aralık · SQ1 ve SQ2 oyun klasmanından, SQ3 son zamanlama kaydından alındı. SQ2’de bazı turlar son klasmanda yer almıyor.');
  return nav+sessionTable(rows,label,prefix,race,info,url,ui);
 }
 export function sessionTable(rows,label,prefix,race,info,url,{table,rankCell,resultDriver,resultTeam}){

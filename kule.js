@@ -5,10 +5,10 @@ const tyres={16:['S','Yumuşak'],17:['M','Orta'],18:['H','Sert'],7:['I','Ara'],8
 const lapClock=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+String(Math.round(ms)%1000).padStart(3,'0');
 const seconds=ms=>'+'+(ms/1000).toFixed(3);
 
-// Soyadından üç harf. İki pilot çakışırsa ünsüzlerden ayrı kod üretilir (Yıldırım YLD, Yılmaz YLM).
+// Soyadından üç harf. Soyadı kısaltılmışsa (Yağız A.) addan alınır. İki pilot çakışırsa ünsüzlerden ayrı kod üretilir (Yıldırım YLD, Yılmaz YLM).
 export function driverCodes(names){
  const up=s=>s.toLocaleUpperCase('tr');
- const last=names.map(n=>up(n.trim().split(/\s+/).at(-1)));
+ const last=names.map(n=>{const parts=n.trim().split(/\s+/);return up(parts.at(-1).endsWith('.')?parts[0]:parts.at(-1));});
  const short=last.map(s=>s.slice(0,3));
  return new Map(names.map((n,i)=>{
   const clash=short.some((c,j)=>j!==i&&c===short[i]&&names[j]!==n);

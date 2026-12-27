@@ -13,6 +13,7 @@ GitHub Pages, `main` dalındaki kök dizini kullanır. Site statik dosyalardan o
 ## Veriler
 
 - `roster.js` ve `season.js` güncel kadroları ve takvimi tanımlar. Sezon içinde ayrılan pilot silinmez, `departed` listesine yazılır: eski sonuçları kalır, klasmandan ve oyunlardan çıkar. `collectible` listesine de yazılırsa pilot kartı paketlerden kalkar ve sahibinde koleksiyon kartı olur. O zaman `supabase/arena.sql` içindeki `koleksiyon` işlevine eklenir, `arena_cards` tablosundan silinir.
+- Yarış dosyaları (`miami-race.js`, `miami-battles.js`, `miami-passes.js`, `miami-fuel.js`) oyunun telemetri kaydından üretilir. Oyun ve FIA süre cezaları toplam süreye eklenmiştir.
 - `china.js`, `miami.js` ve `australia-weekend.js` oturum sonuçlarını içerir.
 - `lap-analysis.js` karşılaştırma verilerini seçilen oturumun JSON dosyasından okur.
 - [İlk sezonun yarış analizleri](https://omeruzunsoy.github.io/fpl-paddock-league/analiz/) eski bağlantıda erişilebilir.
@@ -22,7 +23,7 @@ GitHub Pages, `main` dalındaki kök dizini kullanır. Site statik dosyalardan o
 - `tema.css` renkleri, yazıları ve yerleşimi belirler. `acik.css` açık tema düzeltmeleridir ve en son yüklenir.
 - `vitrin.js` ana sayfayı, yarış ön izlemesini, takvim dosyasını ve aramayı oluşturur.
 - `kule.js` yarışı telemetriden tur tur yeniden oynatır.
-- `grid.js` sıralama sonucuna bekleyen grid cezalarını ekleyip start dizilişini hesaplar. Miami sıralaması `miami.js` içine yazılır.
+- `grid.js` sıralama sonucuna bekleyen grid cezalarını ekleyip start dizilişini hesaplar. Ceza, pilotun katıldığı ilk ana yarıştan sonra düşer.
 - `pilotum.js` ana sayfadaki “Hangi pilotsun?” bölümüdür. Seçim yalnızca ziyaretçinin tarayıcısında saklanır.
 - `hesap.js` puan hesaplayıcıdır (`#hesapla`). Seçim adrese yazılır; yarıştan sonra açılan bağlantı tahmini gerçek sonuçla karşılaştırır.
 - `seyir.js` her etaptan sonraki klasman sırasını çizer.

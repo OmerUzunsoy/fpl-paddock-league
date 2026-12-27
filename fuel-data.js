@@ -1,9 +1,11 @@
 // F1 25 CarStatus. [fuel in 0.01 kg, margin in 0.01 laps] at start, then each lap end.
 // DNF rows include a final partial lap when available. Null denotes missing data.
+import miami from './miami-fuel.js';
 import jeddah from './jeddah-fuel.js';
 import bahrain from './bahrain-fuel.js';
 import suzuka from './suzuka-fuel.js';
 export const fuelData={
+ miami,
  'suudi-arabistan':jeddah,
  bahreyn:bahrain,
  japonya:suzuka,

@@ -1,8 +1,10 @@
 // Offline summaries keyed by race and driver. Durations in seconds.
+import miami from './miami-battles.js';
 import jeddah from './jeddah-battles.js';
 import bahrain from './bahrain-battles.js';
 import suzuka from './suzuka-battles.js';
 export const battles={
+ miami,
  'suudi-arabistan':jeddah,
  bahreyn:bahrain,
  japonya:suzuka,
