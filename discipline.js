@@ -2,6 +2,7 @@ import {seasonRoster,academyPilots,currentTeam} from './roster.js';
 import {newSeason} from './season.js';
 
 // FPL Hakemler Kurulu, 2. sezon, belgeler 1–11. İptaller yeni ceza oluşturmaz.
+// Son alan (due), sonraya taşınan grid cezasının uygulanabileceği ilk etabın numarasıdır.
 const records=[
  [1,1,'asim-cakir','Q1','10 sıra grid','Hızlı turdaki iki aracı engelledi. Sonraki yarış için iki ayrı 5 sıra grid cezası verildi.'],
  [2,1,'p4','Q2','3 sıra grid','Hızlı turdaki rakibini engelledi ve temasa neden oldu. Ceza sonraki yarış için verildi.'],
@@ -14,7 +15,7 @@ const records=[
  [8,3,'p10','Yarış · Tur 53','5 sn','13. virajda geç frenleyerek Talha Söyü’nün spin atmasına neden oldu.'],
  [9,3,'efe-candan','Yarış · Tur 1','5 sıra grid','Güvenli olmayan şekilde piste döndü. Yarışı bitiremediği için 10 saniye ceza, katılacağı ilk ana yarışta 5 sıra grid cezasına çevrildi.'],
  [10,3,'p2','Yarış · Tur 5','5 sn','Start düzlüğünde Kerem Dakın’ın önünde yön değiştirerek yeterli alan bırakmadı.'],
- [null,5,'p7','Yarış','5 sıra grid','Kerem Dakın pite girerken kasıtlı olarak yavaşlayıp Ahmet ve Miras’a yaklaşık 20’şer saniye kaybettirdi (Madde 9.3 ve 12.1). Yarışı bitiremediği için süre cezası verilmedi. Grid cezası katılacağı ilk Grand Prix’de uygulanacak (Madde 20.2).',3],
+ [null,5,'p7','Yarış','5 sıra grid','Kerem Dakın pite girerken kasıtlı olarak yavaşlayıp Ahmet ve Miras’a yaklaşık 20’şer saniye kaybettirdi (Madde 9.3 ve 12.1). Yarışı bitiremediği için süre cezası verilmedi. Grid cezası Miami’de uygulanmadığı için Imola’ya taşındı (Madde 20.2).',3,false,7],
  [null,5,'emir-yaltirak','Yarış','Diskalifiye','Yarışta aracı bota kaldığı için sonucu silindi. 9. sırası ve 2 puanı iptal edildi. Ceza puanı verilmedi.',0],
  [null,5,'p10','Yarış','Diskalifiye','Yarışta aracı bota kaldığı için sonucu silindi. 10. sırası ve 1 puanı iptal edildi. Ceza puanı verilmedi.',0],
  [11,6,'p1','Yarış · Tur 45','10 sn','Sanal güvenlik aracı sırasında Kaan Kayra’ya yaklaşık 4 saniye içinde dört kez arkadan temas etti. Hasar ve kasıt tespit edilmedi, ancak temaslar tekrarlandığı ve rakibinin yarışını olumsuz etkilediği için uyarı talebi reddedildi.']
@@ -31,11 +32,11 @@ const assessments={
 };
 const pilots=[...seasonRoster,...academyPilots];
 const gp=n=>newSeason.races.find(r=>r.round===n)?.name;
-export const decisions=records.map(([number,round,pilotId,session,action,reason,officialPoints,review=false])=>{
+export const decisions=records.map(([number,round,pilotId,session,action,reason,officialPoints,review=false,due=round+1])=>{
  const pilot=pilots.find(p=>p.id===pilotId);
  const [score,assessment]=!review&&officialPoints==null?(assessments[number]??[0]):[0];
  const points=review?0:officialPoints??score;
- return {number,round,pilotId,assessment,name:pilot.name,driver:pilot.displayName,no:pilot.raceNumber,gp:gp(round),session,action,reason,points,review};
+ return {number,round,pilotId,assessment,name:pilot.name,driver:pilot.displayName,no:pilot.raceNumber,gp:gp(round),session,action,reason,points,review,due};
 }).reverse();
 
 // One clock per award. A completed ban clears the balance before the next award.

@@ -5,10 +5,10 @@ import {decisions} from './discipline.js';
 const absent=['DNS','DNP'];
 const started=(event,pilotId)=>event.results.some(r=>r.session==='Yarış'&&r.pilotId===pilotId&&!absent.includes(r.status));
 
-// Ceza, pilotun karardan sonra katıldığı ilk ana yarışta çekilmiş sayılır.
+// Ceza, pilotun karardan sonra (taşındıysa due etabından başlayarak) katıldığı ilk ana yarışta çekilmiş sayılır.
 export function pendingGridPenalty(pilotId,event,races=newSeason.races,rulings=decisions){
- return rulings.filter(d=>!d.review&&d.pilotId===pilotId&&d.round<event.round&&
-   !races.some(r=>r.completed&&r.round>d.round&&r.round<event.round&&started(r,pilotId)))
+ return rulings.filter(d=>!d.review&&d.pilotId===pilotId&&d.due<=event.round&&
+   !races.some(r=>r.completed&&r.round>=d.due&&r.round<event.round&&started(r,pilotId)))
   .reduce((sum,d)=>sum+Number(d.action.match(/^(\d+) sıra grid$/)?.[1]||0),0);
 }
 

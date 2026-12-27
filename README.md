@@ -23,7 +23,7 @@ GitHub Pages, `main` dalındaki kök dizini kullanır. Site statik dosyalardan o
 - `tema.css` renkleri, yazıları ve yerleşimi belirler. `acik.css` açık tema düzeltmeleridir ve en son yüklenir.
 - `vitrin.js` ana sayfayı, yarış ön izlemesini, takvim dosyasını ve aramayı oluşturur.
 - `kule.js` yarışı telemetriden tur tur yeniden oynatır.
-- `grid.js` sıralama sonucuna bekleyen grid cezalarını ekleyip start dizilişini hesaplar. Ceza, pilotun katıldığı ilk ana yarıştan sonra düşer.
+- `grid.js` sıralama sonucuna bekleyen grid cezalarını ekleyip start dizilişini hesaplar. Ceza, pilotun katıldığı ilk ana yarıştan sonra düşer. Oyunda uygulanmayan ceza `discipline.js` içindeki son alanla sonraki etaba taşınır.
 - `pilotum.js` ana sayfadaki “Hangi pilotsun?” bölümüdür. Seçim yalnızca ziyaretçinin tarayıcısında saklanır.
 - `hesap.js` puan hesaplayıcıdır (`#hesapla`). Seçim adrese yazılır; yarıştan sonra açılan bağlantı tahmini gerçek sonuçla karşılaştırır.
 - `seyir.js` her etaptan sonraki klasman sırasını çizer.
