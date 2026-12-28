@@ -34,6 +34,7 @@ const drivers = [
   ['p7','Yusuf Aksu',15]
  ]],
  ['Alpine', [
+  ['ege-demirci','Ege Demirci',13],
   ['efe-candan','Efe Candan',20],
   ['talha-aydinlik','Talha Aydınlık',66]
  ]],
@@ -68,13 +69,15 @@ const cars = {
 // Discord'daki takımlar kanalından, 26 Aralık 2026. Listede yazmayan takımın patronu yoktur.
 const bosses={'Ferrari':'Nikilay L.','McLaren':'Mete Toprak','Aston Martin':'Çınar Ulu','Alpine':'Alper Sağ','Williams':'Civan Demir'};
 // Sezon içinde F1 koltuğundan ayrılanlar. Klasmanda, oyunlarda ve kadro seçiminde görünmezler.
-const departed=['umut-kaan-cin','p31','p32','efe-candan','talha-aydinlik'];
+const departed=['umut-kaan-cin','p31','p32','efe-candan','talha-aydinlik','asim-cakir'];
 // Bunların pilot kartı da paketlerden kalktı, sahibinde koleksiyon kartı olarak durur.
-const collectible=['p31','p32','efe-candan','talha-aydinlik'];
+const collectible=['p31','p32','efe-candan','talha-aydinlik','asim-cakir'];
 // Lig fotoğrafı olmayan pilot, takımının gerçek F1 pilotuyla temsil edilir: [fotoğraf dosyası, sürücü].
 const stand={};
 // Sezon içinde gelen pilot: yapay fantasy rakiplerinin onu seçebileceği ilk etap. Kilitli kadrolar sonradan değişmez.
-const joined={p12:7,'emir-barutcu':7};
+const joined={p12:7,'emir-barutcu':7,'ege-demirci':7};
+// Fantasy başladıktan sonra ayrılan pilot: seçilebildiği son etap.
+const left={'asim-cakir':6};
 
 export const currentTeams = drivers.map(([name])=>{
  const [asset,model]=cars[name];
@@ -95,7 +98,7 @@ export const seasonRoster = drivers.flatMap(([teamName,entries])=>entries.map(([
   ...archive,
   id, name:archive?.name||displayName, displayName, team:teamName,
   seat:i+1, raceNumber, active:!former, rosterStatus:former?'former':'confirmed',
-  previousTeam:archive?.team ?? archive?.formerTeam ?? null, since:joined[id]||1,
+  previousTeam:archive?.team ?? archive?.formerTeam ?? null, since:joined[id]||1, until:left[id]??(former?0:Infinity),
   portrait:stand[id]?`assets/${stand[id][0]}.webp`:`assets/drivers/${id}.webp`,
   thumbnail:stand[id]?`assets/portrait-${stand[id][0]}.webp`:`assets/drivers/${id}-thumb.webp`,
   leaguePortrait:!stand[id], representative:stand[id]?.[1]??archive?.representative, archived:Boolean(archive),
