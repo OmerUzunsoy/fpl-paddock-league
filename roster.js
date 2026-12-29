@@ -39,8 +39,9 @@ const drivers = [
   ['talha-aydinlik','Talha Aydınlık',66]
  ]],
  ['Racing Bulls', [
-  ['asim-cakir','Asım Çakır',50],
-  ['emir-yaltirak','Emir Yaltırak',94]
+  ['emir-kacar','Emir Kacar',83],
+  ['emir-yaltirak','Emir Yaltırak',94],
+  ['asim-cakir','Asım Çakır',50]
  ]],
  ['Kick Sauber', [
   ['umut-kaan-cin','Umut Kaan Cin',69]
@@ -75,7 +76,7 @@ const collectible=['p31','p32','efe-candan','talha-aydinlik','asim-cakir'];
 // Lig fotoğrafı olmayan pilot, takımının gerçek F1 pilotuyla temsil edilir: [fotoğraf dosyası, sürücü].
 const stand={};
 // Sezon içinde gelen pilot: yapay fantasy rakiplerinin onu seçebileceği ilk etap. Kilitli kadrolar sonradan değişmez.
-const joined={p12:7,'emir-barutcu':7,'ege-demirci':7};
+const joined={p12:7,'emir-barutcu':7,'ege-demirci':7,'emir-kacar':7};
 // Fantasy başladıktan sonra ayrılan pilot: seçilebildiği son etap.
 const left={'asim-cakir':6};
 
