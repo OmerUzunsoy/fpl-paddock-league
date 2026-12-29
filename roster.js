@@ -70,15 +70,15 @@ const cars = {
 // Discord'daki takımlar kanalından, 26 Aralık 2026. Listede yazmayan takımın patronu yoktur.
 const bosses={'Ferrari':'Nikilay L.','McLaren':'Mete Toprak','Aston Martin':'Çınar Ulu','Alpine':'Alper Sağ','Williams':'Civan Demir'};
 // Sezon içinde F1 koltuğundan ayrılanlar. Klasmanda, oyunlarda ve kadro seçiminde görünmezler.
-const departed=['umut-kaan-cin','p31','p32','efe-candan','talha-aydinlik','asim-cakir'];
+const departed=['umut-kaan-cin','p31','p32','efe-candan','talha-aydinlik','asim-cakir','efe-yilmaz'];
 // Bunların pilot kartı da paketlerden kalktı, sahibinde koleksiyon kartı olarak durur.
-const collectible=['p31','p32','efe-candan','talha-aydinlik','asim-cakir'];
+const collectible=['p31','p32','efe-candan','talha-aydinlik','asim-cakir','efe-yilmaz'];
 // Lig fotoğrafı olmayan pilot, takımının gerçek F1 pilotuyla temsil edilir: [fotoğraf dosyası, sürücü].
 const stand={};
 // Sezon içinde gelen pilot: yapay fantasy rakiplerinin onu seçebileceği ilk etap. Kilitli kadrolar sonradan değişmez.
 const joined={p12:7,'emir-barutcu':7,'ege-demirci':7,'emir-kacar':7};
 // Fantasy başladıktan sonra ayrılan pilot: seçilebildiği son etap.
-const left={'asim-cakir':6};
+const left={'asim-cakir':6,'efe-yilmaz':6};
 
 export const currentTeams = drivers.map(([name])=>{
  const [asset,model]=cars[name];

@@ -1,6 +1,7 @@
 // Tahmin Ligi arayüzü: her yarışın ilk 10'u ve dört soru. Hesaplar tahmin-puan.js, ortak kayıt bulut.js içinde.
 import * as T from './tahmin-puan.js';
 import {pilots,assets,form,past,currentRound,lockOf} from './fantasy-puan.js';
+import {seasonRoster} from './roster.js';
 import * as cloud from './bulut.js';
 import {load,save,myPilot} from './pilotum.js';
 
@@ -13,7 +14,7 @@ const outName=key=>T.outs.find(o=>o[0]===key)?.[1]??key;
 export function tahminLigi(ui){
  const {esc,nameOf,portrait,raceFlag,heading}=ui;
  let store=read(),draft=null,message='',people=null,error='',root=null,view={tab:'',arg:''},timer;
- const label=id=>assets.has(id)?nameOf(assets.get(id).name):'Ayrılan pilot';
+ const label=id=>assets.has(id)?nameOf(assets.get(id).name):seasonRoster.find(p=>p.id===id)?.displayName||'Ayrılan pilot';
  const face=id=>assets.has(id)?portrait(assets.get(id).pilot,'b-face'):'<span class="b-face"></span>';
  const color=id=>ui.currentTeam(assets.get(id)?.team)?.color||'#8c93a4';
  const byForm=()=>pilots.toSorted((a,b)=>(form(b.id)??0)-(form(a.id)??0));
@@ -33,6 +34,7 @@ export function tahminLigi(ui){
   const from=kept||store.entries[e.id];
   draft={...blank(),...(from?structuredClone(from):{})};
   draft.o=draft.o.filter(id=>assets.has(id)).slice(0,10);
+  for(const key of ['p','f','c'])if(draft[key]&&!assets.has(draft[key]))draft[key]='';
  }
  const keepDraft=e=>save(draftKey,same(draft,store.entries[e.id])?null:JSON.stringify({event:e.id,pick:draft}));
 
