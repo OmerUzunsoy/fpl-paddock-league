@@ -67,8 +67,8 @@ const cars = {
  'Kick Sauber':['kick-sauber','C45']
 };
 
-// Discord'daki takımlar kanalından, 26 Aralık 2026. Listede yazmayan takımın patronu yoktur.
-const bosses={'Ferrari':'Nikilay L.','McLaren':'Mete Toprak','Aston Martin':'Çınar Ulu','Alpine':'Alper Sağ','Williams':'Civan Demir'};
+// Discord'daki takımlar kanalından, 29 Aralık 2026. Listede yazmayan takımın patronu yoktur.
+const bosses={'Ferrari':'Nikilay L.','McLaren':'Mete Toprak','Aston Martin':'Çınar Ulu','Alpine':'Alper Sağ','Williams':'Civan Demir','Mercedes':'Barış Kaplan'};
 // Sezon içinde F1 koltuğundan ayrılanlar. Klasmanda, oyunlarda ve kadro seçiminde görünmezler.
 const departed=['umut-kaan-cin','p31','p32','efe-candan','talha-aydinlik','asim-cakir','efe-yilmaz'];
 // Bunların pilot kartı da paketlerden kalktı, sahibinde koleksiyon kartı olarak durur.
