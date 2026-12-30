@@ -21,7 +21,7 @@ const drivers = [
   ['efe-yilmaz','Efe Yılmaz',71]
  ]],
  ['Williams', [
-  ['yagiz-a','Yağız A.',9],
+  ['yagiz-a','Yağız Ağırbaş',9],
   ['emir-barutcu','Emir Barutcu',49],
   ['p31','Yusuf Yıldırım',9]
  ]],
