@@ -537,11 +537,13 @@ Hakemler aşağıdaki kanıtları talep edebilir:
 -> Oyun ceza ekranı.
 -> Yarış sonuç ekranı.
 -> Olayın gerçekleştiği tur ve viraj bilgisi.
+-> Telemetri kaydı.
 
 18.3. Kanıt sunma yükümlülüğü:
 Şikâyette bulunan pilot, olayın incelenebilmesi için mümkün olduğunca açık kanıt sunmalıdır.
+Video kaydı olmayan pilot, olayın hangi turda ve nasıl gerçekleştiğini yazarak telemetriden inceleme isteyebilir.
 Kanıt bulunmayan olaylarda hakem kurulu, mevcut kayıtlar üzerinden karar verir.
-Sadece sözlü iddia ile ceza verilmez.
+Sadece sözlü veya yazılı iddia ile ceza verilmez. İddianın video veya telemetri ile doğrulanması gerekir.
 
 18.4. Görüntü inceleme esasları:
 Hakemler:
@@ -555,8 +557,33 @@ Hakemler:
 birlikte değerlendirir. Yalnızca temasın gerçekleştiği tek bir kare üzerinden karar verilmez.
 
 18.5. Tarafsızlık:
-Bir hakem, kendi takımının veya doğrudan ilişkili olduğu pilotun olayında karar veremez.
+Olayın içindeki pilot, hakem olsa bile o olayda karar veremez.
 İlgili hakem incelemeden çekilir ve başka bir hakem görevlendirilir.
+Olayın içinde yer almayan hakem, olay kendi takımından bir pilotla ilgili olsa da karar verebilir.
+
+18.6. Başkasının kaydında görülen ihlaller:
+Bir kayıtta kural ihlali görülürse, kayıt kime ait olursa olsun hakemler bunu değerlendirmek zorundadır.
+-> İhlali hakemler kendileri tespit edebilir. Diğer pilotlar da başkasının videosunda gördüğü ihlali şikâyet edebilir.
+-> Hakemler şikâyeti önce telemetriden kontrol eder.
+-> Şikâyet doğru görünüyorsa şikâyet edilen pilot çağrılır, açıklaması dinlenir ve olay kendi videosundan incelenir.
+-> Pilotun videosu yoksa 18.8 uygulanır.
+-> İhlali yapanın kaydın sahibi veya şikâyet eden pilot olması bir şeyi değiştirmez.
+
+18.7. Kayıt ve açık telemetri zorunluluğu:
+Her pilot sıralama, sprint ve yarışı baştan sona kendi ekranından kaydetmek ve bu seanslarda oyundaki telemetri ayarını "Herkese açık" (Public) tutmak zorundadır.
+-> Kayıtlar yarıştan sonra en az 3 gün saklanır.
+-> Hakemler kayıt isterse 24 saat içinde kesilmemiş hâliyle gönderilir.
+-> Kaydı olmayan veya bozulan pilot da itiraz ve şikâyette bulunabilir. Hangi turda ne olduğunu yazarak telemetriden inceleme ister.
+-> Teknik sorun yaşayan pilot bunu seans biter bitmez bildirirse durumunu hakemler değerlendirir.
+İhlal -> Ceza şeklinde yazılmıştır.
+-> Kayıt yok, gönderilmedi veya telemetri herkese açık değil (ilk sefer) -> Uyarı
+-> Aynı ihlalin tekrarı -> Resmî kınama
+-> Kaydı bilerek silme, kesme veya saklama -> Hakemler ayrıca ceza verebilir
+
+18.8. Telemetri ile inceleme:
+Telemetri kayıtları resmî kanıt sayılır. Hakemler telemetride olağan dışı bir durum görürse pilottan görüntü isteyebilir.
+-> Pilot görüntü sunamazsa olay kapanmaz. Hakemler telemetriye bakarak, görüntü varmış gibi karar verir.
+-> Görüntünün olmaması tek başına suç kanıtı değildir. Telemetri ihlali açıkça göstermiyorsa ceza verilmez.
 
 MADDE 19 - İTİRAZ VE TEMYİZ SİSTEMİ:
 FPL'de hakem kararlarının yeniden değerlendirilmesi mümkündür.
