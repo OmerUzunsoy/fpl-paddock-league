@@ -719,6 +719,40 @@ Her ceza kararında şu bilgiler bulunmalıdır:
 -> Kararın gerekçesi.
 -> İtiraz hakkı ve süresi. 
 
+MADDE 24 - PİLOT TRANSFERLERİ:
+24.1. Pilot sınırı:
+Her takım bir sezonda en fazla 4 farklı pilot kullanabilir.
+-> Asıl pilotlar, yedek pilotlar ve sonradan gelen pilotlar bu sayıya dahildir. İstisnası yoktur.
+-> Takıma geri dönen pilot yeniden sayılmaz.
+-> Sayım 31 Aralık 2026'da başlar. O gün takımda bulunan asıl ve yedek pilotlar sayıya dahildir.
+
+24.2. Patronu olan takımlar:
+Yeni pilotu takım patronu seçer.
+
+24.3. Patronu olmayan takımlar:
+Patronu olmayan takımın boş koltuğu için FIA hakemleri karar verir. Hakemler o takımın patronu gibi davranır ve takımın geleceği için en doğru pilotu seçer.
+Adaylara şu sırayla bakılır:
+-> 1. Takımın kendi yedek pilotu.
+-> 2. Takımın alt takımı varsa alt takımın pilotları (örnek: Ferrari için Haas).
+-> 3. Diğer takımlardan geçmek isteyen pilotlar.
+Bir sıradan istekli pilot çıkarsa sonraki sıraya geçilmez. 24.5'teki istisna saklıdır.
+
+24.4. Birden fazla istekli pilot olması:
+Aynı sırada birden fazla istekli pilot varsa:
+-> Önce şampiyona puanına bakılır. Puanı yüksek olan seçilir.
+-> Puanlar eşitse ceza puanına bakılır. Ceza puanı az olan seçilir.
+-> İkisi de eşitse FIA hakemleri karar verir. Hakemler anlaşamazsa yazı tura atılır.
+
+24.5. Hakemlerin istisna yetkisi:
+Alt takımın iki pilotu da hem şampiyona puanı hem ceza puanı bakımından başka takımdan istekli bir pilotun gerisindeyse, hakemler sırayı bozup o pilotu seçebilir.
+Hakemler istisna kullanırsa gerekçesini açıklar.
+
+24.6. Değişikliğin zamanı:
+Pilot değişikliği sıralama turları başlamadan önce bildirilir. Sıralama başladıktan sonra yapılan değişiklik sonraki yarışta geçerli olur.
+
+24.7. Puanlar ve cezalar:
+Pilotun şampiyona puanları, ceza puanları ve bekleyen cezaları kendisiyle gelir. Takım puanları eski takımda kalır.
+
 Kitapçık hakkında son bir önemli not:
 Bu metin, FIA'nın bütün teknik, mali ve lisans yönetmeliklerinin kelimesi kelimesine aktarımı değildir. F1 25'te oynanan FPL yarışları için hazırlanmış uyarlanmış bir sportif yönetmeliktir. Gerçek F1'deki motor parçası, bütçe sınırı, homologasyon ve teknik kontrol yaptırımları gibi oyunda karşılığı olmayan hükümler, bu nedenle doğrudan ceza tablosuna taşınmamıştır.
 Ayrıca burada belirlediğimiz saniye ve grid cezaları FPL'nin kendi önerilen ceza tarifesidir; FIA'nın her ihlal için zorunlu kıldığı sabit değerler değildir.
