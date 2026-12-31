@@ -37,13 +37,17 @@ export function draftGame(ui){
  const everyone=[...currentPilots,...academyPilots].filter(p=>ui.ratings.has(p.id));
  const base=everyone.map(p=>{const r=ui.ratings.get(p.id);return {key:p.id,pilot:p,team:p.team,attributes:r.attributes,ovr:r.current,event:null};});
  // Etap kartı: pilotun o hafta sonunda ölçülen notları. Her etabın en iyi dördü özel kart olur.
- const special=newSeason.races.filter(e=>e.completed).flatMap(e=>everyone.flatMap(p=>{
-  const h=ui.ratings.get(p.id).history.find(x=>x.round===e.round);
+ const stageCard=(p,e,rating)=>{
+  const h=rating.history.find(x=>x.round===e.round);
   if(!h?.raced)return [];
   const marks=h.marks.map((m,i)=>Math.max(40,Math.min(99,Math.round(m.weight?m.value:h.attributes[i]))));
   const team=e.results.find(r=>r.pilotId===p.id)?.team||p.team;
   return [{key:p.id+'@'+e.id,pilot:p,team,attributes:marks,ovr:total(marks),event:e}];
- }).sort((a,b)=>b.ovr-a.ovr).slice(0,4));
+ };
+ const raced=newSeason.races.filter(e=>e.completed);
+ const special=raced.flatMap(e=>everyone.flatMap(p=>stageCard(p,e,ui.ratings.get(p.id))).sort((a,b)=>b.ovr-a.ovr).slice(0,4));
+ // Kadrodan ayrılanın etap kartları paketten çıkmaz, sahibinde koleksiyon kartı olarak durur.
+ const retired=ui.collectibles.flatMap(({pilot,rating})=>raced.flatMap(e=>stageCard(pilot,e,rating)));
  const standing=ui.standings('takimlar');
  const cars=currentTeams.map(t=>{const rank=standing.findIndex(s=>s.name===t.name);return {team:t.name,car:t,power:Math.round(90-(rank<0?9:rank)*2.6)};});
  const power=(card,role)=>Object.entries(roles[role][2]).reduce((s,[i,w])=>s+card.attributes[i]*w,0);
@@ -108,5 +112,5 @@ export function draftGame(ui){
  }
  const rating=(squad,car)=>Math.round((squad.reduce((s,c)=>s+c.ovr,0)/5)*.85+car.power*.15);
  const unity=(squad,car)=>Math.round(roles.reduce((s,_,i)=>s+chemistry(squad,car,i),0)/15*100);
- return {base,special,icons,cars,options,carOptions,tacticOptions,rivals,circuits,chemistry,strength,rivalPower,power,best,stage,pit,finish,rating,unity};
+ return {base,special,retired,icons,cars,options,carOptions,tacticOptions,rivals,circuits,chemistry,strength,rivalPower,power,best,stage,pit,finish,rating,unity};
 }

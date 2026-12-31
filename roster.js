@@ -4,8 +4,9 @@ import {L, team} from './logic.js';
 // Ayrılan pilotlar listede kalır (aşağıdaki departed), eski yarışların sonuçları adlarını buradan alır.
 const drivers = [
  ['McLaren', [
-  ['p6','Utku Bora',8],
-  ['p3','Arda Kılıç',2]
+  ['p3','Arda Kılıç',2],
+  ['p5','Kaan Kayra',99],
+  ['p6','Utku Bora',8]
  ]],
  ['Red Bull', [
   ['p2','Talha Söyü',1],
@@ -17,7 +18,6 @@ const drivers = [
   ['p32','Ömer Asarkaya',26]
  ]],
  ['Haas', [
-  ['p9','Ahmet Öz',95],
   ['efe-yilmaz','Efe Yılmaz',71]
  ]],
  ['Williams', [
@@ -26,8 +26,8 @@ const drivers = [
   ['p31','Yusuf Yıldırım',9]
  ]],
  ['Ferrari', [
-  ['p5','Kaan Kayra',99],
-  ['p4','Ege Tuna',25]
+  ['p4','Ege Tuna',25],
+  ['p9','Ahmet Öz',95]
  ]],
  ['Mercedes', [
   ['p10','Kerem Dakın',80],
@@ -35,6 +35,7 @@ const drivers = [
  ]],
  ['Alpine', [
   ['ege-demirci','Ege Demirci',13],
+  ['can-sarica','Can Sarıca',19],
   ['efe-candan','Efe Candan',20],
   ['talha-aydinlik','Talha Aydınlık',66]
  ]],
@@ -67,18 +68,23 @@ const cars = {
  'Kick Sauber':['kick-sauber','C45']
 };
 
-// Discord'daki takımlar kanalından, 29 Aralık 2026. Listede yazmayan takımın patronu yoktur.
+// Discord'daki takımlar kanalından, 31 Aralık 2026. Listede yazmayan takımın patronu yoktur.
 const bosses={'Ferrari':'Nikilay L.','McLaren':'Mete Toprak','Aston Martin':'Çınar Ulu','Alpine':'Alper Sağ','Williams':'Civan Demir','Mercedes':'Barış Kaplan'};
 // Sezon içinde F1 koltuğundan ayrılanlar. Klasmanda, oyunlarda ve kadro seçiminde görünmezler.
-const departed=['umut-kaan-cin','p31','p32','efe-candan','talha-aydinlik','asim-cakir','efe-yilmaz'];
+const departed=['umut-kaan-cin','p6','p31','p32','efe-candan','talha-aydinlik','asim-cakir','efe-yilmaz'];
 // Bunların pilot kartı da paketlerden kalktı, sahibinde koleksiyon kartı olarak durur.
-const collectible=['p31','p32','efe-candan','talha-aydinlik','asim-cakir','efe-yilmaz'];
+const collectible=['p6','p31','p32','efe-candan','talha-aydinlik','asim-cakir','efe-yilmaz'];
 // Lig fotoğrafı olmayan pilot, takımının gerçek F1 pilotuyla temsil edilir: [fotoğraf dosyası, sürücü].
-const stand={};
+const stand={'can-sarica':['franco-colapinto-2026','Franco Colapinto']};
+// Yeni takımının fotoğrafı beklenenler. Kartlarında "Fotoğraf güncellenecek" yazar, fotoğraf gelince listeden çıkarılır.
+const photoPending=['p5','p9','can-sarica'];
+export const photoNote=p=>photoPending.includes(p?.id)?'<span class="photo-note">Fotoğraf güncellenecek</span>':'';
+// Sezon içinde takım değiştiren pilot: [eski takımı, orada yarıştığı son etap]. Eski etapların puanı eski takımda kalır.
+const moved={p5:['Ferrari',7],p9:['Haas',7]};
 // Sezon içinde gelen pilot: yapay fantasy rakiplerinin onu seçebileceği ilk etap. Kilitli kadrolar sonradan değişmez.
-const joined={p12:7,'emir-barutcu':7,'ege-demirci':7,'emir-kacar':7};
+const joined={p12:7,'emir-barutcu':7,'ege-demirci':7,'emir-kacar':7,'can-sarica':8};
 // Fantasy başladıktan sonra ayrılan pilot: seçilebildiği son etap.
-const left={'asim-cakir':6,'efe-yilmaz':6};
+const left={p6:7,'asim-cakir':6,'efe-yilmaz':6};
 
 export const currentTeams = drivers.map(([name])=>{
  const [asset,model]=cars[name];
@@ -99,13 +105,16 @@ export const seasonRoster = drivers.flatMap(([teamName,entries])=>entries.map(([
   ...archive,
   id, name:archive?.name||displayName, displayName, team:teamName,
   seat:i+1, raceNumber, active:!former, rosterStatus:former?'former':'confirmed',
-  previousTeam:archive?.team ?? archive?.formerTeam ?? null, since:joined[id]||1, until:left[id]??(former?0:Infinity),
+  previousTeam:archive?.team ?? archive?.formerTeam ?? null, movedFrom:moved[id]?.[0]??null, since:joined[id]||1, until:left[id]??(former?0:Infinity),
   portrait:stand[id]?`assets/${stand[id][0]}.webp`:`assets/drivers/${id}.webp`,
   thumbnail:stand[id]?`assets/portrait-${stand[id][0]}.webp`:`assets/drivers/${id}-thumb.webp`,
   leaguePortrait:!stand[id], representative:stand[id]?.[1]??archive?.representative, archived:Boolean(archive),
   ...(id==='efe-candan'?{gameName:'dacci06',archiveName:'dacci06'}:{})
  };
 }));
+// Pilotun verilen etaptaki takımı.
+export const teamAt=(id,round)=>moved[id]?.[1]>=round?moved[id][0]:[...seasonRoster,...academyPilots].find(p=>p.id===id)?.team;
+export const rosterAt=round=>[...seasonRoster,...academyPilots].map(p=>({...p,team:teamAt(p.id,round)}));
 export const currentPilots=seasonRoster.filter(p=>p.active);
 export const collectiblePilots=seasonRoster.filter(p=>collectible.includes(p.id));
 export const currentTeamMembers = name => currentPilots.filter(p=>p.team===name);

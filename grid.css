@@ -386,3 +386,13 @@ header{background:var(--night);border-bottom:1px solid #ffffff20}
 @media(max-width:540px){
  .podium-base .table-car-number{font-size:.7rem;padding:2px 3px;margin-inline-start:3px}
 }
+
+/* Yeni takım fotoğrafı beklenen pilotlar */
+.photo-note{position:absolute;z-index:4;top:8px;right:8px;padding:4px 8px;border-radius:4px;background:#ffc93c;color:#17171f;font:700 .72rem/1.2 var(--body,inherit);letter-spacing:0;text-align:center;pointer-events:none}
+.driver-image{position:relative}
+.roster-card .photo-note{top:12px;right:76px}
+.crew-photo .photo-note{top:auto;bottom:7px;right:7px;left:7px;font-size:.68rem}
+.driver-image .photo-note{top:auto;bottom:6px;right:6px;left:6px;font-size:.66rem;padding:3px 4px}
+.profile-visual .photo-note{top:18px;right:18px;font-size:.9rem;padding:6px 11px}
+.ovr-photo .photo-note{top:auto;bottom:2cqw;right:4cqw;padding:1.1cqw 2cqw;border-radius:1cqw;font-size:4.4cqw;white-space:nowrap}
+@media(max-width:760px){.pilot-group .roster-card .photo-note{top:calc(clamp(103px,28vw,160px) - 4px);right:5px;left:5px;transform:translateY(-100%);font-size:.66rem;padding:3px 4px}}

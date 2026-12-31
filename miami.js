@@ -1,4 +1,4 @@
-import {seasonRoster,academyPilots} from './roster.js';
+import {rosterAt} from './roster.js';
 import telemetry from './miami-race.js';
 import passes from './miami-passes.js';
 import {weekendRanking} from './power.js';
@@ -6,8 +6,9 @@ import {weekendRanking} from './power.js';
 // Miami, 25–26 Aralık. Sonuçlar oyunun telemetri kaydından alındı.
 // Yarış: oyun cezaları ve FIA belgesi 11 (Ömer Uzunsoy, 10 saniye) toplam süreye eklendi.
 // Miras Old bu etapta McLaren'de, boş koltukta yarıştı.
+const roster=rosterAt(6);
 const seats={p8:'McLaren'};
-const entrant=id=>{const {name,team}=[...seasonRoster,...academyPilots].find(p=>p.id===id);return {pilotId:id,name,team:seats[id]||team};};
+const entrant=id=>{const {name,team}=roster.find(p=>p.id===id);return {pilotId:id,name,team:seats[id]||team};};
 const timed=(list,session)=>list.map(([id,...times],i)=>({...entrant(id),session,position:i+1,times,bestLapMs:times.at(-1),
  points:0,status:times.at(-1)?'FIN':'NT',classified:true}));
 

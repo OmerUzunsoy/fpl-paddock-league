@@ -41,7 +41,8 @@ export function paketOyunu(o){
   ].map(c=>({...c,tier:tierOf(c)})).sort((a,b)=>b.tier-a.tier||b.ovr-a.ovr);
  }
  // Kadrodan ayrılan pilotların kartları: paketten, setlerden, riskten, takastan ve arenadan çıktı, yalnızca sahibinin albümünde durur.
- const retired=ui.collectibles.map(({pilot,rating})=>({key:pilot.id,pilot:{...pilot,rosterStatus:'koleksiyon'},team:pilot.team,attributes:rating.attributes,ovr:rating.current,event:null,tier:6}));
+ const retired=[...ui.collectibles.map(({pilot,rating})=>({key:pilot.id,pilot,team:pilot.team,attributes:rating.attributes,ovr:rating.current,event:null})),...draft.retired]
+  .map(c=>({...c,pilot:{...c.pilot,rosterStatus:'koleksiyon'},tier:6}));
  const kept=s=>retired.filter(c=>s.cards[c.key]),seenKey='fpl-koleksiyon';
  let copies=null;
  // Ligde kaç kopya kaldığı sunucudan bir kez okunur.
@@ -299,7 +300,7 @@ export function paketOyunu(o){
  function keptNews(s){
   const list=kept(s).filter(c=>!seen().includes(c.key));
   if(!list.length)return '';
-  const names=list.map(c=>esc(label(c))).join(', ').replace(/, ([^,]*)$/,' ve $1');
+  const names=[...new Set(list.map(c=>esc(label(c))))].join(', ').replace(/, ([^,]*)$/,' ve $1');
   return `<div class="pk-keptnews" role="status"><div><h2>Elinde koleksiyon kartı var</h2><p>${names} artık F1 kadrosunda değil. ${list.length>1?'Bu kartlar':'Bu kart'} paketlerden kalktı ve ligde sayılı kişide var, biri de sensin.</p></div><button type="button" class="cta" data-act="kept">${list.length>1?'Kartlarımı gör':'Kartımı gör'}</button></div>`;
  }
  function albumView(s){

@@ -1,4 +1,5 @@
 import {weights,skills} from './driver-ratings.js';
+import {photoNote} from './roster.js';
 const short=['Hız','Yarış','İstikrar','Lastik','Sıralama','Disiplin','Start'];
 const level=n=>['Efsane','Elit','Şampiyonluk adayı','Çok iyi','Güçlü','Orta','Gelişmekte','Başlangıç'][[95,90,85,80,75,70,65,0].findIndex(x=>n>=x)];
 const criteria=['Ortak turlardaki tempo','Finiş ve ilk turdan sonra kazanılan sıralar','Ardışık tur sürelerinin yakınlığı','Benzer lastiklerde aşınma','Sıra ve bölüm liderine fark','Ceza ve pist sınırı uyarıları','İlk turda kazanılan sıralar'];
@@ -47,7 +48,7 @@ export function ratingViews(ui){
     <div class="ovr-photo">
      <div>${metric(-1,rating.current,'OVR')}${teamLogo(t)}</div>
      <em>${p.raceNumber!=null?'#'+esc(p.raceNumber):'FPL'}</em>
-     ${portrait(p,'ovr-face')}
+     ${portrait(p,'ovr-face')}${photoNote(p)}
     </div>
     <div class="ovr-name"><strong>${esc(nameOf(p.name))}</strong><small>${esc(t.name)}</small></div>
     <div class="ovr-attributes">${rating.attributes.map((n,i)=>metric(i,n,short[i])).join('')}</div>

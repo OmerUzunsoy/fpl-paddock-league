@@ -1,6 +1,6 @@
 // Mini oyunlar: Draft arayüzü (diğer lig oyunları lig-oyunlari.js içinde), trafik, geç fren, direksiyon, günün pilotu, start ışıkları, pit stop, pist tanıma ve "kim daha iyi".
 import {newSeason} from './season.js';
-import {currentPilots,academyPilots,currentTeams} from './roster.js';
+import {currentPilots,academyPilots,currentTeams,photoNote} from './roster.js';
 import {trackIDs} from './paddock.js';
 import {forms,rounds,passStats} from './form.js';
 import {priceAt,currentRound,money} from './fantasy-puan.js';
@@ -101,7 +101,7 @@ export function oyunlar(ui){
  const newRun=()=>({phase:'pick',squad:Array(5).fill(null),car:null,tactic:null,open:null,offer:null,round:0,rivals:draft.rivals(),tracks:draft.circuits(),wins:0});
  function cardView(c,role,marked,bare){
   const metal=c.event?'etap':c.secret?'bronze':c.ovr>=75?'gold':c.ovr>=65?'silver':'bronze',key=marked||(role==null?[]:Object.keys(roles[role][2]).map(Number));
-  const html=`<div class="ovr-card ${metal}" style="--team:${colour(c.team)}"><div class="ovr-inlay"><div class="ovr-photo"><div><span class="d-ovr"><b>${shown(c,c.ovr)}</b><small>OVR</small></span>${teamLogo(ui.currentTeam(c.team))}</div>${c.pilot.raceNumber==null?'':`<em>#${c.pilot.raceNumber}</em>`}${c.art?`<img class="ovr-face" src="${c.art}" alt="">`:portrait(c.pilot,'ovr-face')}</div>
+  const html=`<div class="ovr-card ${metal}" style="--team:${colour(c.team)}"><div class="ovr-inlay"><div class="ovr-photo"><div><span class="d-ovr"><b>${shown(c,c.ovr)}</b><small>OVR</small></span>${teamLogo(ui.currentTeam(c.team))}</div>${c.pilot.raceNumber==null?'':`<em>#${c.pilot.raceNumber}</em>`}${c.art?`<img class="ovr-face" src="${c.art}" alt="">`:portrait(c.pilot,'ovr-face')+(c.sub||c.event?'':photoNote(c.pilot))}</div>
    <div class="ovr-name"><strong>${esc(name(c.pilot))}</strong><small>${c.sub?esc(c.sub):c.event?esc(c.event.name)+' etap kartı':esc(c.team)}</small></div>
    <div class="ovr-attributes">${c.attributes.map((v,i)=>`<span class="d-metric${key.includes(i)?' is-key':''}"><b>${shown(c,v)}</b><small>${(c.labels||attributes)[i]}</small></span>`).join('')}</div><div class="ovr-series">${c.foot||''}</div></div></div>`;
   // İkonlar her oyunda siyah beyaz görünür. Paket aç kendi çerçevesini ekler.

@@ -1,7 +1,7 @@
 // Fantasy hesapları: etap puanı, fiyat ve bütçe. Arayüz ve veritabanı bu dosyayı bilir, bu dosya onları bilmez.
 // Puanlar her zaman sitedeki yarış sonuçlarından hesaplanır, kimse kendi puanını gönderemez.
 import {newSeason} from './season.js';
-import {seasonRoster,currentPilots,currentTeams,currentTeamMembers,academyPilots} from './roster.js';
+import {seasonRoster,teamAt,currentPilots,currentTeams,currentTeamMembers,academyPilots} from './roster.js';
 import {racePoints,sprintPoints} from './puan.js';
 
 export const events=newSeason.races;
@@ -191,7 +191,7 @@ export function bestSquad(round,value,{budget=startBudget,base=null,limit=Infini
  const gone=seasonRoster.filter(p=>!p.active&&p.until>=round).map(pilot=>({id:pilot.id,pilot}));
  const pool=[...pilots,...gone].filter(p=>(p.pilot.since||1)<=round).map(p=>({id:p.id,price:priceAt(p.id,round),v:value(p.id),old:base&&members(base).includes(p.id)?0:1})).sort((a,b)=>b.v-a.v);
  const cheap=pool.toSorted((a,b)=>a.price-b.price||b.v-a.v),pairs=[];
- const cars=teams.filter(t=>currentTeamMembers(t.name).some(p=>p.since<=round)).map(t=>({id:t.id,price:priceAt(t.id,round),v:value(t.id),old:base&&members(base).includes(t.id)?0:1}));
+ const cars=currentTeams.filter(t=>seasonRoster.some(p=>p.since<=round&&p.until>=round&&teamAt(p.id,round)===t.name)).map(t=>'t:'+t.name).map(id=>({id,price:priceAt(id,round),v:value(id),old:base&&members(base).includes(id)?0:1}));
  cars.forEach((a,i)=>cars.slice(i+1).forEach(b=>pairs.push({ids:[a.id,b.id],price:a.price+b.price,v:a.v+b.v,moves:a.old+b.old})));
  pairs.sort((a,b)=>b.v-a.v);
  let best=null;

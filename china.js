@@ -1,4 +1,4 @@
-import {seasonRoster} from './roster.js';
+import {rosterAt} from './roster.js';
 import telemetry from './china-data.js';
 import {raceBody} from './race-telemetry.js';
 import {fuelView} from './fuel.js';
@@ -6,10 +6,11 @@ import {weekendRanking,powerView,contactView} from './power.js';
 import {analysisShell} from './lap-analysis.js';
 
 // The confirmed race order matches the original game classification.
+const roster=rosterAt(2);
 function entrant(id){
  if(id==='p8')return {name:'Miras Old',team:'Williams',pilotId:id};
  if(id==='36')return {name:'Araç #36',team:'Kick Sauber'};
- const {name,team}=seasonRoster.find(p=>p.id===id);
+ const {name,team}=roster.find(p=>p.id===id);
  return {name,team,pilotId:id};
 }
 // Final classification packets per phase. SQ3 has no final packet, so use

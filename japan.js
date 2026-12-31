@@ -1,4 +1,6 @@
-import {seasonRoster,academyPilots} from './roster.js';
+import {rosterAt} from './roster.js';
+
+const roster=rosterAt(3);
 
 // Suzuka, 15 Dec 2026. Each phase uses its final classification packet.
 // Missing phase = eliminated earlier. Null = participated without a time.
@@ -19,7 +21,7 @@ const order=[
  ['p4',90712]
 ];
 export const japanQualifying=order.map(([pilotId,...times],i)=>{
- const pilot=[...seasonRoster,...academyPilots].find(p=>p.id===pilotId);
+ const pilot=roster.find(p=>p.id===pilotId);
  return {pilotId,name:pilot.name,team:pilotId==='p8'?'Williams':pilot.team,
   position:i+1,session:'Sıralama',times,bestLapMs:times.at(-1),points:0,
   status:times.at(-1)?'FIN':'NT',classified:true};
