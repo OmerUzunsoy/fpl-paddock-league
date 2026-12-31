@@ -75,9 +75,9 @@ const departed=['umut-kaan-cin','p6','p31','p32','efe-candan','talha-aydinlik','
 // Bunların pilot kartı da paketlerden kalktı, sahibinde koleksiyon kartı olarak durur.
 const collectible=['p6','p31','p32','efe-candan','talha-aydinlik','asim-cakir','efe-yilmaz'];
 // Lig fotoğrafı olmayan pilot, takımının gerçek F1 pilotuyla temsil edilir: [fotoğraf dosyası, sürücü].
-const stand={'can-sarica':['franco-colapinto-2026','Franco Colapinto']};
+const stand={};
 // Yeni takımının fotoğrafı beklenenler. Kartlarında "Fotoğraf güncellenecek" yazar, fotoğraf gelince listeden çıkarılır.
-const photoPending=['p5','p9','can-sarica'];
+const photoPending=['p5','p9'];
 export const photoNote=p=>photoPending.includes(p?.id)?'<span class="photo-note">Fotoğraf güncellenecek</span>':'';
 // Sezon içinde takım değiştiren pilot: [eski takımı, orada yarıştığı son etap]. Eski etapların puanı eski takımda kalır.
 const moved={p5:['Ferrari',7],p9:['Haas',7]};
